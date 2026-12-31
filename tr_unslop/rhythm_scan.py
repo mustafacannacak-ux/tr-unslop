@@ -13,6 +13,7 @@ from typing import Any
 if __package__:
     from ._prose import (
         BAGLAMLAR,
+        dosya_oku,
         baglam_dogrula,
         bulgu,
         cumleler,
@@ -28,6 +29,7 @@ else:
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
     from _prose import (
         BAGLAMLAR,
+        dosya_oku,
         baglam_dogrula,
         bulgu,
         cumleler,
@@ -127,8 +129,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.metin is not None:
         metin = args.metin
     elif args.dosya:
-        with open(args.dosya, encoding="utf-8") as fh:
-            metin = fh.read()
+        metin = dosya_oku(args.dosya)
     else:
         metin = sys.stdin.read()
 

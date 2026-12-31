@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tr-unslop"
-version = "0.6.0"
+version = "0.6.1"
 description = "Türkçe metinlerdeki Yapay Zekâ Türkçesini (AI-slop), çeviri kokusunu, stilometrik tekdüzeleşmeyi ve TDK hatalarını tespit edip temizleyen sıfır bağımlılıklı Python tarayıcı ve Agent Skill paketi."
 readme = "README.md"
 license = { text = "MIT" }

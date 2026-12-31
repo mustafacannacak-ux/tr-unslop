@@ -14,6 +14,8 @@
 | *Art or Artifice? Large Language Models and the False Promise of Creativity* | Chakrabarty, Laban, Agarwal, Muresan, Wu (2024, CHI 2024) | [arXiv:2309.14556](https://arxiv.org/abs/2309.14556) | `references/rubrik.md` (otomatik hakem sınırları ve yaratıcılık/özgünlük ayrımı) |
 | *Can AI writing be salvaged? Mitigating Idiosyncrasies and Improving Human-AI Alignment in the Writing Process through Edits* | Chakrabarty vd. (2025, CHI 2025) | [arXiv:2409.14509](https://arxiv.org/abs/2409.14509) | `evals/lamp_tr_degerlendir.py`, `evals/lamp_tr_ornekler.json` ve Goodhart karşıtı kör insan rubriği |
 | *The Homogenizing Effect of Large Language Models on Human Expression and Thought* | Sourati, Ziabari, Dehghani (2025) | [arXiv:2508.01491](https://arxiv.org/abs/2508.01491) | `tr_unslop/stylometry_scan.py` (`mattr_50`, bağlaç yoğunluğu, cümle açılış ve paragraf tekdüzeliği) |
+| *Fightin' Words: Lexical Feature Selection and Evaluation for Identifying the Content of Political Conflict* | Monroe, Colaresi, Quinn (2008, *Political Analysis*) | [DOI](https://doi.org/10.1093/pan/mpn018) | `evals/log_odds_kalibrasyon.py` (log-odds z-skoru) |
+| *Cutting the Gordian Knot: The Moving-Average Type-Token Ratio (MATTR)* | Covington, McFall (2010, *Journal of Quantitative Linguistics*) | [DBLP](https://dblp.org/db/journals/jql/jql17.html) | `tr_unslop/stylometry_scan.py` (`mattr_50`) |
 
 ---
 

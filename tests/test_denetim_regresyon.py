@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import pathlib
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 from tr_unslop import analiz_et, korunum_dogrula, nli_korunum_dogrula, stilometri_tara  # noqa: E402
+from tr_unslop import cli  # noqa: E402
 from tr_unslop._prose import cumleler  # noqa: E402
 from tr_unslop.validate_preservation import _yuzde_normalize  # noqa: E402
 
@@ -233,6 +238,40 @@ class DenetimRegresyon(unittest.TestCase):
         self.assertTrue(bulundu((5, 6, 8, 10), 46))
         self.assertTrue(bulundu((0, 3, 6, 9), 10))
         self.assertTrue(bulundu(tuple(range(0, 46, 4)), 46))
+
+
+    def test_cli_okunamayan_dosyada_kisa_hata(self) -> None:
+        with tempfile.TemporaryDirectory() as klasor:
+            kok = pathlib.Path(klasor)
+            (kok / "tr.txt").write_bytes("Şu ağaç çok güzel.".encode("cp1254"))
+            (kok / "iyi.txt").write_text("Bugün geldim.", encoding="utf-8")
+            iyi = str(kok / "iyi.txt")
+            for args, beklenen in (
+                (["--dosya", str(kok / "yok.txt")], "bulunamadı"),
+                (["--kati", iyi, str(kok / "yok.txt")], "bulunamadı"),
+                (["--dosya", iyi, "--karsilastir", str(kok / "yok.txt")], "bulunamadı"),
+                (["--dosya", klasor], "klasör"),
+                (["--dosya", str(kok / "tr.txt")], "UTF-8"),
+            ):
+                with self.subTest(args):
+                    hata = io.StringIO()
+                    with contextlib.redirect_stderr(hata), self.assertRaises(SystemExit) as cikis:
+                        cli.main(args)
+                    self.assertEqual(cikis.exception.code, 2)
+                    self.assertIn(beklenen, hata.getvalue())
+
+    def test_cli_eksik_paket_ve_bom(self) -> None:
+        hata, cikti = io.StringIO(), io.StringIO()
+        with mock.patch.object(cli, "analiz_et", side_effect=ImportError("zeyrek gerekli")):
+            with contextlib.redirect_stderr(hata):
+                self.assertEqual(cli.main(["--metin", "Deneme."]), 2)
+        self.assertIn("zeyrek gerekli", hata.getvalue())
+        with tempfile.TemporaryDirectory() as klasor:
+            yol = pathlib.Path(klasor) / "bom.txt"
+            yol.write_text("âdeta uçtu.", encoding="utf-8-sig")
+            with contextlib.redirect_stdout(cikti):
+                cli.main(["--dosya", str(yol)])
+        self.assertIn("S1:1 ", cikti.getvalue())
 
 
 if __name__ == "__main__":

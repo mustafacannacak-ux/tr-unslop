@@ -39,6 +39,7 @@ if __package__:
         URL_RE,
         YER_TUTUCU_RE,
         dogrudan_alintilari_cikar,
+        dosya_oku,
         duz_yazi_gorunumu,
         nfkc,
         sozcukler,
@@ -62,6 +63,7 @@ else:
         URL_RE,
         YER_TUTUCU_RE,
         dogrudan_alintilari_cikar,
+        dosya_oku,
         duz_yazi_gorunumu,
         nfkc,
         sozcukler,
@@ -1093,10 +1095,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("duzenlenmis", type=str, help="Düzenlenmiş UTF-8 metin dosyası.")
     args = parser.parse_args(argv)
 
-    with open(args.orijinal, encoding="utf-8") as fh:
-        ori = fh.read()
-    with open(args.duzenlenmis, encoding="utf-8") as fh:
-        duz = fh.read()
+    ori = dosya_oku(args.orijinal)
+    duz = dosya_oku(args.duzenlenmis)
 
     sonuc = korunum_dogrula(ori, duz)
     print(json.dumps(sonuc, ensure_ascii=False, indent=2))

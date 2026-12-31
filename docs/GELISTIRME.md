@@ -6,7 +6,7 @@
 
 ```text
 tr-unslop/
-├── SKILL.md                          # Agent Skill giriş noktası (v0.6.0)
+├── SKILL.md                          # Agent Skill giriş noktası (v0.6.1)
 ├── .pre-commit-hooks.yaml            # Hazır pre-commit hook tanımı
 ├── CHANGELOG.md                      # Sürüm geçmişi
 ├── tr_unslop/                        # Sıfır bağımlılıklı Python paketi ve CLI
@@ -49,7 +49,7 @@ python evals/lamp_tr_degerlendir.py
 2. **2022 Öncesi Gerçek İnsan + Nötr AI Kör Derlemi (`evals/kor_derlem.json`):**
    - **34 gerçek 2022 öncesi Türkçe insan metni:** Türkçe Vikipedi (`rvstart=2022-10-31T23:59:59Z`, CC BY-SA 4.0, 22 paragraf) + OpenAlex (`2015–2021` Türkçe akademik özetleri, 12 özet) — her kayıtta tarih/URL/revid/DOI izlenebilirliği mevcuttur.
    - **24 nötr ve açık üsluplu AI paragrafı** (`notr_istem_ai_ornegi`).
-   - **v0.6.0 Ölçümü (`evals/log_odds_kalibrasyon.py`):**
+   - **v0.6.1 Ölçümü (`evals/log_odds_kalibrasyon.py`):**
 
 | Metrik | Değer | Yorum |
 | :--- | :---: | :--- |
@@ -64,7 +64,7 @@ Derlemi yeniden üretmek veya harici çoklu-LLM JSONL çıktılarını eklemek i
 
 ## PyPI Yayını (Trusted Publishing / OIDC)
 
-`.github/workflows/publish.yml` dosyası `v*` etiketlerinde (`git tag v0.6.0 && git push origin v0.6.0`) `python -m build`, `twine check dist/*` ve `pypa/gh-action-pypi-publish@release/v1` adımlarını otomatik çalıştırır.
+`.github/workflows/publish.yml` dosyası `v*` etiketlerinde (`git tag v0.6.1 && git push origin v0.6.1`) `python -m build`, `twine check dist/*` ve `pypa/gh-action-pypi-publish@release/v1` adımlarını otomatik çalıştırır.
 
 ## Google ADK ile Kullanım
 

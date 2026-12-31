@@ -30,7 +30,7 @@ HTML_SABLON = """<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<title>tr-unslop 0.6.0 Teknik Notu</title>
+<title>tr-unslop 0.6.1 Teknik Notu</title>
 <style>
   @page {
     size: A4;
@@ -219,7 +219,7 @@ HTML_SABLON = """<!DOCTYPE html>
 <header class="doc-head">
   <h1 class="doc-title">tr-unslop: Türkçe metinlerde yapay üslup izlerini tarama ve anlam korunumu</h1>
   <div class="doc-meta">
-    Mustafa Can Nacak &nbsp;·&nbsp; Sürüm 0.6.0 &nbsp;·&nbsp; 31 Aralık 2026 &nbsp;·&nbsp; MIT Lisansı<br>
+    Mustafa Can Nacak &nbsp;·&nbsp; Sürüm 0.6.1 &nbsp;·&nbsp; 31 Aralık 2026 &nbsp;·&nbsp; MIT Lisansı<br>
     Kaynak kod: <code>https://github.com/mustafacannacak-ux/tr-unslop</code>
   </div>
 </header>
@@ -577,7 +577,7 @@ print(kor["durum"], kor["uyarilar"])</pre>
   (<code>--format json</code>), çoklu dosya CI/<code>pre-commit</code> kapısı
   (<code>tr-unslop --kati a.md b.md</code>) ve korunum karşılaştırması
   (<code>--karsilastir eski.txt --kati</code>) desteklenir. Paket <code>.pre-commit-hooks.yaml</code>
-  ve Trusted Publishing iş akışıyla birlikte gelir; <code>tests/</code> altında 43 birim testi
+  ve Trusted Publishing iş akışıyla birlikte gelir; <code>tests/</code> altında 45 birim testi
   koşar.
 </p>
 

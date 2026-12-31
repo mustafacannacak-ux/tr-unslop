@@ -9,6 +9,7 @@ bilgisi üretebilir.
 from __future__ import annotations
 
 import bisect
+import os
 import re
 import sys
 import unicodedata
@@ -153,6 +154,26 @@ def utf8_konsol_ayarla() -> None:
                 yeniden_ayarla(encoding="utf-8", errors="replace")
             except (OSError, ValueError):
                 pass
+
+
+def dosya_oku(yol: str) -> str:
+    """CLI için UTF-8 dosya okur; okunamazsa kısa bir hata yazıp çıkış kodu 2 ile sonlanır."""
+    try:
+        with open(yol, encoding="utf-8-sig") as fh:
+            return fh.read()
+    except FileNotFoundError:
+        neden = "dosya bulunamadı"
+    except IsADirectoryError:
+        neden = "bu bir klasör, dosya yolu verin"
+    except UnicodeDecodeError:
+        neden = "dosya UTF-8 değil, UTF-8 olarak kaydedip yeniden deneyin"
+    except PermissionError:
+        # Windows klasör açmayı da izin hatası olarak bildirir
+        neden = "bu bir klasör, dosya yolu verin" if os.path.isdir(yol) else "okuma izni yok"
+    except OSError as exc:
+        neden = exc.strerror or "dosya okunamadı"
+    print(f"Hata: {yol}: {neden}.", file=sys.stderr)
+    raise SystemExit(2)
 
 
 def nfkc(metin: str) -> str:

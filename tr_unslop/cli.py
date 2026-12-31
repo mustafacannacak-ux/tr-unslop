@@ -19,7 +19,7 @@ import sys
 from typing import Any
 
 if __package__:
-    from ._prose import BAGLAMLAR, CIDDIYET_AGIRLIKLARI, baglam_dogrula, utf8_konsol_ayarla
+    from ._prose import BAGLAMLAR, CIDDIYET_AGIRLIKLARI, baglam_dogrula, dosya_oku, utf8_konsol_ayarla
     from .nli_backend import VARSAYILAN_NLI_MODELI
     from .phrase_scan import kalip_tara
     from .rhythm_scan import ritim_tara
@@ -30,7 +30,7 @@ else:
     import pathlib
 
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-    from _prose import BAGLAMLAR, CIDDIYET_AGIRLIKLARI, baglam_dogrula, utf8_konsol_ayarla
+    from _prose import BAGLAMLAR, CIDDIYET_AGIRLIKLARI, baglam_dogrula, dosya_oku, utf8_konsol_ayarla
     from nli_backend import VARSAYILAN_NLI_MODELI
     from phrase_scan import kalip_tara
     from rhythm_scan import ritim_tara
@@ -164,6 +164,15 @@ def markdown_rapor(sonuc: dict[str, Any]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """CLI giriş noktası; eksik isteğe bağlı paketi hata dökümü yerine kısa mesajla bildirir."""
+    try:
+        return _calistir(argv)
+    except ImportError as exc:
+        print(f"Hata: {exc}", file=sys.stderr)
+        return 2
+
+
+def _calistir(argv: list[str] | None) -> int:
     utf8_konsol_ayarla()
     parser = argparse.ArgumentParser(
         prog="tr-unslop",
@@ -229,12 +238,10 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     def _dosya_analiz(yol: str) -> dict[str, Any]:
-        with open(yol, encoding="utf-8") as fh:
-            icerik = fh.read()
+        icerik = dosya_oku(yol)
         s = analiz_et(icerik, baglam=args.baglam)
         if args.karsilastir:
-            with open(args.karsilastir, encoding="utf-8") as fh:
-                orijinal = fh.read()
+            orijinal = dosya_oku(args.karsilastir)
             s["korunum"] = korunum_dogrula(
                 orijinal,
                 icerik,
@@ -276,15 +283,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.metin is not None:
         metin = args.metin
     elif args.dosya:
-        with open(args.dosya, encoding="utf-8") as fh:
-            metin = fh.read()
+        metin = dosya_oku(args.dosya)
     else:
         metin = sys.stdin.read()
 
     sonuc = analiz_et(metin, baglam=args.baglam)
     if args.karsilastir:
-        with open(args.karsilastir, encoding="utf-8") as fh:
-            orijinal = fh.read()
+        orijinal = dosya_oku(args.karsilastir)
         sonuc["korunum"] = korunum_dogrula(
             orijinal,
             metin,

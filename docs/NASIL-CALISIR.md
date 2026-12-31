@@ -1,6 +1,6 @@
 # tr-unslop Nasıl Çalışır?
 
-Bu rehber `tr-unslop` (`v0.6.0`) paketinin metni hangi katmanlardan geçirdiğini, puanlamayı nasıl hesapladığını, olgusal korunumu nasıl denetlediğini ve gerçek 2022 öncesi Türkçe metinlerde nasıl performans gösterdiğini açıklar.
+Bu rehber `tr-unslop` (`v0.6.1`) paketinin metni hangi katmanlardan geçirdiğini, puanlamayı nasıl hesapladığını, olgusal korunumu nasıl denetlediğini ve gerçek 2022 öncesi Türkçe metinlerde nasıl performans gösterdiğini açıklar.
 
 ---
 

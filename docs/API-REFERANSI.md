@@ -1,4 +1,4 @@
-# tr-unslop API ve CLI Referansı (`v0.6.0`)
+# tr-unslop API ve CLI Referansı (`v0.6.1`)
 
 Bu belge `tr-unslop` paketinin kararlı Python API imzalarını, dönüş şemalarını, komut satırı (CLI) bayraklarını, çıkış kodlarını ve genişletme protokollerini tanımlar.
 
@@ -202,7 +202,7 @@ class BicimbilimCozumleyici(Protocol):
 
 - **`0`:** Başarılı (`--kati` kapalıysa her zaman; açıksa tüm dosyalar geçti).
 - **`1`:** `--kati` modunda en az bir dosyada eşik aşıldı veya korunum uyarısı çıktı.
-- **`2`:** Geçersiz CLI argümanı (`argparse` hatası).
+- **`2`:** Geçersiz argüman, okunamayan dosya (bulunamadı, klasör, UTF-8 değil) veya eksik isteğe bağlı paket. Neden `stderr`e yazılır.
 
 ### Yaygın Kullanım Örnekleri
 
@@ -238,7 +238,7 @@ tr-unslop --dosya cikti.txt --karsilastir girdi.txt --bicimbilim --nli --kati
   ```yaml
   repos:
     - repo: https://github.com/mustafacannacak-ux/tr-unslop
-      rev: v0.6.0
+      rev: v0.6.1
       hooks:
         - id: tr-unslop
   ```
