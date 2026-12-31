@@ -1,0 +1,58 @@
+[
+  {
+    "ad": "blog_yogun_ai_slop",
+    "baglam": "blog",
+    "min_puan": 50,
+    "zorunlu_kurallar": ["tr_gunumuz_hizla", "tr_kritik_rol", "negatif_paralellik_sadece", "tr_yadsinamaz", "tdk_uzun_cizgi", "tdk_hersey", "tdk_ve_virgul"],
+    "metin": "Günümüzün hızla değişen dünyasında bu araç sadece hız değil, aynı zamanda yadsınamaz bir kalite sunarak kritik bir rol oynamaktadır — herşey burada başlar, ve sonuç olarak fark yaratır."
+  },
+  {
+    "ad": "unlu_daralmasi_ve_istege_bagli_bir",
+    "baglam": "kurumsal",
+    "min_puan": 36,
+    "zorunlu_kurallar": ["tr_kritik_rol", "tr_sinirlari_zorla", "tr_buyuk_onem_arz"],
+    "metin": "Ekibimiz kalite konusunda kritik bir rol oynuyor. Ayrıca sınırları zorluyoruz. Bu adım büyük önem taşıyor."
+  },
+  {
+    "ad": "kisa_tirnak_arasi_slop_kacmaz",
+    "baglam": "blog",
+    "min_puan": 28,
+    "zorunlu_kurallar": ["tr_gunumuz_hizla", "tr_kritik_rol"],
+    "metin": "Buna \"AI\" diyoruz; günümüzün hızla değişen dünyasında kritik bir rol oynuyor, yani \"YZ\" burada konuşuluyor."
+  },
+  {
+    "ad": "sosyal_medya_unicode_ve_kalin_madde",
+    "baglam": "sosyal-medya",
+    "min_puan": 44,
+    "zorunlu_kurallar": ["unicode_stilize_font", "tr_buyuk_heyecanla", "tr_oyun_degistirici", "kalin_etiketli_madde"],
+    "metin": "𝐁ü𝐲ü𝐤 𝐛𝐢𝐫 𝐡𝐞𝐲𝐞𝐜𝐚𝐧𝐥𝐚 𝐝𝐮𝐲𝐮𝐫𝐮𝐲𝐨𝐫𝐮𝐳! Yeni ürünümüz oyun değiştirici bir çözüm sunuyor.\n\n- **Hız:** Çok hızlı.\n- **Güven:** Sağlam altyapı.\n- **Ölçek:** Sorunsuz büyüme."
+  },
+  {
+    "ad": "teknik_ceviri_ve_edilgen",
+    "baglam": "teknik",
+    "min_puan": 35,
+    "zorunlu_kurallar": ["tr_kapsamli_ele_al", "tr_kusursuz_sekilde", "adlastirma_zinciri", "tarafindan_gerceklestirildi"],
+    "metin": "Bu bölümde veri aktarımı kapsamlı bir şekilde ele alınmaktadır. Akışın kusursuz bir şekilde çalışması için yedeklemenin sağlanması gerekmektedir. İnceleme ekibimiz tarafından gerçekleştirilmiştir."
+  },
+  {
+    "ad": "kurumsal_plaza_slop",
+    "baglam": "kurumsal",
+    "min_puan": 45,
+    "zorunlu_kurallar": ["tr_dijital_yolculuk", "tr_cigir_acan", "tr_gelecege_sekil", "tr_katki_sunmak"],
+    "metin": "Dijital dönüşüm yolculuğumuzda çığır açan bir dönüm noktası yaşıyoruz. Geleceğe şekil vermek ve sektöre katkı sunmak için çalışıyoruz."
+  },
+  {
+    "ad": "akademik_asiri_ai_sismesi",
+    "baglam": "akademik",
+    "min_puan": 18,
+    "zorunlu_kurallar": ["negatif_paralellik_sadece", "tr_yadsinamaz"],
+    "metin": "Bu çalışmanın bulguları sadece yöntemsel bir katkı değil, aynı zamanda yadsınamaz bir kuramsal gelişme sağlamaktadır. Söz konusu model 120 örnek üzerinde test edilmektedir."
+  },
+  {
+    "ad": "edebi_sahneleme_ve_tdk",
+    "baglam": "edebi",
+    "min_puan": 22,
+    "zorunlu_kurallar": ["tr_gunumuz_hizla", "tdk_uzun_cizgi", "tdk_bircok"],
+    "metin": "Günümüzün hızla değişen çağında tren istasyonu sessizdi — bir çok yolcu peronda bekliyordu."
+  }
+]

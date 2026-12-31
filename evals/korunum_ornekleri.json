@@ -1,0 +1,62 @@
+[
+  {
+    "ad": "korunum_tam_eslesme",
+    "beklenen_durum": "GECTI",
+    "orijinal": "2026 yılında 120 kullanıcıyla yapılan testte gecikme %18 azalabilir. Uzman \"Hız arttı.\" dedi. https://ornek.com/rapor",
+    "duzenlenmis": "120 kullanıcıyla 2026'da yaptığımız testte gecikme %18 düşebilir. Uzman \"Hız arttı.\" dedi. Ayrıntılar: https://ornek.com/rapor"
+  },
+  {
+    "ad": "korunum_uydurma_sayi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Yeni akış bekleme süresini kısalttı.",
+    "duzenlenmis": "Yeni akış bekleme süresini %45 kısalttı."
+  },
+  {
+    "ad": "korunum_sayi_takasi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "A %20, B %35 arttı.",
+    "duzenlenmis": "A %35, B %20 arttı."
+  },
+  {
+    "ad": "korunum_olumsuzluk_tersleme",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Maliyetler geçen çeyrek artmadı.",
+    "duzenlenmis": "Maliyetler geçen çeyrek arttı."
+  },
+  {
+    "ad": "korunum_ozel_ad_degisimi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Ayşe Kaya raporu tamamladı.",
+    "duzenlenmis": "Ali Demir raporu tamamladı."
+  },
+  {
+    "ad": "korunum_muhtemelen_silindi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Hata muhtemelen ağ kesintisinden kaynaklandı.",
+    "duzenlenmis": "Hata ağ kesintisinden kaynaklandı."
+  },
+  {
+    "ad": "korunum_olasi_silindi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Olası bir gecikme planı etkiler.",
+    "duzenlenmis": "Bir gecikme planı etkiler."
+  },
+  {
+    "ad": "korunum_yaklasik_silindi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Toplantıya yaklaşık 30 kişi katıldı.",
+    "duzenlenmis": "Toplantıya 30 kişi katıldı."
+  },
+  {
+    "ad": "korunum_dusen_url_ve_alinti",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Ekip lideri \"Veri tutarlılığı önceliğimiz.\" dedi. Rapor: https://ornek.com/test",
+    "duzenlenmis": "Ekip lideri veri tutarlılığına vurgu yaptı."
+  },
+  {
+    "ad": "korunum_kiplik_kaybi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Bu değişiklik yanıt süresini kısaltabilir.",
+    "duzenlenmis": "Bu değişiklik yanıt süresini kısaltır."
+  }
+]

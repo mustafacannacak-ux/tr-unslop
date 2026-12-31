@@ -1,0 +1,45 @@
+name: Yeni Yapay Zekâ Türkçesi Kalıbı Öner
+description: tr-unslop sözlüğüne veya tarayıcılarına yeni bir Türkçe AI-slop kalıbı öner.
+title: "[Kalıp]: "
+labels: ["yeni-kalip"]
+body:
+  - type: input
+    id: kalip
+    attributes:
+      label: Tespit ettiğiniz kalıp veya yapı
+      placeholder: "Örn: ... gözler önüne sermektedir"
+    validations:
+      required: true
+  - type: dropdown
+    id: baglam
+    attributes:
+      label: Hangi bağlamlarda sorunlu?
+      multiple: true
+      options:
+        - blog
+        - sosyal-medya
+        - teknik
+        - kurumsal
+        - akademik
+        - edebi
+    validations:
+      required: true
+  - type: textarea
+    id: pozitif_ornek
+    attributes:
+      label: Yakalanması gereken örnek cümle
+      placeholder: "AI üretimi örnek cümleyi buraya yapıştırın."
+    validations:
+      required: true
+  - type: textarea
+    id: negatif_ornek
+    attributes:
+      label: Doğal insan Türkçesi karşılığı (yanlış pozitif olmamalı)
+      placeholder: "Aynı anlamın doğal Türkçe ile kurulmuş hâlini yazın."
+    validations:
+      required: true
+  - type: textarea
+    id: gerekce
+    attributes:
+      label: Neden yapay / çeviri kokulu?
+      placeholder: "İngilizce karşılığı veya sözdizimi gerekçesini kısaca açıklayın."

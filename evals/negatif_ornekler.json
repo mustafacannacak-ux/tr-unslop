@@ -1,0 +1,37 @@
+[
+  {
+    "ad": "temiz_blog",
+    "baglam": "blog",
+    "metin": "Sabah ilk kahvemi almadan metne başlamam. Birkaç satır karaladıktan sonra durup baştan okurum; fazla sıfat varsa tek tek silerim. Kısa cümle nefes aldırır. Uzun cümle ise düşünceyi taşır, ikisi yan yana gelince yazı canlı durur."
+  },
+  {
+    "ad": "temiz_sosyal_medya",
+    "baglam": "sosyal-medya",
+    "metin": "Geçen hafta küçük bir Python betiğini açık kaynak yaptık. 42 satırlık bir araç ama ekibin her pazartesi elle yaptığı CSV kontrolünü bitirdi. İncelemek isteyenler bağlantıya göz atabilir: https://ornek.com/arac #Python #AcikKaynak"
+  },
+  {
+    "ad": "temiz_teknik",
+    "baglam": "teknik",
+    "metin": "Kuyruk tüketicisi bir mesajı en az bir kez işler. Bu nedenle işleyicinin idempotent olması şart; aynı `order_id` ikinci kez gelirse veritabanına çift kayıt düşmez.\n\n```python\nif kayit_var_mi(order_id):\n    return\n```\n\nYüksek trafikte cache süresi 60 saniyeye çekilmeli."
+  },
+  {
+    "ad": "temiz_teknik_donusturucu_ve_derinlemesine_savunma",
+    "baglam": "teknik",
+    "metin": "Kart üzerindeki DC-DC dönüştürücü 12V girişi 3.3V seviyesine indirir. Güvenlik mimarisi derinlemesine savunma yaklaşımını izler. Ağ katmanı ve uygulama duvarı ayrı ayrı doğrulanır."
+  },
+  {
+    "ad": "temiz_kurumsal",
+    "baglam": "kurumsal",
+    "metin": "İstanbul ofisimizde destek ekibi talep yönlendirme akışını yeniledi. Ortalama ilk yanıt süresi 14 dakikadan 6 dakikaya indi. Ayrıntılı değişiklik notlarına iç wiki sayfasından ulaşabilirsiniz."
+  },
+  {
+    "ad": "temiz_akademik_maktadir_olagan",
+    "baglam": "akademik",
+    "metin": "Bu çalışmada üniversite öğrencilerinin yazım araçlarını kullanım sıklığı incelenmektedir. Söz konusu bulgular 120 katılımcıdan elde edilmiştir. Bu bağlamda, önceki çalışmalarla tutarlı sonuçlar gözlemlenmiştir. Öte yandan, örneklem büyüklüğü bulguların genellenebilirliğini sınırlamaktadır. Sonuç olarak, daha geniş bir grupla ek doğrulama önerilir."
+  },
+  {
+    "ad": "temiz_edebi_adeta_ve_devrik",
+    "baglam": "edebi",
+    "metin": "Yağmur dinmişti artık. Sokak lambasının altında ıslak taşlar âdeta gümüş gibi parladı. Köşedeki çay ocağından yükselen buhar cama vuruyordu. Uzun süre kimse konuşmadı."
+  }
+]
