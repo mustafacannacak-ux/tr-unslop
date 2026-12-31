@@ -1,0 +1,96 @@
+cff-version: 1.2.0
+title: "tr-unslop"
+message: "Bu yazılımı veya değerlendirme derlemini çalışmalarınızda kullanırsanız lütfen aşağıdaki bilgilerle atıf yapın."
+type: software
+version: "0.6.0"
+date-released: "2026-12-31"
+license: "MIT"
+repository-code: "https://github.com/mustafacannacak-ux/tr-unslop"
+url: "https://github.com/mustafacannacak-ux/tr-unslop"
+keywords:
+  - turkish
+  - nlp
+  - ai-slop
+  - stylometry
+  - linter
+  - tdk
+  - agent-skill
+authors:
+  - family-names: "Nacak"
+    given-names: "Mustafa Can"
+references:
+  - type: article
+    title: "Delving into LLM-assisted writing in biomedical publications through excess vocabulary"
+    authors:
+      - family-names: "Kobak"
+        given-names: "Dmitry"
+      - family-names: "González-Márquez"
+        given-names: "Rita"
+      - family-names: "Horvát"
+        given-names: "Emőke-Ágnes"
+      - family-names: "Lause"
+        given-names: "Jan"
+    year: 2025
+    journal: "Science Advances"
+    doi: "10.1126/sciadv.adt3813"
+    url: "https://arxiv.org/abs/2406.07016"
+  - type: article
+    title: "Can AI writing be salvaged? Mitigating Idiosyncrasies and Improving Human-AI Alignment in the Writing Process through Edits"
+    authors:
+      - family-names: "Chakrabarty"
+        given-names: "Tuhin"
+    year: 2025
+    url: "https://arxiv.org/abs/2409.14509"
+  - type: article
+    title: "GPT detectors are biased against non-native English writers"
+    authors:
+      - family-names: "Liang"
+        given-names: "Weixin"
+      - family-names: "Yuksekgonul"
+        given-names: "Mert"
+      - family-names: "Mao"
+        given-names: "Yining"
+      - family-names: "Wu"
+        given-names: "Eric"
+      - family-names: "Zou"
+        given-names: "James"
+    year: 2023
+    journal: "Patterns"
+    url: "https://arxiv.org/abs/2304.02819"
+  - type: article
+    title: "FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation"
+    authors:
+      - family-names: "Min"
+        given-names: "Sewon"
+      - family-names: "Krishna"
+        given-names: "Kalpesh"
+      - family-names: "Lyu"
+        given-names: "Xinxi"
+      - family-names: "Lewis"
+        given-names: "Mike"
+      - family-names: "Yih"
+        given-names: "Wen-tau"
+      - family-names: "Koh"
+        given-names: "Pang Wei"
+      - family-names: "Iyyer"
+        given-names: "Mohit"
+      - family-names: "Zettlemoyer"
+        given-names: "Luke"
+      - family-names: "Hajishirzi"
+        given-names: "Hannaneh"
+    year: 2023
+    url: "https://arxiv.org/abs/2305.14251"
+  - type: article
+    title: "SummaC: Re-Visiting NLI-based Models for Inconsistency Detection in Summarization"
+    authors:
+      - family-names: "Laban"
+        given-names: "Philippe"
+      - family-names: "Schnabel"
+        given-names: "Tobias"
+      - family-names: "Bennett"
+        given-names: "Paul N."
+      - family-names: "Hearst"
+        given-names: "Marti A."
+    year: 2022
+    journal: "Transactions of the Association for Computational Linguistics"
+    url: "https://arxiv.org/abs/2111.09525"

@@ -4,6 +4,14 @@
 
 Blog, sosyal medya, teknik doküman, kurumsal yazı, akademik metin ve edebî anlatıların **tamamında** bağlama (register) duyarlı çalışır. Claude Code, Antigravity, Cursor, Codex ve Google ADK `SkillToolset` ile doğrudan kullanılabilir.
 
+## Dokümantasyon ve Kaynaklar
+
+- **PDF Teknik Rapor (A4):** [docs/tr-unslop-teknik-rapor.pdf](docs/tr-unslop-teknik-rapor.pdf) (mimari SVG diyagramı, puanlama formülleri, ampirik sonuçlar ve kaynakça)
+- **GitHub Docs Merkezi:** [docs/README.md](docs/README.md)
+- **Nasıl Çalışır?:** [docs/NASIL-CALISIR.md](docs/NASIL-CALISIR.md)
+- **Python API ve CLI Referansı:** [docs/API-REFERANSI.md](docs/API-REFERANSI.md)
+- **Bilimsel ve Açık Kaynak Referanslar:** [docs/REFERANSLAR.md](docs/REFERANSLAR.md) · [docs/referanslar.bib](docs/referanslar.bib) · [CITATION.cff](CITATION.cff)
+
 ---
 
 ## Nasıl Çalışır?

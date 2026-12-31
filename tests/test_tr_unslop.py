@@ -603,6 +603,28 @@ class TestV060StilometriBicimbilimNLIVeCokluCLI(unittest.TestCase):
         )
         self.assertEqual(k["durum"], "GECTI")
 
+    def test_dokumantasyon_ve_referans_butunlugu(self) -> None:
+        gerekli = [
+            "CITATION.cff",
+            "docs/README.md",
+            "docs/NASIL-CALISIR.md",
+            "docs/API-REFERANSI.md",
+            "docs/REFERANSLAR.md",
+            "docs/referanslar.bib",
+            "docs/tr-unslop-teknik-rapor.pdf",
+        ]
+        for goreli in gerekli:
+            yol = KOK / goreli
+            self.assertTrue(yol.exists(), f"Eksik dokümantasyon dosyası: {goreli}")
+            self.assertGreater(yol.stat().st_size, 0, f"Boş dosya: {goreli}")
+
+        pdf_bas = (KOK / "docs" / "tr-unslop-teknik-rapor.pdf").read_bytes()[:5]
+        self.assertEqual(pdf_bas, b"%PDF-")
+        cff = (KOK / "CITATION.cff").read_text(encoding="utf-8")
+        self.assertIn("cff-version: 1.2.0", cff)
+        bib = (KOK / "docs" / "referanslar.bib").read_text(encoding="utf-8")
+        self.assertIn("@article{kobak2025excess", bib)
+
     def test_py_compile_tum_moduller(self) -> None:
         for py in (KOK / "tr_unslop").glob("*.py"):
             py_compile.compile(str(py), doraise=True)
