@@ -267,7 +267,12 @@ class ZeyrekCozumleyici:
             return False
         analizler = self._analiz_et(sozcuk)
         neg_imp_var = any("Neg" in a and "Imp" in a for a in analizler)
-        if neg_imp_var and (cumle_sonu_mu or not sonraki_sozcuk or tr_kucuk(sonraki_sozcuk) not in AD_FIIL_TAMAMLAYAN_ADLAR):
+        # "Silme zor bir iştir": ardından içerik sözcüğü geliyorsa ad-fiildir
+        if neg_imp_var and (
+            cumle_sonu_mu
+            or not sonraki_sozcuk
+            or tr_kucuk(sonraki_sozcuk) in _GENEL_ISIM_SONRASI_FIIL_OLABILIR
+        ):
             return True
         return self._yedek.olumsuz_emir_mi(
             sozcuk, sonraki_sozcuk=sonraki_sozcuk, cumle_sonu_mu=cumle_sonu_mu

@@ -25,6 +25,7 @@ import collections
 import json
 import re
 import sys
+from decimal import Decimal
 from typing import Any
 
 if __package__:
@@ -85,8 +86,8 @@ _YUZDE_SON_RE = re.compile(r"\b(\d+(?:[.,]\d+)?)\s*%")
 
 _OLCEKLER: tuple[str, ...] = ("trilyon", "milyar", "milyon", "bin", "kat")
 _BIRIMLER: tuple[str, ...] = (
-    "saniye", "dakika", "saat", "hafta", "gün", "yıl", "ay",
-    "dolar", "euro", "avro", "try", "usd", "eur", "tl",
+    "milisaniye", "saniye", "dakika", "saat", "hafta", "gün", "yıl", "ay",
+    "lira", "dolar", "euro", "avro", "try", "usd", "eur", "tl",
     "kilometre", "metre", "santimetre", "milimetre", "litre",
     "kilogram", "gram", "ton", "km", "cm", "mm", "kg", "gr", "lt",
     "gb", "mb", "kb", "tb", "ms", "ghz", "mhz", "khz", "hz",
@@ -94,6 +95,12 @@ _BIRIMLER: tuple[str, ...] = (
     "katılımcı", "kullanıcı", "müşteri", "çalışan", "kişi",
     "ekip", "defa", "kez", "adet", "puan", "derece",
 )
+# Eş birimler tek ada indirilir: "14 ms" ↔ "14 milisaniye"
+_BIRIM_ES: dict[str, str] = {
+    "milisaniye": "ms", "saniye": "sn", "dakika": "dk", "lira": "tl", "try": "tl",
+    "dolar": "usd", "euro": "eur", "avro": "eur", "kilometre": "km", "santimetre": "cm",
+    "milimetre": "mm", "kilogram": "kg", "gram": "gr", "litre": "lt",
+}
 _BIRIM_RE = re.compile(
     r"^(" + "|".join(sorted(_BIRIMLER, key=len, reverse=True)) + r")(?=['’]|$|(?:d[ae]n|t[ae]n|d[ae]|t[ae]|y?l[ae]|y?[ae]|y?[ıiuü]|n?[ıiuü]n|l[ae]r\w*|l[ıiuü]k\w*|l[ıiuü]|s[ıiuü]|k)?$)",
     re.IGNORECASE,
@@ -116,20 +123,55 @@ IHTIYAT_SOZ_RE = re.compile(
     re.IGNORECASE,
 )
 
-_YAZI_SAYILAR: dict[str, str] = {
-    "sıfır": "0", "iki": "2", "üç": "3", "dört": "4", "beş": "5",
-    "altı": "6", "yedi": "7", "sekiz": "8", "dokuz": "9", "on": "10",
-    "yirmi": "20", "otuz": "30", "kırk": "40", "elli": "50",
-    "altmış": "60", "yetmiş": "70", "seksen": "80", "doksan": "90",
+# Yazıyla sayılar: "yirmi beş" ↔ 25, "beş bin üç yüz" ↔ 5.300, "iki buçuk milyon" ↔ 2,5 milyon
+_BIRLER: dict[str, int] = {
+    "bir": 1, "iki": 2, "üç": 3, "dört": 4, "dörd": 4, "beş": 5,
+    "altı": 6, "yedi": 7, "sekiz": 8, "dokuz": 9,
 }
-_YAZI_SAYI_RE = re.compile(
-    r"\b(" + "|".join(_YAZI_SAYILAR.keys()) + r")\b",
-    re.IGNORECASE,
+_ONLAR: dict[str, int] = {
+    "on": 10, "yirmi": 20, "otuz": 30, "kırk": 40, "elli": 50,
+    "altmış": 60, "yetmiş": 70, "seksen": 80, "doksan": 90,
+}
+_BUYUKLER: dict[str, int] = {"bin": 10**3, "milyon": 10**6, "milyar": 10**9, "trilyon": 10**12}
+
+
+def _sayi_ek_deseni(a: str, i: str) -> str:
+    """Ünlü uyumuna göre sayı ekleri; "5 binada" içindeki `bina` böylece `bin` sayılmaz."""
+    return (
+        rf"(?:y?{a}|[yns]?{i}|s{i}n(?:{i}n|{a}|[dt]{a}n?)|[dt]{a}n?|n?{i}n|l{a}r{i}?"
+        rf"|{i}?nc{i}\w*|l{i}(?:k\w*)?|y?l{a})"
+    )
+
+
+_EK_INCE = _sayi_ek_deseni("e", "[iü]")
+_EK_KALIN = _sayi_ek_deseni("a", "[ıu]")
+_SAYI_OGESI = (
+    r"(?:\d+(?:[.,]\d+)*"
+    rf"|(?:iki|üç|dört|dörd|beş|yedi|sekiz|yirmi|elli|yetmiş|seksen|bin|bir){_EK_INCE}?"
+    rf"|(?:altı|dokuz|on|otuz|kırk|altmış|doksan|milyon|milyar|trilyon|buçuk){_EK_KALIN}?"
+    r"|sıfır|yüz)(?!\w)"
 )
-_YUZ_SAYI_RE = re.compile(
-    r"\byüz\s+(?=(?:" + "|".join(_OLCEKLER + _BIRIMLER) + r")\b)",
-    re.IGNORECASE,
+_SAYI_OBEGI_RE = re.compile(
+    rf"(?<![\w.,#]){_SAYI_OGESI}(?:(?:[ \t]+|[ \t]*\n[ \t]*){_SAYI_OGESI})*", re.IGNORECASE
 )
+_SAYI_KOKU_RE = re.compile(
+    "(" + "|".join(sorted((*_BIRLER, *_ONLAR, *_BUYUKLER, "buçuk", "yüz", "sıfır"), key=len, reverse=True)) + ")"
+)
+_BINLIK_RE = re.compile(r"[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?")
+_SONRAKI_SOZ_RE = re.compile(rf"\s+([{TR_HARF}]+)")
+_ONCEKI_SOZ_RE = re.compile(rf"([{TR_HARF}]+)\s+$")
+
+# Eşsesli sayılar: "su altı kamerası", "elmayı yedi". `_BELIRSIZ_IM` ile işaretlenen
+# sayı, yalnızca karşı metinde başka bir sayı değiştiyse fark sayılır.
+_BELIRSIZ_IM = "¦"
+_ALTI_ONCESI = {
+    "su", "yer", "deniz", "toprak", "zemin", "ayak", "masa", "bilinç", "çatı", "yastık",
+    "koltuk", "yaş", "köprü", "merdiven", "deri", "cilt", "dil", "göz", "diz", "bel", "buz",
+    "radar", "sıfır", "ortalama", "standart", "tezgah", "tezgâh", "kemer", "güverte",
+}
+_YEDI_SONRASI = {
+    "ve", "ama", "fakat", "ancak", "sonra", "çünkü", "bile", "de", "da", "mi", "ki", "diye",
+}
 
 # 3) Türkçe ay ve gün adları (küçük/büyük harf duyarsız takip; özel ad alarmını önler)
 _AYLAR: tuple[str, ...] = (
@@ -149,6 +191,28 @@ _GUN_RE = re.compile(r"\b(" + "|".join(_GUNLER) + r")" + _AY_GUN_EK + r"\b", re.
 # Ekli biçimi gündelik bir adla da çakışanlar ("pazara", "ocağı", "ekimi"): yalnızca
 # karşı metinde başka bir ay/gün belirdiyse değişiklik sayılır.
 _BELIRSIZ_AY_GUN = {"ocak", "mart", "ekim", "aralık", "pazar"}
+# Komşu sözcüğün gündelik anlamı kesinleştirdiği durumlar: "pazar payı", "güven aralığı"
+_GUNDELIK_ONCESI: dict[str, set[str]] = {
+    "pazar": {
+        "iç", "dış", "hedef", "serbest", "küresel", "yerel", "uluslararası", "niş", "ortak",
+        "dijital", "yeni", "büyük", "potansiyel",
+    },
+    "aralık": {
+        "bir", "geniş", "dar", "belirli", "değer", "zaman", "tarih", "fiyat", "yaş", "güven",
+        "sayı", "sıcaklık", "frekans",
+    },
+    "ekim": {"tohum", "saç", "buğday", "ağaç", "organ"},
+    "ocak": {"maden", "taş", "kömür", "gazlı", "mutfak"},
+}
+_GUNDELIK_SONRASI: dict[str, tuple[str, ...]] = {
+    "pazar": (
+        "pay", "araştırma", "analiz", "lider", "büyüklü", "yeri", "koşul", "fiyat", "segment",
+        "taleb", "talep", "hacm", "değer", "strateji", "ekonomi", "trend", "eğilim", "dinami",
+        "rekabet", "konum", "potansiyel", "tezgâh", "tezgah",
+    ),
+    "ekim": ("dikim", "nöbet", "alan", "makine"),
+}
+_TAKVIM_SONRASI = ("ay", "gün", "sabah", "akşam", "gece", "öğle")
 
 # 4) Olumsuzluk (kutup)
 _RETORIK_NEG_PAR_RE = re.compile(
@@ -280,12 +344,141 @@ def _tirnak_norm(metin: str) -> str:
     return _norm_bosluk(re.sub(r"[“”«»]", '"', metin))
 
 
+def _sayi_yaz(deger: Decimal) -> str:
+    metin = format(deger, "f")
+    if "." in metin:
+        metin = metin.rstrip("0").rstrip(".")
+    return metin.replace(".", ",")
+
+
+def _rakam_oku(tok: str) -> Decimal | None:
+    """`1.000` → 1000, `2,5`/`2.5` → 2.5; tarih ve sürüm gibi çok parçalılar → None."""
+    if _BINLIK_RE.fullmatch(tok):
+        tok = tok.replace(".", "")
+    if len(re.findall(r"[.,]", tok)) > 1:
+        return None
+    return Decimal(tok.replace(",", "."))
+
+
+def _essesli_mi(kok: str, onceki: str, sonraki: str, birim_var: bool, tumce_sonu: bool) -> str:
+    """Tek başına duran `altı`/`yedi` için "sayi", "degil" veya "belirsiz" döndürür."""
+    if kok == "altı" and onceki:
+        if onceki == "yaş" or (onceki in _ALTI_ONCESI and not birim_var):
+            return "degil"
+        if birim_var:
+            return "sayi"
+        # "kablo altı döşemesi" (iyelikli ad) veya "masanın altı."
+        if re.search(r"[aeıioöuü]s[ıiuü]$", sonraki) or (tumce_sonu and re.search(r"[ıiuü]n$", onceki)):
+            return "belirsiz"
+    if kok == "yedi" and onceki and onceki != "saat" and (tumce_sonu or sonraki in _YEDI_SONRASI):
+        return "belirsiz"
+    return "sayi"
+
+
+def _sayi_obegi_cevir(m: re.Match[str]) -> str:
+    """Bir sayı öbeğini rakama çevirir; art arda gelen bağımsız sayıları ayrı tutar."""
+    metin = m.string
+    sonra = metin[m.end() : m.end() + 40]
+    s = _SONRAKI_SOZ_RE.match(sonra)
+    sonraki = tr_kucuk(s.group(1)) if s else ""
+    birim_var = bool(sonraki) and bool(
+        _BIRIM_RE.match(sonraki) or re.match(r"(?:kat|kere|yaş|sayfa|madde)", sonraki)
+    )
+    o = _ONCEKI_SOZ_RE.search(metin[max(0, m.start() - 40) : m.start()])
+    onceki = tr_kucuk(o.group(1)) if o else ""
+
+    ogeler = m.group(0).split()
+    kucukler = [tr_kucuk(x) for x in ogeler]
+    # "yüz bir anda kızardı", "bin bir çeşit": sayı değil
+    if kucukler in (["yüz", "bir"], ["bin", "bir"]) and not birim_var:
+        return m.group(0)
+
+    sonuc: list[str] = []
+    grup: list[str] = []
+    toplam, ara = Decimal(0), Decimal(0)
+    # `basamak`: bundan küçük basamaklar eklenebilir; `son_buyuk`: son bin/milyon değeri
+    basamak, son_buyuk = 10**15, 10**15
+
+    def kapat(son_mu: bool) -> None:
+        nonlocal toplam, ara, basamak, son_buyuk
+        if not grup:
+            return
+        ham = " ".join(grup)
+        yazim = _sayi_yaz(toplam + ara)
+        if len(grup) == 1:
+            tek = tr_kucuk(grup[0])
+            yuzdeli = onceki == "yüzde" and not sonuc
+            if tek[0].isdigit():
+                yazim = tek.replace(".", "") if _BINLIK_RE.fullmatch(tek) else tek
+            elif yuzdeli:
+                pass
+            elif tek in ("yüz", "bin"):
+                yazim = yazim if son_mu and birim_var else ham
+            elif tek == "bir" or (tek not in _BIRLER and tek not in _ONLAR and tek != "sıfır"):
+                yazim = ham  # belgisiz "bir" ve tek başına ekli sayılar ("ikinci", "altında")
+            elif tek in ("altı", "yedi"):
+                tumce_sonu = son_mu and not s and not sonra.startswith(("'", "’"))
+                tur = _essesli_mi(
+                    tek, onceki if not sonuc else "", sonraki if son_mu else "",
+                    son_mu and birim_var, tumce_sonu,
+                )
+                yazim = {"sayi": yazim, "degil": ham, "belirsiz": yazim + _BELIRSIZ_IM}[tur]
+        sonuc.append(yazim)
+        grup.clear()
+        toplam, ara, basamak, son_buyuk = Decimal(0), Decimal(0), 10**15, 10**15
+
+    for sira, (ham, k) in enumerate(zip(ogeler, kucukler)):
+        if k[0].isdigit():
+            deger = _rakam_oku(k)
+            # "5 bin 300"
+            if not (grup and ara == 0 and son_buyuk < 10**15 and deger is not None and deger < son_buyuk):
+                kapat(False)
+            grup.append(ham)
+            if deger is None:
+                kapat(sira == len(ogeler) - 1)
+            else:
+                ara, basamak = deger, 0
+            continue
+        eslesme = _SAYI_KOKU_RE.match(k)
+        assert eslesme is not None
+        kok = eslesme.group(1)
+        for deneme in range(2):
+            uydu = True
+            if kok == "sıfır":
+                uydu = not grup
+                basamak = 0 if uydu else basamak
+            elif kok in _BIRLER and basamak > 1:
+                ara, basamak = ara + _BIRLER[kok], 1
+            elif kok in _ONLAR and basamak > 10:
+                ara, basamak = ara + _ONLAR[kok], 10
+            elif kok == "yüz" and basamak > 100:
+                ara, basamak = ara + 100, 100
+            elif kok == "yüz" and basamak == 1 and 2 <= ara <= 9:
+                ara, basamak = ara * 100, 100
+            elif kok == "buçuk" and ara > 0 and ara == ara.to_integral_value():
+                ara, basamak = ara + Decimal("0.5"), 0
+            elif kok in _BUYUKLER and _BUYUKLER[kok] < son_buyuk and (ara > 0 or kok == "bin"):
+                son_buyuk = basamak = _BUYUKLER[kok]
+                toplam, ara = toplam + (ara or 1) * son_buyuk, Decimal(0)
+            else:
+                uydu = False
+            if uydu or deneme:
+                break
+            kapat(False)
+        if not uydu:
+            sonuc.append(ham)  # öncesinde sayı olmayan "buçuk", "milyon"
+            continue
+        grup.append(ham)
+        if k != kok:  # ek alan öge öbeği bitirir
+            kapat(sira == len(ogeler) - 1)
+    kapat(True)
+    return " ".join(sonuc)
+
+
 def _yuzde_normalize(metin: str) -> str:
-    t = nfkc(metin)
+    t = _SAYI_OBEGI_RE.sub(_sayi_obegi_cevir, nfkc(metin))
     t = _YUZDE_YAZI_RE.sub(r"%\1", t)
     t = _YUZDE_SON_RE.sub(r"%\1", t)
-    t = _YUZ_SAYI_RE.sub("100 ", t)
-    t = _YAZI_SAYI_RE.sub(lambda m: _YAZI_SAYILAR[tr_kucuk(m.group(1))], t)
     return _EKSI_YAZI_RE.sub("-", t)
 
 
@@ -298,15 +491,19 @@ def _kodlari_cikar(metin: str) -> collections.Counter[str]:
     return collections.Counter(bloklar + satir_ici)
 
 
-def _miktar_imzalari_cikar(metin: str) -> list[str]:
+def _miktar_imzalari_cikar(
+    metin: str,
+) -> tuple[collections.Counter[str], collections.Counter[str]]:
+    """(imzalar, belirsiz) sayaçları; belirsizler (`altı`, `yedi`) ilkinde de sayılır."""
     temiz = URL_RE.sub(" ", _yuzde_normalize(metin))
     temiz = ETIKET_RE.sub(" ", temiz)
     temiz = YER_TUTUCU_RE.sub(" ", temiz)
     tokenler = re.findall(
-        rf"{_MIKTAR_RE.pattern}|[{TR_HARF}]+",
+        rf"{_MIKTAR_RE.pattern}|[{TR_HARF}]+|{_BELIRSIZ_IM}",
         temiz,
     )
-    imzalar: list[str] = []
+    imzalar: collections.Counter[str] = collections.Counter()
+    belirsiz: collections.Counter[str] = collections.Counter()
     i = 0
     while i < len(tokenler):
         tok = tokenler[i]
@@ -331,10 +528,14 @@ def _miktar_imzalari_cikar(metin: str) -> list[str]:
             aday_birim = tr_kucuk(tokenler[j])
             m_birim = _BIRIM_RE.match(aday_birim)
             if m_birim:
-                parcalar.append(m_birim.group(1).lower())
-        imzalar.append(" ".join(parcalar))
+                birim = tr_kucuk(m_birim.group(1))
+                parcalar.append(_BIRIM_ES.get(birim, birim))
+        imza = " ".join(parcalar)
+        imzalar[imza] += 1
+        if i + 1 < len(tokenler) and tokenler[i + 1] == _BELIRSIZ_IM:
+            belirsiz[imza] += 1
         i += 1
-    return imzalar
+    return imzalar, belirsiz
 
 
 def _sayi_komsulari(metin: str) -> dict[str, set[str]]:
@@ -392,18 +593,30 @@ def _ay_gun_cikar(
     for desen, sayac in ((_AY_RE, aylar), (_GUN_RE, gunler)):
         for m in desen.finditer(temiz):
             ad = re.sub(r"ğ$", "k", tr_kucuk(m.group(1)))
+            o = _ONCEKI_SOZ_RE.search(temiz[max(0, m.start() - 30) : m.start()])
+            s = _SONRAKI_SOZ_RE.match(temiz[m.end() : m.end() + 30])
+            onceki = tr_kucuk(o.group(1)) if o else ""
+            sonraki = tr_kucuk(s.group(1)) if s else ""
+            takvim = not m.group(2) and sonraki.startswith(_TAKVIM_SONRASI)
+            if not takvim and (
+                onceki in _GUNDELIK_ONCESI.get(ad, ())
+                or (not m.group(2) and sonraki.startswith(_GUNDELIK_SONRASI.get(ad, ("\0",))))
+            ):
+                continue
             sayac[ad] += 1
-            if m.group(2) and ad in _BELIRSIZ_AY_GUN:
+            # "bu aralık" hem ay hem mesafe olabilir
+            gosterme = ad == "aralık" and onceki in {"bu", "şu", "o", "her"} and not takvim
+            if ad in _BELIRSIZ_AY_GUN and (m.group(2) or gosterme):
                 belirsiz[ad] += 1
     return aylar, gunler, belirsiz
 
 
-def _ay_gun_farki(
+def _sayac_farki(
     eski: collections.Counter[str],
     yeni: collections.Counter[str],
     belirsiz: collections.Counter[str],
 ) -> list[str]:
-    """`eski`de olup `yeni`de olmayanlar; karşılık yoksa belirsiz ekli biçimleri eler."""
+    """`eski`de olup `yeni`de olmayanlar; karşılık yoksa belirsiz (eşsesli) olanları eler."""
     fark = eski - yeni
     if not (yeni - eski):
         fark = fark - belirsiz
@@ -438,6 +651,46 @@ def _ihtiyat_say(metin: str) -> int:
 
 
 _EMIR_TOKEN_RE = re.compile(rf"[{TR_HARF}]+|[.!?…;:\n|]")
+_ETIKET_SATIRI_RE = re.compile(r"[ \t]*(?:[-*+•▪►→]|\d+[.)]|#{1,6}|\|)[ \t]*")
+_EMIR_ZARFLARI = {"asla", "sakın", "hiç", "lütfen", "artık", "hemen", "bir", "daha", "böyle"}
+_YONELMELI_EMIRLER = {"basma", "dokunma", "girme", "bakma", "gitme", "geçme"}
+
+
+def _ma_sozu_mu(tok: str) -> bool:
+    return len(tok) >= 4 and tok[-2:] in ("ma", "me")
+
+
+def _bagli_ad_fiil_mi(tokenler: list[str], idx: int) -> bool:
+    """`ekleme ve silme kolaylaştı`: bağlı -mA dizisi başka bir sözcüğe bağlanıyorsa addır."""
+    j = idx
+    sinir = min(len(tokenler), idx + 20)  # uzun zincirlerde karesel süreyi önler
+    while j + 2 < sinir and tokenler[j + 1] in ("ve", "veya", "ile") and _ma_sozu_mu(tokenler[j + 2]):
+        j += 2
+    return j > idx and j + 1 < len(tokenler) and tokenler[j + 1][0].isalpha() and (
+        tokenler[j + 1] not in {"ama", "fakat", "ancak", "çünkü", "ve", "veya"}
+    )
+
+
+def _etiket_ad_fiili_mi(temiz: str, bas: int, son: int, sonraki: str | None) -> bool:
+    """Madde, başlık ve hücredeki noktasız `Silme`, `Kayıt ekleme` işlem adıdır.
+
+    `- Parolayı paylaşma` gibi nesnesi belirtme/yönelme ekli maddeler emirdir.
+    """
+    if sonraki not in (None, "\n", "|"):
+        return False
+    satir_basi = temiz.rfind("\n", 0, bas) + 1
+    onek = _ETIKET_SATIRI_RE.match(temiz, satir_basi, bas)
+    if onek is None:
+        return False
+    sozler = re.findall(rf"[{TR_HARF}]+", re.split(r"[|.!?:;]", temiz[onek.end() : bas])[-1])
+    if not sozler:
+        return True
+    if _EMIR_ZARFLARI & set(sozler):
+        return False
+    sol = sozler[-1]
+    if re.search(r"[ıiuü]$|[aeıioöuü][yn][ae]$|[dt][ae]n?$", sol):
+        return False
+    return not (temiz[bas:son] in _YONELMELI_EMIRLER and sol[-1] in "ae")
 
 
 def _olumsuz_emir_say(
@@ -450,13 +703,18 @@ def _olumsuz_emir_say(
     `cozumleyici.olumsuz_emir_mi(...)` ile eler.
     """
     tokenler = list(_EMIR_TOKEN_RE.finditer(temiz))
+    sozler = [m.group(0) for m in tokenler]
     bulunan: list[tuple[str, str]] = []
     for idx, m in enumerate(tokenler):
         tok = m.group(0)
         if not re.fullmatch(rf"[{TR_HARF}]+", tok):
             continue
         k = tr_kucuk(tok)
-        if not (len(k) >= 4 and k[-2:] in ("ma", "me")):
+        if not _ma_sozu_mu(k):
+            continue
+        if _bagli_ad_fiil_mi(sozler, idx) or _etiket_ad_fiili_mi(
+            temiz, m.start(), m.end(), sozler[idx + 1] if idx + 1 < len(sozler) else None
+        ):
             continue
 
         sonraki_soz: str | None = None
@@ -630,10 +888,10 @@ def korunum_dogrula(
         aktif_cozumleyici = varsayilan_cozumleyici(tercih_zeyrek=False)
 
     # 1. Sayılar + ölçek + birim
-    ori_sayac = collections.Counter(_miktar_imzalari_cikar(ori_norm))
-    duz_sayac = collections.Counter(_miktar_imzalari_cikar(duz_norm))
-    dusen_sayilar = sorted((ori_sayac - duz_sayac).elements())
-    eklenen_sayilar = sorted((duz_sayac - ori_sayac).elements())
+    ori_sayac, ori_sayi_belirsiz = _miktar_imzalari_cikar(ori_norm)
+    duz_sayac, duz_sayi_belirsiz = _miktar_imzalari_cikar(duz_norm)
+    dusen_sayilar = _sayac_farki(ori_sayac, duz_sayac, ori_sayi_belirsiz)
+    eklenen_sayilar = _sayac_farki(duz_sayac, ori_sayac, duz_sayi_belirsiz)
 
     # 2. Sayı–bağlam takası
     sayi_takaslari = _sayi_takasi_var_mi(ori_norm, duz_norm)
@@ -667,10 +925,10 @@ def korunum_dogrula(
     # 6. Ay ve gün adları (büyük/küçük harf duyarsız)
     ori_ay, ori_gun, ori_belirsiz = _ay_gun_cikar(ori_norm)
     duz_ay, duz_gun, duz_belirsiz = _ay_gun_cikar(duz_norm)
-    dusen_aylar = _ay_gun_farki(ori_ay, duz_ay, ori_belirsiz)
-    eklenen_aylar = _ay_gun_farki(duz_ay, ori_ay, duz_belirsiz)
-    dusen_gunler = _ay_gun_farki(ori_gun, duz_gun, ori_belirsiz)
-    eklenen_gunler = _ay_gun_farki(duz_gun, ori_gun, duz_belirsiz)
+    dusen_aylar = _sayac_farki(ori_ay, duz_ay, ori_belirsiz)
+    eklenen_aylar = _sayac_farki(duz_ay, ori_ay, duz_belirsiz)
+    dusen_gunler = _sayac_farki(ori_gun, duz_gun, ori_belirsiz)
+    eklenen_gunler = _sayac_farki(duz_gun, ori_gun, duz_belirsiz)
 
     # 7. Özel adlar (cümle başına taşınan mevcut adları kayıp sayma)
     ori_ozel = _ozel_adlari_cikar(ori_norm)

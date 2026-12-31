@@ -9,6 +9,7 @@ import unittest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 from tr_unslop import analiz_et, korunum_dogrula, nli_korunum_dogrula  # noqa: E402
+from tr_unslop.validate_preservation import _yuzde_normalize  # noqa: E402
 
 # Anlam değişiyor: INCELEME_GEREKIR beklenir
 KACIRMALAR = [
@@ -52,6 +53,68 @@ ESDEGERLER = [
     ("tablo_basligi", "| Ad Soyad |\n|---|\n| Ayşe Kaya |", "| Sorumlu Kişi |\n|---|\n| Ayşe Kaya |"),
 ]
 
+# İki yönde de sınanan çiftler: sayı yazımı, eşsesliler ve ad-fiiller
+ESDEGER_CIFTLER = [
+    ("Su altı kamerası aldık.", "Su altında çalışan kamera aldık."),
+    ("Çocuk elmayı yedi.", "Çocuk elmayı bitirdi."),
+    ("Şirketin pazar payı büyük.", "Şirketin piyasadaki payı büyük."),
+    ("Bu aralık geniş.", "Bu mesafe geniş."),
+    ("Toplam yirmi beş kişi geldi.", "Toplam 25 kişi geldi."),
+    ("Kâr yüzde yirmi arttı.", "Kâr %20 arttı."),
+    ("Çalışanların yüzde yirmisi ayrıldı.", "Çalışanların %20'si ayrıldı."),
+    ("Toplam 1.000 kişi.", "Toplam 1000 kişi."),
+    ("Yanıt 14 ms sürer.", "Yanıt 14 milisaniye sürer."),
+    ("Bütçe 5 bin TL.", "Bütçe 5.000 lira."),
+    ("Bütçe iki buçuk milyon dolar.", "Bütçe 2,5 milyon dolar."),
+    ("Bütçe 2.500.000 dolar.", "Bütçe 2,5 milyon dolar."),
+    ("Beş bin üç yüz kişi geldi.", "5.300 kişi geldi."),
+    ("Yüz elli kişi geldi.", "150 kişi geldi."),
+    ("Yirmi birinci yüzyıl başladı.", "21. yüzyıl başladı."),
+    ("Bin kişi geldi.", "1000 kişi geldi."),
+    ("Yüzde yüz haklı.", "%100 haklı."),
+    ("İki yüz kişi.", "200 kişi."),
+    ("Bir milyon kişi.", "1 milyon kişi."),
+    ("18 yaş altı giremez.", "18 yaşından küçükler giremez."),
+    ("Kayıt ekleme ve silme kolaylaştı.", "Kayıt eklemek ve silmek kolaylaştı."),
+    ("- Ekleme\n- Silme", "- Kayıt eklemek\n- Kayıt silmek"),
+    ("| Silme |", "| Silmek |"),
+    ("Bin bir çeşit ürün var.", "Pek çok ürün var."),
+    ("Yüz bir anda kızardı.", "Yüz aniden kızardı."),
+]
+
+# Yukarıdaki eşdeğerliklerin gizlememesi gereken gerçek değişiklikler
+FARKLI_CIFTLER = [
+    ("Altı kişi geldi.", "Kişiler geldi."),
+    ("Toplantıda altı karar aldık.", "Toplantıda karar aldık."),
+    ("Şirketin altı projesi var.", "Şirketin beş projesi var."),
+    ("Skor yedi.", "Skor sekiz."),
+    ("Toplam yirmi beş kişi geldi.", "Toplam 20 kişi geldi."),
+    ("Kâr yüzde yirmi arttı.", "Kâr %30 arttı."),
+    ("Kâr yüzde yirmi arttı.", "Kâr 20 arttı."),
+    ("Toplam 1.000 kişi.", "Toplam 100 kişi."),
+    ("Bütçe 5 bin TL.", "Bütçe 5 milyon TL."),
+    ("Bütçe 5 bin TL.", "Bütçe 5 TL."),
+    ("Oran 1,5 oldu.", "Oran 15 oldu."),
+    ("Oran 0.125 oldu.", "Oran 125 oldu."),
+    ("5 binada yangın çıktı.", "5000 yangın çıktı."),
+    ("Yanıt 14 ms sürer.", "Yanıt 14 sn sürer."),
+    ("Fiyat 5 dolar.", "Fiyat 5 euro."),
+    ("Toplantı pazar yapılacak.", "Toplantı cuma yapılacak."),
+    ("Toplantı pazar yapılacak.", "Toplantı yapılacak."),
+    ("Pazar günü geldi.", "Geldi."),
+    ("Aralık ayında bitti.", "Bitti."),
+    ("Parolayı silme ve değiştirme.", "Parolayı sil ve değiştir."),
+    ("Dosyayı silme ve bekle.", "Dosyayı sil ve bekle."),
+    ("- Parolayı paylaşma", "- Parolayı paylaş"),
+    ("- Asla silme", "- Asla sil"),
+    ("- Linke basma", "- Linke bas"),
+    ("Silme.", "Sil."),
+    ("Üç beş gün.", "35 gün."),
+    ("On on beş dakika.", "25 dakika."),
+    ("12.05.2024 tarihinde.", "12.06.2024 tarihinde."),
+    ("İki buçuk saat.", "İki saat."),
+]
+
 # (metin, P0 beklenir mi)
 P0_VAKALARI = [
     ("Bu doğru değil. Bu yüzden toplantıyı erteledik.", False),
@@ -76,6 +139,31 @@ class DenetimRegresyon(unittest.TestCase):
             with self.subTest(ad):
                 sonuc = korunum_dogrula(orijinal, duzenlenmis)
                 self.assertEqual(sonuc["durum"], "GECTI", sonuc["uyarilar"])
+
+    def test_ciftler_iki_yonde(self) -> None:
+        for ciftler, beklenen in ((ESDEGER_CIFTLER, "GECTI"), (FARKLI_CIFTLER, "INCELEME_GEREKIR")):
+            for a, b in ciftler:
+                for x, y in ((a, b), (b, a)):
+                    with self.subTest(f"{x!r} -> {y!r}"):
+                        sonuc = korunum_dogrula(x, y)
+                        self.assertEqual(sonuc["durum"], beklenen, sonuc["uyarilar"])
+
+    def test_yaziyla_sayi_gidis_donus(self) -> None:
+        birler = ["", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz"]
+        onlar = ["", "on", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "seksen", "doksan"]
+
+        def uc_hane(n: int) -> list[str]:
+            y = n // 100
+            return [*([birler[y]] if y > 1 else []), *(["yüz"] if y else []), onlar[n // 10 % 10], birler[n % 10]]
+
+        def yaz(n: int) -> str:
+            m, b, k = n // 10**6, n // 1000 % 1000, n % 1000
+            sozler = [*(uc_hane(m) + ["milyon"] if m else [])]
+            sozler += [*(uc_hane(b) if b > 1 else []), *(["bin"] if b else []), *uc_hane(k)]
+            return " ".join(s for s in sozler if s)
+
+        for n in [*range(2, 1200), *range(1200, 5_000_000, 7919)]:
+            self.assertEqual(_yuzde_normalize(f"Toplam {yaz(n)} kişi geldi."), f"Toplam {n} kişi geldi.")
 
     def test_negatif_paralellik_sinirlari(self) -> None:
         for metin, beklenen in P0_VAKALARI:
