@@ -1,0 +1,7 @@
+- id: tr-unslop
+  name: tr-unslop Türkçe AI-slop tarayıcı
+  description: Türkçe Markdown ve metin dosyalarında Yapay Zekâ Türkçesi (AI-slop), çeviri kokusu ve TDK hatalarını deterministik olarak tarar.
+  entry: tr-unslop --kati
+  language: python
+  types_or: [markdown, text]
+  exclude: ^(?:evals/|tests/|ornekler/ornek-girdiler/|references/ai-turkcesi-sozlugu\.md$)

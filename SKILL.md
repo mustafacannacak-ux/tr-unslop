@@ -2,15 +2,15 @@
 name: tr-unslop
 description: Türkçe metinlerdeki Yapay Zekâ Türkçesini (AI-slop), çeviri kokusunu ve TDK hatalarını tespit edip doğal, akıcı insan Türkçesine dönüştürür. Blog, sosyal medya, teknik doküman, kurumsal yazı, akademik metin ve edebî anlatılarda çalışır.
 license: MIT
-compatibility: Python 3.10+ (sıfır harici bağımlılık); Claude Code, Antigravity, Cursor, Codex ve Google ADK SkillToolset uyumlu
+compatibility: Python 3.10+ (sıfır harici bağımlılık); isteğe bağlı [morph] ve [nli] ekstraları; Claude Code, Antigravity, Cursor, Codex ve Google ADK SkillToolset uyumlu
 metadata:
   dil: tr
-  surum: "0.5.0"
+  surum: "0.6.0"
 ---
 
 # tr-unslop
 
-Türkçe metinlerdeki yapay zekâ izlerini, çeviri kokusunu ve TDK hatalarını **bağlama (register) duyarlı** olarak temizleyen, **deterministik Python tarayıcıları + editoryal yeniden kurulum** mimarili açık kaynak Agent Skill.
+Türkçe metinlerdeki yapay zekâ izlerini, çeviri kokusunu, stilometrik tekdüzeleşmeyi ve TDK hatalarını **bağlama (register) duyarlı** olarak temizleyen, **deterministik Python tarayıcıları + editoryal yeniden kurulum** mimarili açık kaynak Agent Skill.
 
 İşleme başlamadan önce ilgili komutu (`references/komutlar/`) ve bağlam profilini (`presets/`) aç. Tüm düzenleme ve onarımlarda [çekirdek sözleşme](references/cekirdek-sozlesme.md) geçerlidir.
 
@@ -39,11 +39,11 @@ Her Türkçe metin aynı üslupla yazılmaz. Önce uygun profili seç:
 
 - Sözlük (Katman 1–3 AI-Türkçesi ve çeviri kalıpları): [references/ai-turkcesi-sozlugu.md](references/ai-turkcesi-sozlugu.md)
 - Sözdizimi, ulaç sistemi, `-mAktAdIr` ve TDK kuralları: [references/sentaks-ve-tdk.md](references/sentaks-ve-tdk.md)
-- Korunum kontrolü ve yer tutucu kuralları: [references/olgusal-sadakat.md](references/olgusal-sadakat.md)
-- 40 puanlık Türkçe değerlendirme rubriği: [references/rubrik.md](references/rubrik.md)
+- Korunum kontrolü, NLI ve FActScore atomik iddia protokolü: [references/olgusal-sadakat.md](references/olgusal-sadakat.md)
+- 40 puanlık Türkçe değerlendirme rubriği ve LAMP-TR: [references/rubrik.md](references/rubrik.md)
 - Öncesi/sonrası örnek çiftleri: [ornekler/once-sonra-ornekler.md](ornekler/once-sonra-ornekler.md)
 
-## Deterministik Kapılar (Tier-0)
+## Deterministik Kapılar (Tier-0) ve İsteğe Bağlı Tier-1
 
 Ajan başka bir proje klasöründe çalışıyor olabilir. Bu yüzden `<SKILL_DIZINI>` yer tutucusunu bu `SKILL.md` dosyasının bulunduğu dizinin **tam yolu** ile değiştir:
 
@@ -52,20 +52,30 @@ Ajan başka bir proje klasöründe çalışıyor olabilir. Bu yüzden `<SKILL_DI
 tr-unslop --dosya girdi.txt --baglam blog --format markdown
 tr-unslop --dosya cikti.txt --baglam blog --karsilastir girdi.txt --kati
 
+# Birden fazla dosyayı pre-commit / CI gibi tara:
+tr-unslop --kati yazi1.md yazi2.md
+
+# İsteğe bağlı Tier-1 ekstraları kuruluysa ([morph] / [nli]):
+tr-unslop --dosya cikti.txt --baglam blog --karsilastir girdi.txt --bicimbilim --nli --kati
+
 # Paket kurulu değilse (herhangi bir çalışma dizininden):
 python "<SKILL_DIZINI>/tr_unslop/cli.py" --dosya girdi.txt --baglam blog --format markdown
 python "<SKILL_DIZINI>/tr_unslop/cli.py" --dosya cikti.txt --baglam blog --karsilastir girdi.txt --kati
 ```
 
-Hedef: **`slop_puani <= 20`**, **`P0 == 0`**, **`derece == "GECTI"`** ve **`korunum.durum == "GECTI"`**. En fazla 2 düzeltme turu yap; ardından iddia iddia karşılaştırma ve silme testini uygula.
+Hedef: **`slop_puani <= 20`**, **`P0 == 0`**, **`derece == "GECTI"`** ve **`korunum.durum == "GECTI"`**. En fazla 2 düzeltme turu yap; ardından **Atomik İddia Doğrulama** ve silme testini uygula.
 
-## İddia İddia Karşılaştırma (Anlamsal Öz-Denetim)
+## Atomik İddia Doğrulama (FActScore Katman-1)
 
-Deterministik `validate_preservation` kontrolü regex tabanlıdır; **`GECTI` sonucu anlamın %100 korunduğunu garanti etmez.** Her yeniden yazım sonunda orijinal ve yeni metni yan yana koyup şu üç soruyu cevapla:
+Deterministik `validate_preservation` kontrolü regex ve biçimbilim tabanlıdır; **`GECTI` sonucu anlamın %100 korunduğunu garanti etmez.** Her yeniden yazım sonunda FActScore (Min vd., 2023) esinli şu 4 adımı uygula:
 
-1. **Yeni iddia var mı?** Kaynakta geçmeyen bir olay, sebep, sonuç, nesne veya ölçüm eklendi mi? Varsa sil.
-2. **Kim neyi yaptı / kutup korundu mu?** Özne, nesne, olumsuzluk ve ihtiyat kipliği (`-ebilir`, `muhtemelen`, `yaklaşık`) aynı mı?
-3. **Kısaltma bilgi düşürdü mü?** Silinen tek şey dolgu ve klişe mi, yoksa gerçek bir olgu da gitti mi?
+1. **Atomik iddialara böl:** Yeniden yazılan metindeki her olgusal önermeyi tekil, bağımsız bir iddiaya ayır (örn. *"X aracı kurulumu kısalttı"*, *"Y sürümü Mayıs'ta çıktı"*).
+2. **Kaynak cümleyle eşle:** Her atomik iddia için orijinal metindeki karşılığı bul:
+   - `DESTEKLENIYOR` → tut.
+   - `CELISIYOR` → orijinale döndür.
+   - `DESTEKSIZ` (kaynakta yok) → sil veya gerekiyorsa `[SOMUT VERİ: ...]` bırak.
+3. **Kutup, özne ve kiplik denetimi:** Kim neyi yaptı, olumsuzluk kutbu, sayılar/birimler ve ihtiyat derecesi (`-ebilir`, `muhtemelen`, `yaklaşık`) birebir aynı mı?
+4. **Silme testi (Goodhart kontrolü):** Puanı `0` yapmak için metin kurulaştırıldı mı veya gerçek bilgi düşürüldü mü? Silinen tek şey dolgu ve klişe olmalıdır.
 
 ## Temel Kurallar
 

@@ -16,10 +16,12 @@ flowchart LR
     B --> B1["phrase_scan.py<br/>AI Sözlüğü & Çekimler"]
     B --> B2["structure_scan.py<br/>Sentaks & TDK"]
     B --> B3["rhythm_scan.py<br/>Burstiness & TTR"]
-    B1 & B2 & B3 --> C["Normalize Skor (0-100) + Rapor"]
+    B --> B4["stylometry_scan.py<br/>MATTR-50 & Bağlaç"]
+    B1 & B2 & B3 & B4 --> C["Normalize Skor (0-100) + Rapor"]
     C --> D["Editoryal Onarım<br/>(SKILL.md + presets/ + references/)"]
-    D --> E["validate_preservation.py<br/>Korunum Kontrolü"]
-    E --> F["Doğrulanmış Doğal Türkçe Çıktı"]
+    D --> E["validate_preservation.py<br/>(+ isteğe bağlı morph / NLI)"]
+    E --> F["Atomik İddia Doğrulama<br/>(FActScore Katman-1)"]
+    F --> G["Doğrulanmış Doğal Türkçe Çıktı"]
 ```
 
 1. **Ortak Metin Görünümü (`tr_unslop/_prose.py`):** Kod bloklarını, satır içi kodu, URL'leri ve **dengeli** tırnak çiftleri içindeki doğrudan alıntıları (`>= 4` sözcük) ayırır. `"AI"`, `"YZ"` gibi kısa terim tırnakları arasındaki düz metni yutmadan tarar.
@@ -40,9 +42,15 @@ flowchart LR
      - **URL'ler** (cümle sonu noktalaması temizlenmiş) ve dengeli tırnak içindeki doğrudan alıntılar
      - **Ay ve gün adları** (`ocak` → `mart` yakalanır; `Perşembe` → `perşembe` yanlış alarm vermez)
      - Çok sözcüklü, cümle içi, kısaltmalı ve cümle başında kesmeli **özel adlar** (`Ayşe Kaya` → `Ali Demir`, `Ankara'da` → `İzmir'de`, `AWS` → `GCP`)
-     - **Olumsuzluk (kutup) — tablolar ve `>` alıntı blokları dahil:** `-memeli`, `-mezse`, `-mese`, `-meyip`, olumsuz emir, `-mAdAn`, `-mAdIğI`, `-mAyAn`, özne-fiil kökü takası ve `-lI` ↔ `-sIz` zıtlıkları
-     - **İhtiyat/olasılık** ifadelerinin sayıca korunması (`-ebilir/-abilir`, `olabilir`, `muhtemelen`, `olası`, `yaklaşık`, `tahminen`, `görünüyor` — tekilleştirilmiş eşleştirme ile `olabilir` 1 kez sayılır)
-   - **Önemli uyarı:** **`GECTI` sonucu anlamın korunduğunu garanti etmez.** Bu kontrol regex ve biçimbilim tabanlı yapısal sapmaları yakalar; örtük anlamsal çelişkiler, yeni soyut kavram eklemeleri veya ince anlam kaymaları için `SKILL.md`'deki **iddia iddia karşılaştırma** adımı ve insan incelemesi gerekir.
+     - **Olumsuzluk (kutup) — tablolar ve `>` alıntı blokları dahil:** `-memeli`, `-mezse`, `-mese`, `-meyip`, olumsuz emir (`paylaşmayın`, `Parolayı değiştirme.` — ad-fiil *"değiştirme işlemi"* hariç), `-mAdAn`, `-mAdIğI`, `-mAyAn`, özne-fiil kökü takası ve `-lI` ↔ `-sIz` zıtlıkları
+     - **İhtiyat/olasılık** ifadelerinin sayıca korunması (`-ebilir/-abilir`, `olabilir`, `muhtemelen`, `olası`, `yaklaşık`, `tahminen`, `görünüyor` — tekilleştirilmiş eşleştirme ile `olabilir` 1 kez sayılır; *ölçeklenebilir*, *sürdürülebilir* gibi sözlükselleşmiş sıfatlar hariç)
+   - **Önemli uyarı:** **`GECTI` sonucu anlamın korunduğunu garanti etmez.** Bu kontrol regex ve biçimbilim tabanlı yapısal sapmaları yakalar; örtük anlamsal çelişkiler için isteğe bağlı `--nli` (SummaC-ZS) katmanı ve `SKILL.md`'deki **FActScore atomik iddia doğrulama** adımı kullanılır.
+5. **Hafif Türkçe Stilometri (`tr_unslop/stylometry_scan.py`, sıfır bağımlılık):**
+   - `mattr_50` (50 sözcüklük kayan pencereli sözcük çeşitliliği), `baglac_yogunlugu_100` (100 sözcükte söylem bağlacı sayısı), `cumle_basi_cesitliligi`, `paragraf_uzunluk_cov` ve yalnızca telemetri amaçlı `ek_cesitliligi_entropi` metriklerini üretir.
+   - Asla `P0` üretmez; yalnızca uzun metinlerde muhafazakâr eşiklerle `P2` (akademik bağlamda çoğunlukla `BILGI`) verir.
+6. **İsteğe Bağlı Biçimbilim ve NLI Katmanları (`[morph]` / `[nli]`):**
+   - `tr_unslop/morph_backend.py`: sıfır bağımlılıklı `KuralTabanliCozumleyici` + isteğe bağlı `ZeyrekCozumleyici` (`--bicimbilim`).
+   - `tr_unslop/nli_backend.py`: SummaC-ZS (Laban vd., 2022) yaklaşımıyla cümle çifti çelişki ve desteksiz ekleme kontrolü (`--nli`).
 
 ---
 
@@ -84,8 +92,32 @@ Tüm 6 bağlam (`blog`, `sosyal-medya`, `teknik`, `kurumsal`, `akademik`, `edebi
 ### 1. Kurulum (Önerilen — Sıfır Harici Bağımlılık)
 
 ```bash
+# Yerel geliştirici kurulumu (çekirdek sıfır bağımlılıklı):
 pip install -e .
+
+# İsteğe bağlı eklentiler:
+pip install -e ".[morph]"   # Zeyrek tabanlı Türkçe biçimbilim
+pip install -e ".[nli]"     # mDeBERTa-v3 çok dilli NLI (SummaC-ZS)
+pip install -e ".[all]"     # Tümü
+
+# PyPI yayımlandığında:
+# pip install tr-unslop
+
 tr-unslop --dosya ornekler/ornek-girdiler/blog_ai_taslak.txt --baglam blog
+# Çoklu dosya / pre-commit kullanımı:
+tr-unslop --kati yazi1.md yazi2.md
+```
+
+### pre-commit Hook Olarak Kullanım
+
+Depo kökünde hazır `.pre-commit-hooks.yaml` dosyası bulunur. Projenizin `.pre-commit-config.yaml` dosyasına ekleyin:
+
+```yaml
+repos:
+  - repo: https://github.com/mustafacannacak-ux/tr-unslop
+    rev: v0.6.0
+    hooks:
+      - id: tr-unslop
 ```
 
 ### 2. Kurulumsuz Doğrudan Çalıştırma
@@ -125,23 +157,28 @@ Desteklenen komutlar: `onar` (tam onarım), `temizle` (cerrahi minimal-diff), `d
 
 ```text
 tr-unslop/
-├── SKILL.md                          # Agent Skill giriş noktası (v0.5.0)
+├── SKILL.md                          # Agent Skill giriş noktası (v0.6.0)
+├── .pre-commit-hooks.yaml            # Hazır pre-commit hook tanımı
+├── CHANGELOG.md                      # Sürüm geçmişi
 ├── tr_unslop/                        # Sıfır bağımlılıklı Python paketi ve CLI
 │   ├── veri/kaliplar.json            # Tek kaynak AI-Türkçesi kalıp sözlüğü
 │   ├── sozluk_uret.py                # JSON sözlükten Markdown üretici
 │   ├── __init__.py
 │   ├── __main__.py                   # `python -m tr_unslop` giriş noktası
-│   ├── cli.py                        # Ana CLI ve normalize puanlama
+│   ├── cli.py                        # Çoklu dosya CLI ve normalize puanlama
 │   ├── _prose.py                     # Ortak görünüm, dengeli tırnak ve sözcük araçları
 │   ├── phrase_scan.py                # AI-Türkçesi sözlüğü, çekim ve teknik istisnalar
 │   ├── structure_scan.py             # Sentaks, -mAktAdIr, yapı ve TDK tarayıcısı
 │   ├── rhythm_scan.py                # Burstiness CoV, TTR ve kanıtsallık metrikleri
-│   └── validate_preservation.py      # Sayı/bağlam, URL, alıntı, özel ad, kutup ve kiplik kontrolü
+│   ├── stylometry_scan.py            # MATTR-50, bağlaç yoğunluğu ve entropi
+│   ├── morph_backend.py              # Olumsuz emir vs ad-fiil & isteğe bağlı Zeyrek
+│   ├── nli_backend.py                # İsteğe bağlı SummaC-ZS çok dilli NLI katmanı
+│   └── validate_preservation.py      # Sayı/bağlam, kod, URL, alıntı, özel ad, kutup ve kiplik
 ├── docs/URUN-ILKELERI.md             # Ürün ve tasarım ilkeleri
 ├── presets/                          # 6 Türkçe yazım bağlamı profili
-├── references/                       # Sözlük, sentaks/TDK, korunum, rubrik ve komutlar
+├── references/                       # Sözlük, sentaks/TDK, korunum/FActScore, rubrik/LAMP-TR
 ├── ornekler/                         # Çalıştırılabilir örnek girdiler ve öncesi/sonrası çiftler
-├── evals/                            # Pozitif, negatif, korunum ve SKILL.md eval kapıları
+├── evals/                            # Regresyon, 2022 öncesi kör derlem, log-odds ve LAMP-TR
 └── tests/                            # Birim ve CLI entegrasyon testleri
 ```
 
@@ -155,13 +192,39 @@ CI matrisi GitHub Actions üzerinde **Ubuntu ve Windows** × **Python 3.10, 3.11
 python -m unittest discover -s tests -v
 python evals/eval_calistir.py
 python evals/derlem_olcum.py
+python evals/log_odds_kalibrasyon.py
+python evals/lamp_tr_degerlendir.py
 ```
 
-### Sentetik Regresyon Derlemi (`evals/derlem.json`)
+### İki Ayrı Değerlendirme Seti (Şeffaf Raporlama)
 
-`evals/derlem.json` 6 bağlamdan derlenmiş **40 sentetik regresyon paragrafı** içerir (bilinen kalıpları ve bildirilen kaçırmaları gerilemeye karşı korur). **Bu bir kör gerçek-dünya testi değildir.** Gerçek dünya kesinlik/duyarlılık ölçümü için 2022 öncesi insan metinleri ve farklı modellerden nötr istemlerle üretilmiş, kural yazımında görülmemiş (holdout) bir derlem oluşturulması önerilir.
+1. **Sentetik Regresyon Derlemi (`evals/derlem.json`):** 6 bağlamdan derlenmiş **40 sentetik paragraf**; bilinen kalıpları ve önceki sürümlerde bildirilen kaçırmaları gerilemeye karşı korur (`F1=1.000`). **Bu bir kör gerçek-dünya testi değildir.**
+2. **2022 Öncesi Gerçek İnsan + Nötr AI Kör Derlemi (`evals/kor_derlem.json`):**
+   - **34 gerçek 2022 öncesi Türkçe insan metni:** Türkçe Vikipedi (`rvstart=2022-10-31T23:59:59Z`, CC BY-SA 4.0, 22 paragraf) + OpenAlex (`2015–2021` Türkçe akademik özetleri, 12 özet) — her kayıtta tarih/URL/revid/DOI izlenebilirliği mevcuttur.
+   - **24 nötr ve açık üsluplu AI paragrafı** (`notr_istem_ai_ornegi`).
+   - **v0.6.0 Ölçümü (`evals/log_odds_kalibrasyon.py`):**
 
-Kural bazında isabet ve yanlış alarm tablosunu görmek için `python evals/derlem_olcum.py` çalıştırabilirsiniz.
+| Metrik | Değer | Yorum |
+| :--- | :---: | :--- |
+| **2022 Öncesi İnsan FPR** | **0.029** (`1/34`) | Temiz insan metnine yanlış alarm çok düşük (yalnızca `oa_04` akademik özeti) |
+| **Kesinlik (Precision)** | **0.900** (`9/10`) | Uyarı verdiğinde yüksek güvenilirlik |
+| **Duyarlılık (Recall)** | **0.375** (`9/24`) | Kısa ve klişesiz nötr AI paragraflarının deterministik kurallardan kaçması doğaldır |
+| **F1** | **0.529** | Şeffaf kör taban çizgisi |
+
+Derlemi yeniden üretmek veya harici çoklu-LLM JSONL çıktılarını eklemek için: `python evals/kor_derlem_olustur.py --model-jsonl ornekler.jsonl`.
+
+### PyPI Yayını (Trusted Publishing / OIDC)
+
+`.github/workflows/publish.yml` dosyası `v*` etiketlerinde (`git tag v0.6.0 && git push origin v0.6.0`) veya GitHub Release oluşturulduğunda `python -m build`, `twine check dist/*` ve `pypa/gh-action-pypi-publish@release/v1` adımlarını otomatik çalıştırır.
+
+### Bilimsel Dayanaklar
+
+- **Kobak vd. (2025, *Science Advances*)** — *excess vocabulary* ([arXiv:2406.07016](https://arxiv.org/abs/2406.07016)) → `evals/log_odds_kalibrasyon.py`.
+- **Chakrabarty vd. (CHI 2025)** — *LAMP / Can AI writing be salvaged?* ([arXiv:2409.14509](https://arxiv.org/abs/2409.14509)) → `evals/lamp_tr_degerlendir.py` ve Goodhart karşıtı rubrik.
+- **Liang vd. (2023, *Patterns*)** — ana dili İngilizce olmayan yazarlara yönelik yanlış alarm uyarısı ([arXiv:2304.02819](https://arxiv.org/abs/2304.02819)) → düşük FPR önceliği ve cezasız entropi telemetrisi.
+- **Min vd. (EMNLP 2023)** — *FActScore* ([arXiv:2305.14251](https://arxiv.org/abs/2305.14251)) → `SKILL.md` atomik iddia doğrulama protokolü.
+- **Laban vd. (TACL 2022)** — *SummaC* ([arXiv:2111.09525](https://arxiv.org/abs/2111.09525)) → `tr_unslop/nli_backend.py`.
+- **Homogenizing Effect (2025)** — üslup tekdüzeleşmesi ([arXiv:2508.01491](https://arxiv.org/abs/2508.01491)) → `tr_unslop/stylometry_scan.py`.
 
 ---
 

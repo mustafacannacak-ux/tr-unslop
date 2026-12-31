@@ -207,8 +207,20 @@ class TestCekimYanlisPozitifVeBaglam(unittest.TestCase):
             [10],
         )
 
-        # Uzun temiz metinde tek bulgu ölçeklenir
-        uzun_dolgu = " ".join(["Doğal bir cümle yazdık ve konuyu sade anlattık."] * 40)
+        # Uzun temiz metinde tek bulgu ölçeklenir (çeşitli ve ritimli doğal cümlelerle)
+        uzun_dolgu = (
+            "Geçen bahar ekibimiz eski arşiv belgelerini tek tek elden geçirip düzenli klasörlere ayırmaya karar verdi. "
+            "İş uzadı. "
+            "Kayıtların önemli bölümü yıllar önce kutulara kaldırıldığı için henüz taranmamıştı ve bazı sayfalardaki el yazıları güçlükle seçiliyordu. "
+            "Önce öncelikli dosyaları ayırdık. "
+            "Akşam saatlerinde ışık azalınca çalışmayı ertesi güne ertelemek zorunda kaldık ama not defterimizdeki sırayı hiç bozmadık. "
+            "Salı günü iki gönüllü daha katıldı. "
+            "Yıpranmış kapaklar ince karton kutulara yerleştirildi, etiketler kurşun kalemle yazıldı ve her rafta küçük bir dizin kartı bırakıldı. "
+            "Hepsi bitti. "
+            "Zamanla aranan bir mektubu bulmak saatlerden dakikalara indi; mahalle kütüphanesi de bu sade düzeni kendi küçük koleksiyonunda denemek istediğini söyledi. "
+            "Kış gelmeden kalan kutular tamamlanacak. "
+            "Sonrasında gönüllülerin doğrudan kullanabileceği kısa, açık ve gereksiz terimlerden arındırılmış bir masaüstü rehberi yayımlayacağız."
+        )
         r_kisa = analiz_et(tek, baglam="blog")
         r_uzun = analiz_et(f"{tek} {uzun_dolgu}", baglam="blog")
         self.assertLess(r_uzun["uzunluk_olcegi"], 1.0)
@@ -388,6 +400,208 @@ class TestKorunumVeCLI(unittest.TestCase):
                 cwd=tmpdir,
             )
             self.assertEqual(proc_kati.returncode, 1)
+
+
+class TestV060StilometriBicimbilimNLIVeCokluCLI(unittest.TestCase):
+    def test_stilometri_metrikleri_ve_p0_yok(self) -> None:
+        from tr_unslop.stylometry_scan import stilometri_tara
+
+        tekrarli = (
+            "Sistem hızlıdır ancak karmaşıktır. Ayrıca pahalıdır fakat güvenilirdir. "
+            "Bununla birlikte ölçeklenir ancak bakım ister. Sonuç olarak iyi çalışır. "
+        ) * 10
+        metrikler, bulgular = stilometri_tara(tekrarli, baglam="blog")
+        self.assertIn("mattr_50", metrikler)
+        self.assertIn("baglac_yogunlugu_100", metrikler)
+        self.assertIn("cumle_basi_cesitliligi", metrikler)
+        self.assertIn("ek_cesitliligi_entropi", metrikler)
+        self.assertLess(metrikler["mattr_50"], 0.62)
+        self.assertGreater(metrikler["baglac_yogunlugu_100"], 4.5)
+        self.assertTrue(all(b["ciddiyet"] != "P0" for b in bulgular))
+        kimlikler = {b["kural_kimligi"] for b in bulgular}
+        self.assertIn("dusuk_mattr", kimlikler)
+        self.assertIn("yuksek_baglac_yogunlugu", kimlikler)
+
+    def test_stilometri_akademik_bilgi_ve_paragraf_cov(self) -> None:
+        from tr_unslop.stylometry_scan import stilometri_tara
+
+        tek_par = (
+            "Bu araştırma kapsamında ölçülen değerler önceki bulgularla karşılaştırıldı. "
+            "Ancak örneklem sınırlı olduğundan yorumlar dikkatle ele alındı. "
+            "Ayrıca ölçüm düzeni üç farklı laboratuvarda tekrarlanarak doğrulandı. "
+            "Bununla birlikte mevsimsel değişimin etkisi tamamen dışlanamadı."
+        )
+        metin = "\n\n".join([tek_par] * 4)
+        metrikler, bulgular = stilometri_tara(metin, baglam="akademik")
+        self.assertIsNotNone(metrikler["paragraf_uzunluk_cov"])
+        self.assertLess(metrikler["paragraf_uzunluk_cov"], 0.14)
+        self.assertTrue(all(b["ciddiyet"] == "BILGI" for b in bulgular if b["kural_kimligi"] == "tekduze_paragraf_uzunlugu"))
+
+    def test_bicimbilim_olumsuz_emir_vs_ad_fiil(self) -> None:
+        from tr_unslop.morph_backend import KuralTabanliCozumleyici, ZeyrekCozumleyici
+
+        coz = KuralTabanliCozumleyici()
+        self.assertTrue(coz.olumsuz_emir_mi("değiştirme", None, True))
+        self.assertTrue(coz.olumsuz_emir_mi("silme", None, True))
+        self.assertFalse(coz.olumsuz_emir_mi("değiştirme", "işlemi", False))
+        self.assertTrue(coz.ad_fiil_mi("değiştirme", "işlemi", False))
+        self.assertFalse(coz.olumsuz_emir_mi("silme", "butonu", False))
+        self.assertTrue(coz.ad_fiil_mi("araştırma", None, True))
+        self.assertGreater(coz.fiilimsi_orani("Veriyi inceleyip raporlayarak sonuca ulaştık."), 0.1)
+
+        # Zeyrek kurulu değilse anlaşılır ImportError vermeli
+        try:
+            import zeyrek  # noqa: F401
+        except ImportError:
+            with self.assertRaises(ImportError) as ctx:
+                ZeyrekCozumleyici()
+            self.assertIn("tr-unslop[morph]", str(ctx.exception))
+
+    def test_korunum_olumsuz_emir_ve_lamp_duzeltmeleri(self) -> None:
+        # Gerçek olumsuz emir düşmesi yakalanmalı
+        self.assertEqual(
+            korunum_dogrula("Parolayı değiştirme.", "Parolayı değiştir.")["durum"],
+            "INCELEME_GEREKIR",
+        )
+        # Ad-fiil tamlaması yanlış alarm vermemeli
+        self.assertEqual(
+            korunum_dogrula("Parola değiştirme işlemi tamamlandı.", "Parola değiştirme adımı bitti.")["durum"],
+            "GECTI",
+        )
+        # v0.6.0 LAMP-TR düzeltmeleri: kalmayıp, ölçeklenebilirliği, emoji, cümle başı ad
+        self.assertEqual(
+            korunum_dogrula(
+                "Bu araç sadece hızı artırmakla kalmayıp, aynı zamanda maliyeti düşürür.",
+                "Bu araç hızı artırır ve maliyeti düşürür.",
+            )["durum"],
+            "GECTI",
+        )
+        self.assertEqual(
+            korunum_dogrula(
+                "Sistemin ölçeklenebilirliği için Redis kümesi kullanılır.",
+                "Redis kümesi sistemin ölçeklenmesini kolaylaştırır.",
+            )["durum"],
+            "GECTI",
+        )
+        self.assertEqual(
+            korunum_dogrula(
+                "🚀 Büyük heyecanla yeni aracı paylaşıyoruz.",
+                "Yeni araç yayında.",
+            )["durum"],
+            "GECTI",
+        )
+
+    def test_nli_backend_mock_skorlayici(self) -> None:
+        from tr_unslop.nli_backend import nli_korunum_dogrula
+
+        def _gecer_skor(_oncul: str, _hipotez: str) -> dict[str, float]:
+            return {"entailment": 0.9, "contradiction": 0.02, "neutral": 0.08}
+
+        def _celiski_skor(_oncul: str, hipotez: str) -> dict[str, float]:
+            if "yavaşladı" in hipotez:
+                return {"entailment": 0.05, "contradiction": 0.92, "neutral": 0.03}
+            if "ödül" in hipotez:
+                return {"entailment": 0.10, "contradiction": 0.05, "neutral": 0.85}
+            return {"entailment": 0.88, "contradiction": 0.02, "neutral": 0.10}
+
+        temiz = nli_korunum_dogrula("Sistem hızlandı.", "Uygulama daha hızlı çalışıyor.", skorlayici=_gecer_skor)
+        self.assertEqual(temiz["durum"], "GECTI")
+
+        sorunlu = korunum_dogrula(
+            "Sistem hızlandı.",
+            "Sistem yavaşladı. Ayrıca ekip ödül kazandı.",
+            nli_skorlayici=_celiski_skor,
+        )
+        self.assertEqual(sorunlu["durum"], "INCELEME_GEREKIR")
+        self.assertEqual(len(sorunlu["nli"]["celiskiler"]), 1)
+        self.assertEqual(len(sorunlu["nli"]["desteksizler"]), 1)
+
+    def test_coklu_dosya_cli_ve_pre_commit_hook(self) -> None:
+        import json
+        import pathlib
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            temiz_yol = pathlib.Path(tmp) / "temiz.md"
+            slop_yol = pathlib.Path(tmp) / "slop.md"
+            temiz_yol.write_text("Sade ve net bir Türkçe paragraf yazdık.", encoding="utf-8")
+            slop_yol.write_text(
+                "Günümüzün hızla değişen dünyasında kritik bir rol oynamaktadır!",
+                encoding="utf-8",
+            )
+            env = {**os.environ, "PYTHONUTF8": "1"}
+            proc = subprocess.run(
+                [sys.executable, "-m", "tr_unslop", "--kati", "--format", "json", str(temiz_yol), str(slop_yol)],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                env=env,
+            )
+            self.assertEqual(proc.returncode, 1)
+            veri = json.loads(proc.stdout)
+            self.assertEqual(len(veri), 2)
+            self.assertEqual(veri[0]["derece"], "GECTI")
+            self.assertNotEqual(veri[1]["derece"], "GECTI")
+
+        hook_dosyasi = pathlib.Path(__file__).resolve().parent.parent / ".pre-commit-hooks.yaml"
+        self.assertTrue(hook_dosyasi.exists())
+        icerik = hook_dosyasi.read_text(encoding="utf-8")
+        self.assertIn("id: tr-unslop", icerik)
+        self.assertIn("entry: tr-unslop --kati", icerik)
+
+    def test_stilometri_kisa_metinde_uyari_uretmez(self) -> None:
+        from tr_unslop.stylometry_scan import stilometri_tara
+
+        metrikler, bulgular = stilometri_tara("Kısa bir deneme yazdık. Ancak yeterli değil.", baglam="blog")
+        self.assertEqual(bulgular, [])
+        self.assertIsNone(metrikler["paragraf_uzunluk_cov"])
+
+    def test_nli_backend_bos_metin_gecer(self) -> None:
+        from tr_unslop.nli_backend import nli_korunum_dogrula
+
+        sonuc = nli_korunum_dogrula("", "Tek cümlelik metin.", skorlayici=lambda _a, _b: {"entailment": 0.0, "contradiction": 1.0})
+        self.assertEqual(sonuc["durum"], "GECTI")
+
+    def test_nli_backend_eksik_bagimlilik_ve_bilinmeyen_eslesme(self) -> None:
+        from tr_unslop.nli_backend import nli_korunum_dogrula
+
+        # Yalnızca düşük destek, çelişki yok
+        sonuc = nli_korunum_dogrula(
+            "Proje bugün başladı.",
+            "Hava yarın güneşli olacak.",
+            skorlayici=lambda _a, _b: {"entailment": 0.08, "contradiction": 0.04, "neutral": 0.88},
+        )
+        self.assertEqual(sonuc["durum"], "UYARI")
+        self.assertEqual(len(sonuc["celiskiler"]), 0)
+        self.assertEqual(len(sonuc["desteksizler"]), 1)
+
+    def test_coklu_dosya_cli_temiz_ve_markdown(self) -> None:
+        import pathlib
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            a = pathlib.Path(tmp) / "a.md"
+            b = pathlib.Path(tmp) / "b.md"
+            a.write_text("Sade bir Türkçe giriş paragrafı yazdık.", encoding="utf-8")
+            b.write_text("İkinci dosya da temiz ve doğrudan anlatıyor.", encoding="utf-8")
+            env = {**os.environ, "PYTHONUTF8": "1"}
+            proc = subprocess.run(
+                [sys.executable, "-m", "tr_unslop", "--kati", "--format", "markdown", str(a), str(b)],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                env=env,
+            )
+            self.assertEqual(proc.returncode, 0)
+            self.assertIn("MATTR-50", proc.stdout)
+            self.assertIn("---", proc.stdout)
+
+    def test_ozel_ad_cumle_basina_tasininca_gecer(self) -> None:
+        k = korunum_dogrula(
+            "Bu yapıda Redis önbellek olarak kullanılır.",
+            "Redis bu yapıda önbellek olarak kullanılır.",
+        )
+        self.assertEqual(k["durum"], "GECTI")
 
     def test_py_compile_tum_moduller(self) -> None:
         for py in (KOK / "tr_unslop").glob("*.py"):

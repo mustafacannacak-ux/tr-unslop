@@ -1,0 +1,28 @@
+# Değişiklik Günlüğü (CHANGELOG)
+
+## [0.6.0] - 2026-12-31
+
+### Eklenenler
+- **Hafif Türkçe Stilometri (`tr_unslop/stylometry_scan.py`):** Sıfır bağımlılıkla `mattr_50` (kayan pencereli sözcük çeşitliliği), `baglac_yogunlugu_100` (söylem bağlacı yoğunluğu), `cumle_basi_cesitliligi`, `paragraf_uzunluk_cov` ve yalnızca telemetri amaçlı `ek_cesitliligi_entropi` metrikleri eklendi. Muhafazakâr eşiklerle yalnızca `P2` veya akademik bağlamda `BILGI` üretir (asla `P0` üretmez).
+- **Biçimbilim Katmanı (`tr_unslop/morph_backend.py`):** Olumsuz emir `-mA` (*"Parolayı değiştirme."*) ile ad-fiil `-mA` (*"değiştirme işlemi"*) ayrımını bağlama göre yapan sıfır bağımlılıklı `KuralTabanliCozumleyici`, fiilimsi oranı ölçümü ve isteğe bağlı `ZeyrekCozumleyici` (`pip install "tr-unslop[morph]"`) eklendi. `validate_preservation` artık bağlam uygun olumsuz emir düşmelerini de yakalar.
+- **İsteğe Bağlı Çok Dilli NLI Korunum Katmanı (`tr_unslop/nli_backend.py`):** SummaC-ZS (Laban vd., 2022) yaklaşımıyla cümle çifti çelişki ve desteksiz ekleme kontrolü eklendi (`pip install "tr-unslop[nli]"`). CLI bayrakları: `--bicimbilim`, `--nli`, `--nli-model`.
+- **Gerçek 2022 Öncesi Türkçe Kör Derlem ve Log-Odds Kalibrasyonu:** `evals/kor_derlem_olustur.py` (Türkçe Vikipedi `rvstart=2022-10-31T23:59:59Z` + OpenAlex `2015-2021` Türkçe özetleri), `evals/kor_derlem.json` ve Kobak vd. (2025) / Monroe vd. (2008) düzeltilmiş log-odds z-skoru tabanlı `evals/log_odds_kalibrasyon.py` eklendi.
+- **FActScore Katman-1 Atomik İddia Doğrulama:** `SKILL.md` ve `references/olgusal-sadakat.md` içine yeniden yazılan her iddianın kaynak cümleye eşlendiği zorunlu atomik iddia kontrol protokolü eklendi.
+- **LAMP-TR Yeniden Yazım Kalite Değerlendirmesi:** `references/rubrik.md` içine tarayıcıyı kandırma (Goodhart) riskine karşı kör insan değerlendirme ölçütleri; `evals/lamp_tr_ornekler.json` ve `evals/lamp_tr_degerlendir.py` araçları eklendi.
+- **Çoklu Dosya CLI ve `.pre-commit-hooks.yaml`:** `tr-unslop --kati a.md b.md` desteği ve hazır `pre-commit` hook tanımı eklendi.
+- **PyPI Dağıtım Hazırlığı:** `pyproject.toml` içine `[project.urls]`, `[project.optional-dependencies]` (`morph`, `nli`, `dev`, `all`), Python 3.13 sınıfı ve `.github/workflows/publish.yml` (Trusted Publishing / OIDC) eklendi.
+
+## [0.5.0]
+- Kod blokları (` ``` ` / `~~~`), satır içi kod, tablo ve `>` alıntı blokları için korunum genişletmeleri.
+- Ay/gün adı kontrolü, tek-kaynak `tr_unslop/veri/kaliplar.json` sözlüğü ve Markdown üretici (`sozluk_uret.py`).
+- Tekil yumuşak sözcükler için `P2` kalibrasyonu ve `kalip_kumelenmesi` (`P1`) yükseltmesi.
+
+## [0.4.0]
+- Genişletilmiş olumsuzluk, yazıyla sayı, kısaltmalı özel ad korunumu ve 40 paragraflık sentetik regresyon derlemi.
+- Elle satır kaydırılmış paragraflar için doğru cümle bölme ve dengeli tırnak maskeleme.
+
+## [0.3.0]
+- Birim/ölçek, özne-fiil kutup, özel ad korunumu, Türkçe çekim genişletmeleri, 1-tabanlı `(satir, sutun)` konum bilgisi ve UTF-8 konsol koruması.
+
+## [0.2.0]
+- İlk halka açık sürüm: sıfır bağımlılıklı Türkçe AI-slop tarayıcı, 6 bağlam profili ve `SKILL.md` Agent Skill paketi.

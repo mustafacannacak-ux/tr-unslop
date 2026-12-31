@@ -46,6 +46,8 @@ if __package__:
         url_temizle,
         utf8_konsol_ayarla,
     )
+    from .morph_backend import BicimbilimCozumleyici, varsayilan_cozumleyici
+    from .nli_backend import VARSAYILAN_NLI_MODELI, NLISkorlayici, nli_korunum_dogrula
 else:
     import pathlib
 
@@ -68,6 +70,8 @@ else:
         url_temizle,
         utf8_konsol_ayarla,
     )
+    from morph_backend import BicimbilimCozumleyici, varsayilan_cozumleyici
+    from nli_backend import VARSAYILAN_NLI_MODELI, NLISkorlayici, nli_korunum_dogrula
 
 # 1) Yüzde ve yazıyla sayı normalizasyonu
 _YUZDE_YAZI_RE = re.compile(r"\byüzde\s+(\d+(?:[.,]\d+)?)", re.IGNORECASE)
@@ -92,6 +96,12 @@ _BIRIM_RE = re.compile(
 # 2) İhtiyat / kiplik (aralık tekilleştirmeli — 'olabilir' 1 kez sayılır)
 IHTIYAT_EK_RE = re.compile(
     rf"\b[{TR_KUCUK_HARF}{TR_BUYUK_HARF}]+(?:abilir|ebilir|abileceği|ebileceği)\w*\b",
+    re.IGNORECASE,
+)
+_IHTIYAT_SOZLUKSEL_ISTISNA_RE = re.compile(
+    r"^(?:sürdürülebilir|ölçeklenebilir|erişilebilir|kullanılabilir|okunabilir|"
+    r"taşınabilir|yönetilebilir|yenilenebilir|ölçülebilir|görülebilir|güvenilir|"
+    r"uygulanabilir|doğrulanabilir|anlaşılabilir|paylaşılabilir|genişletilebilir)\w*$",
     re.IGNORECASE,
 )
 IHTIYAT_SOZ_RE = re.compile(
@@ -134,7 +144,7 @@ _GUN_RE = re.compile(
 
 # 4) Olumsuzluk (kutup)
 _RETORIK_NEG_PAR_RE = re.compile(
-    r"\b(?:sadece|yalnızca)\s+([^.,!?\n]{2,60}?)\s+(?:değil|kalmıyor|\w+m[ıiuü]yor)\s*[,;]?\s+aynı\s+zamanda\b",
+    r"\b(?:sadece|yalnızca)\s+([^.,!?\n]{2,60}?)\s+(?:değil|kalmıyor|kalmayıp|kalmayarak|\w+m[ıiuü]yor)\s*[,;]?\s+aynı\s+zamanda\b",
     re.IGNORECASE,
 )
 _RETORIK_KALMIYOR_RE = re.compile(
@@ -333,11 +343,58 @@ def _ihtiyat_say(metin: str) -> int:
     araliklar: set[tuple[int, int]] = set()
     for desen in (IHTIYAT_EK_RE, IHTIYAT_SOZ_RE):
         for m in desen.finditer(gor):
+            if desen is IHTIYAT_EK_RE and _IHTIYAT_SOZLUKSEL_ISTISNA_RE.fullmatch(m.group(0)):
+                continue
             araliklar.add((m.start(), m.end()))
     return len(araliklar)
 
 
-def _olumsuzluk_analizi(metin: str) -> tuple[int, set[tuple[str, str]]]:
+_EMIR_TOKEN_RE = re.compile(rf"[{TR_HARF}]+|[.!?…;:\n|]")
+
+
+def _olumsuz_emir_say(
+    temiz: str,
+    cozumleyici: BicimbilimCozumleyici,
+) -> list[tuple[str, str]]:
+    """Cümle sonu / bağlam uygun olumsuz 2. tekil emir `-mA` sözcüklerini döndürür.
+
+    `değiştirme işlemi`, `silme butonu`, `araştırma` gibi ad-fiil kullanımlarını
+    `cozumleyici.olumsuz_emir_mi(...)` ile eler.
+    """
+    tokenler = list(_EMIR_TOKEN_RE.finditer(temiz))
+    bulunan: list[tuple[str, str]] = []
+    for idx, m in enumerate(tokenler):
+        tok = m.group(0)
+        if not re.fullmatch(rf"[{TR_HARF}]+", tok):
+            continue
+        k = tr_kucuk(tok)
+        if not (len(k) >= 4 and k[-2:] in ("ma", "me")):
+            continue
+
+        sonraki_soz: str | None = None
+        cumle_sonu = True
+        if idx + 1 < len(tokenler):
+            nxt = tokenler[idx + 1].group(0)
+            if nxt in (".", "!", "?", "…", ";", ":", "\n", "|"):
+                cumle_sonu = True
+                sonraki_soz = None
+            else:
+                cumle_sonu = False
+                sonraki_soz = nxt
+
+        if cozumleyici.olumsuz_emir_mi(tok, sonraki_sozcuk=sonraki_soz, cumle_sonu_mu=cumle_sonu):
+            onceki = temiz[max(0, m.start() - 30) : m.start()]
+            onceki_parca = re.split(r"[.!?,;:|]|\b(?:ama|fakat|ancak|ve|veya|lakin)\b", onceki)[-1]
+            adaylar = re.findall(rf"[{TR_HARF}]+", onceki_parca)
+            sol = tr_kucuk(adaylar[-1]) if adaylar else ""
+            bulunan.append((sol, k[:-2]))
+    return bulunan
+
+
+def _olumsuzluk_analizi(
+    metin: str,
+    cozumleyici: BicimbilimCozumleyici | None = None,
+) -> tuple[int, set[tuple[str, str]]]:
     """(toplam_olumsuzluk, {(sol_ozne_sozcuk, fiil_koku)}) döndürür.
 
     Tablo satırlarını ve `>` alıntı bloklarını da kapsar (yalnızca kod ve URL hariç).
@@ -369,7 +426,14 @@ def _olumsuzluk_analizi(metin: str) -> tuple[int, set[tuple[str, str]]]:
             if adaylar:
                 bagli_kokler.add((tr_kucuk(adaylar[-1]), kok))
 
-    return soz_sayisi + fiil_sayisi, bagli_kokler
+    emir_sayisi = 0
+    aktif_coz = cozumleyici if cozumleyici is not None else varsayilan_cozumleyici(False)
+    for sol, kok in _olumsuz_emir_say(temiz, aktif_coz):
+        emir_sayisi += 1
+        if sol:
+            bagli_kokler.add((sol, kok))
+
+    return soz_sayisi + fiil_sayisi + emir_sayisi, bagli_kokler
 
 
 def _li_siz_flip_bul(orijinal: str, duzenlenmis: str) -> list[str]:
@@ -431,15 +495,41 @@ def _ozel_adlari_cikar(metin: str) -> dict[str, str]:
             if k in _BILINEN_OZEL_ADLAR:
                 bulunan.setdefault(k, ad)
             continue
+        # Emoji/sembol ile başlayan satırın ilk sözcüğünü özel ad sayma (örn. "🚀 Büyük heyecanla")
+        satir_basi = temiz.rfind("\n", 0, m.start(2)) + 1
+        onek = temiz[satir_basi : m.start(2)].strip()
+        if onek and not re.search(rf"[{TR_HARF}0-9]", onek):
+            if k in _BILINEN_OZEL_ADLAR:
+                bulunan.setdefault(k, ad)
+            continue
         bulunan.setdefault(k, ad)
 
     return bulunan
 
 
-def korunum_dogrula(orijinal: str, duzenlenmis: str) -> dict[str, Any]:
-    """Orijinal ve düzenlenmiş metin arasındaki deterministik korunum kontrolü."""
+def korunum_dogrula(
+    orijinal: str,
+    duzenlenmis: str,
+    *,
+    bicimbilim: bool = False,
+    bicimbilim_cozumleyici: BicimbilimCozumleyici | None = None,
+    nli: bool = False,
+    nli_model: str = VARSAYILAN_NLI_MODELI,
+    nli_skorlayici: NLISkorlayici | None = None,
+) -> dict[str, Any]:
+    """Orijinal ve düzenlenmiş metin arasındaki deterministik (ve isteğe bağlı
+    biçimbilim / NLI) korunum kontrolü.
+    """
     ori_norm = nfkc(orijinal)
     duz_norm = nfkc(duzenlenmis)
+
+    aktif_cozumleyici: BicimbilimCozumleyici
+    if bicimbilim_cozumleyici is not None:
+        aktif_cozumleyici = bicimbilim_cozumleyici
+    elif bicimbilim:
+        aktif_cozumleyici = varsayilan_cozumleyici(tercih_zeyrek=True)
+    else:
+        aktif_cozumleyici = varsayilan_cozumleyici(tercih_zeyrek=False)
 
     # 1. Sayılar + ölçek + birim
     ori_sayac = collections.Counter(_miktar_imzalari_cikar(ori_norm))
@@ -477,19 +567,35 @@ def korunum_dogrula(orijinal: str, duzenlenmis: str) -> dict[str, Any]:
     dusen_gunler = sorted((ori_gun - duz_gun).elements())
     eklenen_gunler = sorted((duz_gun - ori_gun).elements())
 
-    # 7. Özel adlar
+    # 7. Özel adlar (cümle başına taşınan mevcut adları kayıp sayma)
     ori_ozel = _ozel_adlari_cikar(ori_norm)
     duz_ozel = _ozel_adlari_cikar(duz_norm)
+    duz_kelime_kume = {tr_kucuk(w) for w in sozcukler(duz_yazi_gorunumu(duz_norm).duz_yazi)}
+    ori_kelime_kume = {tr_kucuk(w) for w in sozcukler(duz_yazi_gorunumu(ori_norm).duz_yazi)}
+
+    def _kok_var_mi(ad_anahtar: str, kelime_kume: set[str]) -> bool:
+        if ad_anahtar in kelime_kume:
+            return True
+        for w in kelime_kume:
+            taban = w.split("'", 1)[0].split("’", 1)[0]
+            if taban == ad_anahtar:
+                return True
+        return False
+
     dusen_ozel_adlar = sorted(
-        ori_ozel[k] for k in set(ori_ozel.keys()) - set(duz_ozel.keys())
+        ori_ozel[k]
+        for k in set(ori_ozel.keys()) - set(duz_ozel.keys())
+        if not (isinstance(k, str) and _kok_var_mi(k, duz_kelime_kume))
     )
     eklenen_ozel_adlar = sorted(
-        duz_ozel[k] for k in set(duz_ozel.keys()) - set(ori_ozel.keys())
+        duz_ozel[k]
+        for k in set(duz_ozel.keys()) - set(ori_ozel.keys())
+        if not (isinstance(k, str) and _kok_var_mi(k, ori_kelime_kume))
     )
 
     # 8. Olumsuzluk (sayı + özne/fiil kökü takası + `-lI ↔ -sIz`, tablo/`>` dahil)
-    ori_olumsuz, ori_bagli = _olumsuzluk_analizi(ori_norm)
-    duz_olumsuz, duz_bagli = _olumsuzluk_analizi(duz_norm)
+    ori_olumsuz, ori_bagli = _olumsuzluk_analizi(ori_norm, cozumleyici=aktif_cozumleyici)
+    duz_olumsuz, duz_bagli = _olumsuzluk_analizi(duz_norm, cozumleyici=aktif_cozumleyici)
     olumsuzluk_baglam_kaydi: list[str] = []
     if ori_olumsuz == duz_olumsuz and ori_bagli and ori_bagli != duz_bagli:
         ori_soz_kume = set(tr_kucuk(s) for s in sozcukler(ori_norm))
@@ -558,8 +664,27 @@ def korunum_dogrula(orijinal: str, duzenlenmis: str) -> dict[str, Any]:
             "iddianın kesinlik derecesi güçlenmiş olabilir."
         )
 
+    nli_sonucu: dict[str, Any] | None = None
+    if nli or nli_skorlayici is not None:
+        nli_sonucu = nli_korunum_dogrula(
+            ori_norm,
+            duz_norm,
+            model_adi=nli_model,
+            skorlayici=nli_skorlayici,
+        )
+        if nli_sonucu["celiskiler"]:
+            uyarilar.append(
+                f"NLI çelişki uyarısı ({len(nli_sonucu['celiskiler'])} cümle): "
+                f"'{nli_sonucu['celiskiler'][0]['hipotez'][:80]}'"
+            )
+        if nli_sonucu["desteksizler"]:
+            uyarilar.append(
+                f"NLI desteksiz ekleme uyarısı ({len(nli_sonucu['desteksizler'])} cümle): "
+                f"'{nli_sonucu['desteksizler'][0]['hipotez'][:80]}'"
+            )
+
     durum = "INCELEME_GEREKIR" if uyarilar else "GECTI"
-    return {
+    cikti: dict[str, Any] = {
         "durum": durum,
         "orijinal_sozcuk": ori_sozcuk,
         "duzenlenmis_sozcuk": duz_sozcuk,
@@ -586,6 +711,9 @@ def korunum_dogrula(orijinal: str, duzenlenmis: str) -> dict[str, Any]:
         "kiplik_uyarisi": kiplik_uyarisi,
         "uyarilar": uyarilar,
     }
+    if nli_sonucu is not None:
+        cikti["nli"] = nli_sonucu
+    return cikti
 
 
 def main(argv: list[str] | None = None) -> int:

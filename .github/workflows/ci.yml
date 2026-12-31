@@ -28,5 +28,9 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Anayasal eval kapılarını çalıştır
         run: python evals/eval_calistir.py
-      - name: 36 paragraflık ölçüm derlemini çalıştır
+      - name: Sentetik regresyon derlemini çalıştır
         run: python evals/derlem_olcum.py
+      - name: Kör derlem FPR ve log-odds kalibrasyonunu doğrula
+        run: python evals/log_odds_kalibrasyon.py
+      - name: LAMP-TR önce/sonra özetini çalıştır
+        run: python evals/lamp_tr_degerlendir.py
