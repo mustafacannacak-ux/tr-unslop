@@ -8,10 +8,12 @@ bilgisi üretebilir.
 
 from __future__ import annotations
 
+import bisect
 import re
 import sys
 import unicodedata
 from dataclasses import dataclass
+from functools import cached_property
 
 BAGLAMLAR: tuple[str, ...] = (
     "genel",
@@ -58,12 +60,33 @@ TR_KISALTMALAR = (
     "vb", "vs", "örn", "bkz", "dr", "prof", "doç", "yrd", "av",
     "yy", "md", "mad", "sf", "sy", "sh", "krş", "st", "dk", "sn",
     "no", "tel", "m", "cm", "mm", "km", "kg", "gr", "tl", "usd",
+    "vd", "hz",
 )
 KISALTMA_RE = re.compile(
     r"\b(?:" + "|".join(TR_KISALTMALAR) + r")\.",
     re.IGNORECASE,
 )
 ONDALIK_RE = re.compile(r"(\d)\.(\d)")
+
+# Sıra sayısı noktası cümle bitirmez: "19. yüzyılda", "II. Abdülhamid", "3. ve 4. maddeler".
+# Rakamdan sonra büyük harf gelirse ("Yıl 2024. Sonra ...") yalnızca bilinen adlar birleşir.
+_SIRA_ADLARI = (
+    r"(?:[Yy]üzyıl|[Aa]sır|[Yy]y\b|[Dd]ünya\s+[Ss]avaş|[Hh]ukuk\s+[Dd]airesi|[Cc]eza\s+[Dd]airesi"
+    r"|[Cc]umhurbaşkanı|[Uu]luslararası|[Uu]lusal|[Gg]eleneksel|[Oo]lağan)"
+)
+_SIRA_SAYISI_RE = re.compile(
+    rf"(?<![\w.,%])(\d{{1,4}})\.(?=\s+(?:[{TR_KUCUK_HARF}]|\d{{1,4}}\.\s+[{TR_KUCUK_HARF}]|{_SIRA_ADLARI}))"
+)
+_ROMEN_RE = re.compile(rf"\b([IVX]+)\.(?=\s+[{TR_HARF}])")
+_ADIN_ILK_HARFI_RE = re.compile(rf"(?<![\w.'’])([{TR_BUYUK_HARF}])\.(?=\s+[{TR_BUYUK_HARF}][{TR_KUCUK_HARF}])")
+_CAG_KISALTMA_RE = re.compile(r"\b([Mİ])\.\s?([ÖS])\.")
+
+# Satır başı madde imi; "19. yüzyılda ..." diye başlayan paragraf liste maddesi değildir
+MADDE_IMI_DESENI = (
+    r"(?:[-•*▪▸►→]"
+    rf"|\d+\.(?!\s+(?:{_SIRA_ADLARI}|(?:madde|bölüm|sınıf|dönem|hafta|gün|yıl|kat|sıra|kez)[{TR_KUCUK_HARF}]*\b)))"
+)
+_MADDE_SATIRI_RE = re.compile(rf"^{MADDE_IMI_DESENI}\s+")
 
 
 @dataclass(frozen=True)
@@ -78,6 +101,47 @@ class MetinGorunumu:
     yer_tutucular: list[str]
     urller: list[str]
     etiketler: list[str]
+
+    @cached_property
+    def _satir_baslari(self) -> list[int]:
+        return [0, *(m.end() for m in re.finditer("\n", self.ham))]
+
+    @cached_property
+    def _ham_indeksleri(self) -> list[int] | None:
+        """`norm` indeksinden `ham` indeksine eşlem; metinler aynıysa None."""
+        return None if self.ham == self.norm else _nfkc_eslemi(self.ham, self.norm)
+
+    def konum(self, indeks: int) -> dict[str, int]:
+        """`norm` katmanındaki indeksi ham metnin 1-tabanlı {'satir', 'sutun'} konumuna çevirir."""
+        eslem = self._ham_indeksleri
+        ham_indeks = indeks if eslem is None else eslem[indeks]
+        satir = bisect.bisect_right(self._satir_baslari, ham_indeks)
+        return {"satir": satir, "sutun": ham_indeks - self._satir_baslari[satir - 1] + 1}
+
+
+def _nfkc_eslemi(ham: str, norm: str) -> list[int] | None:
+    """NFKC'nin genişlettiği (`…` → `...`) veya birleştirdiği (a + ◌̂ → â) karakterleri izler."""
+    eslem: list[int] = []
+    parcalar: list[str] = []
+    i, n = 0, len(ham)
+    while i < n:
+        j = i + 1
+        while j < n and ham[j] > "\u02ff" and _onceki_ile_birlesir(ham[j]):
+            j += 1
+        parca = ham[i:j]
+        if j > i + 1 or parca > "\x7f":
+            parca = unicodedata.normalize("NFKC", parca)
+        eslem.extend([i] * len(parca))
+        parcalar.append(parca)
+        i = j
+    eslem.append(n)
+    # Beklenmeyen bir birleşme olursa yanlış eşlem yerine `norm` konumuna dönülür
+    return eslem if "".join(parcalar) == norm else None
+
+
+def _onceki_ile_birlesir(karakter: str) -> bool:
+    acik = unicodedata.normalize("NFKD", karakter)
+    return unicodedata.combining(acik[0]) != 0 or "\u1160" <= acik[0] <= "\u11ff"
 
 
 def utf8_konsol_ayarla() -> None:
@@ -114,14 +178,6 @@ def sozcukler(metin: str) -> list[str]:
 def _boslukla_maskele(metin: str) -> str:
     """Satır sonlarını koruyarak diğer tüm karakterleri boşlukla değiştirir."""
     return re.sub(r"[^\n]", " ", metin)
-
-
-def konum_bul(metin: str, indeks: int) -> dict[str, int]:
-    """0-tabanlı karakter indeksini 1-tabanlı {'satir', 'sutun'} konumuna çevirir."""
-    satir = metin.count("\n", 0, indeks) + 1
-    son_yeni_satir = metin.rfind("\n", 0, indeks)
-    sutun = indeks - son_yeni_satir
-    return {"satir": satir, "sutun": sutun}
 
 
 def alintilari_maskele(metin: str) -> str:
@@ -253,7 +309,10 @@ def cumleler(duz_yazi: str) -> list[str]:
             temiz = satir.strip()
             if not temiz:
                 continue
-            if re.match(r"^(?:[-•*▪▸►→]|\d+\.)\s+", temiz):
+            if _MADDE_SATIRI_RE.match(temiz) and not (
+                # Elle kaydırılmış satır: "Osmanlı\\n19. yüzyılda"
+                akis and re.match(rf"\d+\.\s+[{TR_KUCUK_HARF}]", temiz) and akis[-1][-1].isalpha()
+            ):
                 if akis:
                     sonuc.extend(_bloktan_cumleler(" ".join(akis)))
                     akis = []
@@ -264,15 +323,19 @@ def cumleler(duz_yazi: str) -> list[str]:
     return sonuc
 
 
-def _bloktan_cumleler(metin: str) -> list[str]:
-    korunmus = KISALTMA_RE.sub(lambda m: m.group(0).replace(".", "<NKT>"), metin)
+def cumle_parcalari(metin: str) -> list[str]:
+    """Kısaltma, ondalık ve sıra sayısı noktalarını atlayarak tek bloğu cümlelere böler."""
+    korunmus = _CAG_KISALTMA_RE.sub(r"\1<NKT>\2<NKT>", metin)
+    korunmus = KISALTMA_RE.sub(lambda m: m.group(0).replace(".", "<NKT>"), korunmus)
     korunmus = ONDALIK_RE.sub(r"\1<NKT>\2", korunmus)
-    parcalar: list[str] = []
-    for parca in re.split(r"(?<=[.!?])\s+", korunmus):
-        geri = parca.replace("<NKT>", ".").strip()
-        if len(sozcukler(geri)) >= 2:
-            parcalar.append(geri)
-    return parcalar
+    for desen in (_SIRA_SAYISI_RE, _ROMEN_RE, _ADIN_ILK_HARFI_RE):
+        korunmus = desen.sub(r"\1<NKT>", korunmus)
+    parcalar = (p.replace("<NKT>", ".").strip() for p in re.split(r"(?<=[.!?])\s+", korunmus))
+    return [p for p in parcalar if p]
+
+
+def _bloktan_cumleler(metin: str) -> list[str]:
+    return [p for p in cumle_parcalari(metin) if len(sozcukler(p)) >= 2]
 
 
 def tr_kucuk(metin: str) -> str:

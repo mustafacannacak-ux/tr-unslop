@@ -577,8 +577,8 @@ print(kor["durum"], kor["uyarilar"])</pre>
   (<code>--format json</code>), çoklu dosya CI/<code>pre-commit</code> kapısı
   (<code>tr-unslop --kati a.md b.md</code>) ve korunum karşılaştırması
   (<code>--karsilastir eski.txt --kati</code>) desteklenir. Paket <code>.pre-commit-hooks.yaml</code>
-  ve Trusted Publishing iş akışıyla birlikte gelir; <code>tests/</code> altında 40 birim testi
-  ve bilinen açıkları belgeleyen 4 beklenen başarısızlık vakası koşar.
+  ve Trusted Publishing iş akışıyla birlikte gelir; <code>tests/</code> altında 43 birim testi
+  koşar.
 </p>
 
 <h2><span class="sec-no">7</span>Kaynakça</h2>

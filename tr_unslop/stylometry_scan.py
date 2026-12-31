@@ -104,6 +104,12 @@ def _mattr(soz_list: list[str], pencere: int = 50) -> float:
     return round(toplam / pencere_sayisi, 3)
 
 
+def _acilis_kumesi_var_mi(acilislar: list[str], soz: str, adet: int = 4, pencere: int = 8) -> bool:
+    """Aynı açılış `pencere` ardışık cümlede en az `adet` kez geçiyor mu?"""
+    konumlar = [i for i, a in enumerate(acilislar) if a == soz]
+    return any(b - a < pencere for a, b in zip(konumlar, konumlar[adet - 1 :]))
+
+
 def _ek_entropi(soz_list: list[str]) -> float:
     """En az 6 harfli sözcüklerin son 3 harf (ek yüzeyi) Shannon entropisi."""
     sonlar = [s[-3:] for s in soz_list if len(s) >= 6 and s.isalpha()]
@@ -216,7 +222,13 @@ def stilometri_tara(metin: str, baglam: str = "genel") -> tuple[dict[str, Any], 
     if cumle_say >= 6:
         acilis_sayac = collections.Counter(acilislar)
         en_sik_soz, en_sik_adet = acilis_sayac.most_common(1)[0]
-        if en_sik_adet >= 4 or cumle_basi_cesitliligi < 0.45:
+        # Uzun metinde sık bir sözcüğün 4 kez açılış olması doğaldır: cümlelerin en az
+        # %20'si ya da yerel bir yığılma aranır; çeşitlilik 20 cümlelik pencereyle ölçülür.
+        yaygin = en_sik_adet >= max(4, math.ceil(cumle_say * 0.2))
+        yigilma = any(
+            _acilis_kumesi_var_mi(acilislar, s) for s, adet in acilis_sayac.items() if adet >= 4
+        )
+        if yaygin or yigilma or _mattr(acilislar, pencere=20) < 0.45:
             bulgular.append(
                 bulgu(
                     "P2",

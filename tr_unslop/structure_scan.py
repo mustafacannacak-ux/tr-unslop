@@ -21,9 +21,10 @@ if __package__:
         TR_KUCUK_HARF,
         baglam_dogrula,
         bulgu,
+        cumle_parcalari,
         cumleler,
         duz_yazi_gorunumu,
-        konum_bul,
+        MetinGorunumu,
         satir_paragraflari,
         sozcukler,
         utf8_konsol_ayarla,
@@ -37,9 +38,10 @@ else:
         TR_KUCUK_HARF,
         baglam_dogrula,
         bulgu,
+        cumle_parcalari,
         cumleler,
         duz_yazi_gorunumu,
-        konum_bul,
+        MetinGorunumu,
         satir_paragraflari,
         sozcukler,
         utf8_konsol_ayarla,
@@ -81,9 +83,9 @@ def _uclu_liste_say(metin: str) -> int:
     return len(virgullu) + len(hem_uclu)
 
 
-def _konum_listesi(norm_metin: str, eslesmeler: list[re.Match[str]]) -> list[dict[str, object]]:
+def _konum_listesi(gorunum: MetinGorunumu, eslesmeler: list[re.Match[str]]) -> list[dict[str, object]]:
     return [
-        {**konum_bul(norm_metin, m.start()), "eslesme": m.group(0).strip()[:60]}
+        {**gorunum.konum(m.start()), "eslesme": m.group(0).strip()[:60]}
         for m in eslesmeler
     ]
 
@@ -116,7 +118,7 @@ def yapi_tara(metin: str, baglam: str = "genel") -> list[dict[str, object]]:
                 "AI/çeviri kalıbı: 'sadece X değil / X'le kalmıyor, aynı zamanda Y' negatif paralelliği.",
                 "Olumsuz yarıyı atıp doğrudan olumlu yargıyı kur.",
                 tekrar=len(sadece_eslesmeler),
-                konumlar=_konum_listesi(gorunum.norm, sadece_eslesmeler),
+                konumlar=_konum_listesi(gorunum, sadece_eslesmeler),
             )
         )
 
@@ -140,7 +142,7 @@ def yapi_tara(metin: str, baglam: str = "genel") -> list[dict[str, object]]:
                 "AI retorik kalıbı: 'bu bir A değil, B'dir'.",
                 "Doğrudan ne olduğunu söyle.",
                 tekrar=len(bu_bir_eslesmeler),
-                konumlar=_konum_listesi(gorunum.norm, bu_bir_eslesmeler),
+                konumlar=_konum_listesi(gorunum, bu_bir_eslesmeler),
             )
         )
 
@@ -164,7 +166,7 @@ def yapi_tara(metin: str, baglam: str = "genel") -> list[dict[str, object]]:
                 "İki cümleye bölünmüş AI negatif paralelliği ('Bu sadece X değil. Bu bir Y.').",
                 "Olumsuz cümleyi atıp doğrudan ne olduğunu söyle.",
                 tekrar=len(iki_cumle_eslesmeler),
-                konumlar=_konum_listesi(gorunum.norm, iki_cumle_eslesmeler),
+                konumlar=_konum_listesi(gorunum, iki_cumle_eslesmeler),
             )
         )
 
@@ -326,7 +328,7 @@ def yapi_tara(metin: str, baglam: str = "genel") -> list[dict[str, object]]:
             tek_cumlelik = sum(
                 1
                 for b in bloklar
-                if len([s for s in re.split(r"(?<=[.!?])\s+", b) if s.strip()]) <= 1
+                if len(cumle_parcalari(b)) <= 1
                 and len(sozcukler(b)) <= 16
             )
             if (tek_cumlelik / len(bloklar)) > 0.72 and tek_cumlelik >= 5:
@@ -370,7 +372,7 @@ def yapi_tara(metin: str, baglam: str = "genel") -> list[dict[str, object]]:
                 "[TDK] Uzun çizgi (—) Türkçede yalnızca satır başında konuşma çizgisidir.",
                 "Cümleyi ikiye böl veya ara söz için virgül / bitişik kısa çizgi (-) kullan.",
                 tekrar=len(orta_em_esl),
-                konumlar=_konum_listesi(gorunum.norm, orta_em_esl),
+                konumlar=_konum_listesi(gorunum, orta_em_esl),
             )
         )
 
@@ -388,7 +390,7 @@ def yapi_tara(metin: str, baglam: str = "genel") -> list[dict[str, object]]:
                 "[TDK] 've / veya / yahut' bağlaçlarından önce veya sonra virgül konmaz.",
                 "Gereksiz virgülü kaldır.",
                 tekrar=len(virgul_ve_esl),
-                konumlar=_konum_listesi(gorunum.norm, virgul_ve_esl),
+                konumlar=_konum_listesi(gorunum, virgul_ve_esl),
             )
         )
 
@@ -405,7 +407,7 @@ def yapi_tara(metin: str, baglam: str = "genel") -> list[dict[str, object]]:
                     aciklama,
                     oneri,
                     tekrar=len(esl),
-                    konumlar=_konum_listesi(gorunum.norm, esl),
+                    konumlar=_konum_listesi(gorunum, esl),
                 )
             )
 

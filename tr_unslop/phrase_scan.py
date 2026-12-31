@@ -22,7 +22,6 @@ if __package__:
         baglam_dogrula,
         bulgu,
         duz_yazi_gorunumu,
-        konum_bul,
         sozcukler,
         utf8_konsol_ayarla,
     )
@@ -33,7 +32,6 @@ else:
         baglam_dogrula,
         bulgu,
         duz_yazi_gorunumu,
-        konum_bul,
         sozcukler,
         utf8_konsol_ayarla,
     )
@@ -116,7 +114,7 @@ def kalip_tara(metin: str, baglam: str = "genel") -> list[dict[str, object]]:
             ciddiyet = str(k["ciddiyet"])
 
         konumlar = [
-            {**konum_bul(gorunum.norm, m.start()), "eslesme": m.group(0).strip()[:60]}
+            {**gorunum.konum(m.start()), "eslesme": m.group(0).strip()[:60]}
             for m in eslesmeler
         ]
 

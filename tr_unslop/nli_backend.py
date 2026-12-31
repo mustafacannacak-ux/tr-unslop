@@ -22,9 +22,9 @@ import re
 from typing import Any, Callable
 
 if __package__:
-    from ._prose import _bloktan_cumleler, cumleler, duz_yazi_gorunumu
+    from ._prose import MADDE_IMI_DESENI, _bloktan_cumleler, cumleler, duz_yazi_gorunumu
 else:
-    from _prose import _bloktan_cumleler, cumleler, duz_yazi_gorunumu
+    from _prose import MADDE_IMI_DESENI, _bloktan_cumleler, cumleler, duz_yazi_gorunumu
 
 VARSAYILAN_NLI_MODELI = "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli"
 
@@ -80,7 +80,7 @@ def _iddia_cumleleri(metin: str) -> list[str]:
     """Düz yazı cümleleri + `cumleler`in ritim için atladığı liste maddeleri."""
     duz = duz_yazi_gorunumu(metin).duz_yazi
     sonuc = cumleler(duz)
-    for m in re.finditer(r"(?m)^[ \t]*(?:[-•*▪▸►→]|\d+\.)[ \t]+(\S.*)$", duz):
+    for m in re.finditer(rf"(?m)^[ \t]*{MADDE_IMI_DESENI}[ \t]+(\S.*)$", duz):
         sonuc.extend(_bloktan_cumleler(m.group(1).replace("**", "").strip()))
     return sonuc
 

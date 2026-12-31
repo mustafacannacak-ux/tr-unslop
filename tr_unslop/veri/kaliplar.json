@@ -148,7 +148,7 @@
     "ciddiyet": "P0",
     "akademik_ciddiyet": "BILGI",
     "edebi_ciddiyet": "BILGI",
-    "desen": "ışık\\s+tut(?:[auı][a-zçğıöşüâîû]*|\\b)",
+    "desen": "ışık\\s+tut(?:(?:[auı]|mak|ması)[a-zçğıöşüâîû]*|may[ıa]\\b|\\b)",
     "aciklama": "İngilizce 'shed light on' çeviri klişesi.",
     "oneri": "'Açıklıyor', 'gösteriyor' veya 'anlatıyor' gibi doğrudan fiil kullan.",
     "ornek_kalip": "ışık tutuyor / tutacağını"

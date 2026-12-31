@@ -8,6 +8,10 @@
 - **Negatif paralellik:** "Bu doğru değil. Bu yüzden …" gibi insan cümleleri `P0` almaz; `X'le kalmıyor, aynı zamanda Y` yakalanır. Kör derlem: Recall `0.375` → `0.458`, F1 `0.529` → `0.611`, FPR `0.029` (değişmedi).
 - **Sayı yazımı yanlış alarmları:** `yirmi beş` ↔ `25`, `beş bin üç yüz` ↔ `5.300`, `iki buçuk milyon` ↔ `2,5 milyon`, `yüzde yirmi` ↔ `%20`, `1.000` ↔ `1000` ve `ms` ↔ `milisaniye` eşdeğer sayılır.
 - **Eşsesli yanlış alarmları:** `su altı`, `elmayı yedi`, `pazar payı`, `bu aralık` sayı/gün/ay sayılmaz; `ekleme ve silme kolaylaştı` ile noktasız `- Silme` maddeleri olumsuz emir sayılmaz.
+- **Cümle bölme:** `19. yüzyılda`, `II. Abdülhamid`, `M. Kemal`, `M.Ö. 300` ve `vd.` cümleyi bölmez; sıra sayısıyla başlayan paragraf liste maddesi sayılmaz. Bu, sıra sayısı içeren metinlerin ritim ölçümünü (CoV) değiştirir.
+- **Konumlar:** satır/sütun, `…` gibi NFKC ile genişleyen karakterlerde de ham metne göre verilir.
+- **Tekrarlı cümle açılışı:** uzun metinde eşik cümle sayısıyla ölçeklenir (en az %20 veya 8 cümlede 4 tekrar).
+- **`tr_isik_tut`:** `ışık tutmaktadır`, `tutmak`, `tutması`, `tutmayı` biçimleri de yakalanır.
 - **NLI:** çelişki yalnızca destek puanını aştığında raporlanır; liste maddeleri de denetlenir.
 
 ## [0.6.0] - 2026-12-31

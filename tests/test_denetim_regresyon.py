@@ -8,7 +8,8 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
-from tr_unslop import analiz_et, korunum_dogrula, nli_korunum_dogrula  # noqa: E402
+from tr_unslop import analiz_et, korunum_dogrula, nli_korunum_dogrula, stilometri_tara  # noqa: E402
+from tr_unslop._prose import cumleler  # noqa: E402
 from tr_unslop.validate_preservation import _yuzde_normalize  # noqa: E402
 
 # Anlam değişiyor: INCELEME_GEREKIR beklenir
@@ -124,6 +125,9 @@ P0_VAKALARI = [
     ("Bu sadece bir araç değil. Bu bir devrim.", True),
     ("Bu bir ürün değil, bir deneyimdir.", True),
     ("Bu araç sadece hız sağlamakla kalmıyor, aynı zamanda kaliteyi artırıyor.", True),
+    ("Bu çalışma konuya ışık tutmaktadır.", True),
+    ("Bu rapor sürece ışık tutmayı amaçlıyor.", True),
+    ("Fenerle ışık tuttu ve yolu buldu.", False),
     ("Hız kazandırmakla kalmaz, aynı zamanda maliyeti düşürür.", True),
 ]
 
@@ -184,6 +188,51 @@ class DenetimRegresyon(unittest.TestCase):
         )
         ekli = nli_korunum_dogrula(metin, metin + "\n\n- Şirket kapandı.", skorlayici=skorla)
         self.assertEqual(ekli["durum"], "UYARI")
+
+
+    def test_cumle_bolme_sira_sayisi_ve_kisaltma(self) -> None:
+        for metin, beklenen in (
+            ("Osmanlı 19. yüzyılda büyük bir değişim yaşadı.", 1),
+            ("19. yüzyılda büyük bir değişim yaşandı. Sonuçları ağır oldu.", 2),
+            ("Osmanlı\n19. yüzyılda büyük bir değişim yaşadı.", 1),
+            ("Kanunun 3. ve 4. maddeleri değişti.", 1),
+            ("Tahta II. Abdülhamid geçti.", 1),
+            ("Ülke 1. Dünya Savaşı sonrasında kuruldu.", 1),
+            ("Kaya vd. bunu gösterdi.", 1),
+            ("Kent M.Ö. 300 yılında kuruldu.", 1),
+            ("Kitabı M. Kemal yazdı.", 1),
+            ("Proje 2024. Sonra her şey değişti burada.", 2),
+            ("Şirket büyüdü 2024. Ekip de büyüdü.", 2),
+            ("Üç adım var burada.\n1. Elma alın hemen\n2. Armut alın hemen", 1),
+        ):
+            with self.subTest(metin):
+                tum = cumleler(metin)
+                self.assertEqual(len(tum), beklenen, tum)
+
+    def test_sutunlar_ham_metne_gore(self) -> None:
+        for metin in (
+            "Bekledik… Sonra âdeta uçtu.",
+            "𝗕𝘂 ﬁkir.\nBekledik… Sonra âdeta uçtu.",
+            "Ka\u0302r ½ arttı, âdeta uçtu.",
+            "Bir\r\niki… âdeta uçtu.",
+        ):
+            with self.subTest(metin):
+                konum = [b for b in analiz_et(metin)["bulgular"] if b["konumlar"]][-1]["konumlar"][0]
+                satir = metin.split("\n")[konum["satir"] - 1]
+                self.assertTrue(satir[konum["sutun"] - 1 :].startswith("âdeta"), konum)
+
+    def test_tekrarli_acilis_uzunluga_gore(self) -> None:
+        def bulundu(konumlar: tuple[int, ...], toplam: int) -> bool:
+            liste = [f"Sözcük{i} burada duruyor." for i in range(toplam)]
+            for i in konumlar:
+                liste[i] = "Bu " + liste[i]
+            bulgular = stilometri_tara(" ".join(liste))[1]
+            return "tekrarli_cumle_baslangici" in {b["kural_kimligi"] for b in bulgular}
+
+        self.assertFalse(bulundu((5, 15, 25, 35), 46))
+        self.assertTrue(bulundu((5, 6, 8, 10), 46))
+        self.assertTrue(bulundu((0, 3, 6, 9), 10))
+        self.assertTrue(bulundu(tuple(range(0, 46, 4)), 46))
 
 
 if __name__ == "__main__":
