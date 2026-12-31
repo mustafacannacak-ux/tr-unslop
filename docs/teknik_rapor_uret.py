@@ -233,7 +233,7 @@ HTML_SABLON = """<!DOCTYPE html>
   olumsuzluk ile ihtiyat açısından orijinale sadık kalıp kalmadığı katmanlı bir denetimle
   sınanır. 2022 öncesi toplanmış 34 gerçek Türkçe insan metninde (22 Vikipedi paragrafı, 12
   OpenAlex akademik özeti) yanlış alarm oranı 1/34 (0,029) olarak ölçülmüştür. Aynı çekirdek,
-  kısa ve klişesiz 24 yapay metinden yalnızca 9'unu (duyarlılık 0,375) yakalar. Bu ayrım raporda
+  kısa ve klişesiz 24 yapay metinden yalnızca 11'ini (duyarlılık 0,458) yakalar. Bu ayrım raporda
   açıkça bırakılmıştır.
 </div>
 
@@ -503,11 +503,11 @@ HTML_SABLON = """<!DOCTYPE html>
     <tr>
       <td><code>evals/kor_derlem.json</code> (kör)</td>
       <td class="num">58</td>
-      <td class="ctr">9 / 1 / 33 / 15</td>
+      <td class="ctr">11 / 1 / 33 / 13</td>
       <td class="num">0,029</td>
-      <td class="num">0,900</td>
-      <td class="num">0,375</td>
-      <td class="num">0,529</td>
+      <td class="num">0,917</td>
+      <td class="num">0,458</td>
+      <td class="num">0,611</td>
     </tr>
   </tbody>
 </table>
@@ -522,7 +522,7 @@ HTML_SABLON = """<!DOCTYPE html>
   (<i>z</i> = +2,62) ve <i>kritik bir</i> (<i>z</i> = +2,62) oldu.
 </p>
 <p>
-  Duyarlılığın 0,375'te kalması şaşırtıcı değil. Kaçan 15 örneğin tamamı 25–42 sözcüklük kısa ve
+  Duyarlılığın 0,458'de kalması şaşırtıcı değil. Kaçan 13 örneğin tamamı 28–42 sözcüklük kısa ve
   klişesiz paragraflardı. Düşük yanlış alarm önceliğiyle çalışan bir kural tarayıcısı, nötr üsluplu
   kısa bir AI paragrafını yakalayamaz. Aynı sebeple puanın sıfıra inmesi de yeniden yazımın iyi
   olduğunu kanıtlamaz. <code>evals/lamp_tr_degerlendir.py</code> (Chakrabarty vd., 2025) otomatik
@@ -545,9 +545,9 @@ HTML_SABLON = """<!DOCTYPE html>
   </thead>
   <tbody>
     <tr><td><code>lamp_01</code></td><td><code>blog</code></td><td class="ctr">100 &rarr; 0</td><td class="num">&minus;100</td><td class="ctr">0,940 &rarr; 1,000</td><td class="ctr"><code>GECTI</code></td><td class="ctr">bekliyor</td></tr>
-    <tr><td><code>lamp_02</code></td><td><code>teknik</code></td><td class="ctr">36 &rarr; 0</td><td class="num">&minus;36</td><td class="ctr">1,000 &rarr; 1,000</td><td class="ctr"><code>GECTI</code></td><td class="ctr">bekliyor</td></tr>
-    <tr><td><code>lamp_03</code></td><td><code>kurumsal</code></td><td class="ctr">40 &rarr; 0</td><td class="num">&minus;40</td><td class="ctr">0,971 &rarr; 1,000</td><td class="ctr"><code>GECTI</code></td><td class="ctr">bekliyor</td></tr>
-    <tr><td><code>lamp_04</code></td><td><code>sosyal-medya</code></td><td class="ctr">42 &rarr; 0</td><td class="num">&minus;42</td><td class="ctr">0,970 &rarr; 1,000</td><td class="ctr"><code>GECTI</code></td><td class="ctr">bekliyor</td></tr>
+    <tr><td><code>lamp_02</code></td><td><code>teknik</code></td><td class="ctr">50 &rarr; 0</td><td class="num">&minus;50</td><td class="ctr">1,000 &rarr; 1,000</td><td class="ctr"><code>GECTI</code></td><td class="ctr">bekliyor</td></tr>
+    <tr><td><code>lamp_03</code></td><td><code>kurumsal</code></td><td class="ctr">54 &rarr; 0</td><td class="num">&minus;54</td><td class="ctr">0,971 &rarr; 1,000</td><td class="ctr"><code>GECTI</code></td><td class="ctr">bekliyor</td></tr>
+    <tr><td><code>lamp_04</code></td><td><code>sosyal-medya</code></td><td class="ctr">56 &rarr; 0</td><td class="num">&minus;56</td><td class="ctr">0,970 &rarr; 1,000</td><td class="ctr"><code>GECTI</code></td><td class="ctr">bekliyor</td></tr>
   </tbody>
 </table>
 
@@ -577,8 +577,8 @@ print(kor["durum"], kor["uyarilar"])</pre>
   (<code>--format json</code>), çoklu dosya CI/<code>pre-commit</code> kapısı
   (<code>tr-unslop --kati a.md b.md</code>) ve korunum karşılaştırması
   (<code>--karsilastir eski.txt --kati</code>) desteklenir. Paket <code>.pre-commit-hooks.yaml</code>
-  ve Trusted Publishing iş akışıyla birlikte gelir; <code>tests/</code> altında 34 birim testi
-  koşar.
+  ve Trusted Publishing iş akışıyla birlikte gelir; <code>tests/</code> altında 38 birim testi
+  ve bilinen açıkları belgeleyen 10 beklenen başarısızlık vakası koşar.
 </p>
 
 <h2><span class="sec-no">7</span>Kaynakça</h2>

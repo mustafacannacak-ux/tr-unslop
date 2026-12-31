@@ -39,7 +39,7 @@ Tüm tarayıcılar aynı `MetinGorunumu` katmanlarını paylaşır:
 | Modül | Odak | Başlıca Bulgular / Metrikler | Bağlam (Register) Davranışı |
 | :--- | :--- | :--- | :--- |
 | `phrase_scan.py` | AI-Türkçesi sözlüğü & çekimler | Tek kaynak `veri/kaliplar.json` (38 kural); ünlü daralması (`oynuyor`, `zorluyoruz`), ünsüz yumuşaması (`tutacağını`), çoğul/eş fiil biçimleri; `kalip_kumelenmesi` (`P1`) | `DC-DC dönüştürücü` gibi teknik terimler muaf; `âdeta` edebîde `BILGI`, diğerlerinde `P2`; `bu bağlamda` / `söz konusu` akademikte `BILGI` |
-| `structure_scan.py` | Sentaks & TDK | `-mAktAdIr`, ardışık 3+ `-mAktAdIr`, retorik negatif paralellik (`sadece X değil`), cümle içi em-dash (`—`), `, ve`, `herşey`, `yada`, `herhangibir` | `-mAktAdIr` akademikte olağan (`BILGI`); yalnızca 3+ ardışık kullanımda `P2`. Boş satır sonrası konuşma çizgisi muaf |
+| `structure_scan.py` | Sentaks & TDK | `-mAktAdIr`, ardışık 3+ `-mAktAdIr`, retorik negatif paralellik (`sadece X değil`, `X'le kalmıyor`), cümle içi em-dash (`—`), `, ve`, `herşey`, `yada`, `herhangibir` | `-mAktAdIr` akademikte olağan (`BILGI`); yalnızca 3+ ardışık kullanımda `P2`. Boş satır sonrası konuşma çizgisi muaf |
 | `rhythm_scan.py` | Ritim (Burstiness) | `burstiness_cov` (`>= 4` cümlede `CoV < 0.35`), `sozcuk_cesitliligi_ttr`, `kanitsallik_mis_sayisi` | Akademikte düşük `CoV` `BILGI`; diğer bağlamlarda `P2` |
 | `stylometry_scan.py` | Hafif Türkçe stilometri | `mattr_50`, `baglac_yogunlugu_100`, `cumle_basi_cesitliligi`, `paragraf_uzunluk_cov`, `ek_cesitliligi_entropi` | **Asla `P0` üretmez.** `ek_cesitliligi_entropi` yalnızca telemetridir. Uzun metinlerde (`>= 120` sözcük) muhafazakâr `P2`/`BILGI` eşikleri uygular |
 
@@ -79,7 +79,7 @@ Her bulgunun ciddiyet ağırlığı sabittir: **`P0 = 14`**, **`P1 = 8`**, **`P2
 | :--- | :--- | :--- | :--- |
 | **Tier-0 (Varsayılan)** | `validate_preservation.py` | 1) Sayı/yüzde (`%20` ↔ `yüzde 20`)/ölçek/birim, 2) Sayı-bağlam takası, 3) Kod blokları ve satır içi kod, 4) URL'ler (sondaki noktalama temiz), 5) Doğrudan alıntılar, 6) Ay/gün adları, 7) Özel adlar (cümle başına taşınan adlar hariç), 8) Tablo/`>` dahil olumsuzluk kutbu, özne-fiil takası, `-lI/-sIz` ve cümle-sonu olumsuz emir (`değiştirme` vs `değiştirme işlemi`), 9) Tekilleştirilmiş ihtiyat/kiplik ifadeleri | Sıfır |
 | **Tier-1 (Opsiyonel Biçimbilim)** | `--bicimbilim` (`[morph]`) | `ZeyrekCozumleyici` ile `Neg+Imp` vs `Inf2/Noun` biçimbilim ayrımı | `zeyrek` |
-| **Tier-1 (Opsiyonel NLI)** | `--nli` (`[nli]`) | SummaC-ZS yaklaşımıyla her düzenlenmiş cümleyi kaynak cümlelere karşı `entailment` / `contradiction` puanlama | `transformers`, `torch` |
+| **Tier-1 (Opsiyonel NLI)** | `--nli` (`[nli]`) | SummaC-ZS yaklaşımıyla her düzenlenmiş cümleyi kaynak cümlelere karşı `entailment` / `contradiction` puanlama; çelişki yalnızca destekten güçlüyse uyarı verir | `transformers`, `torch` |
 | **Katman-2 (Editoryal Öz-Denetim)** | `SKILL.md` | FActScore esinli **atomik iddia doğrulama**: her iddiayı kaynak cümleye eşle (`DESTEKLENIYOR` / `CELISIYOR` / `DESTEKSIZ`) + silme testi | Ajan / insan |
 
 > **Önemli Sınır:** Regex ve biçimbilim tabanlı `GECTI` sonucu anlamın %100 korunduğunu garanti etmez. Kritik yayınlarda `--nli` katmanı ve FActScore atomik iddia kontrolü birlikte uygulanmalıdır.
@@ -93,7 +93,7 @@ Her bulgunun ciddiyet ağırlığı sabittir: **`P0 = 14`**, **`P1 = 8`**, **`P2
 | Veri Seti | Kapsam | Sonuç | Not |
 | :--- | :--- | :--- | :--- |
 | `evals/derlem.json` | 40 sentetik regresyon paragrafı | `F1 = 1.000` | Bilinen kalıpları gerilemeye karşı korur; **kör test değildir.** |
-| `evals/kor_derlem.json` | **34 gerçek 2022 öncesi insan** (22 Türkçe Vikipedi + 12 OpenAlex 2015–2021) + **24 nötr/açık AI paragrafı** | **İnsan FPR = `0.029`** (`1/34`), **Precision = `0.900`**, **Recall = `0.375`**, **F1 = `0.529`** | Dürüst kör taban çizgisi; tek insan FP `oa_04` akademik özetidir. |
+| `evals/kor_derlem.json` | **34 gerçek 2022 öncesi insan** (22 Türkçe Vikipedi + 12 OpenAlex 2015–2021) + **24 nötr/açık AI paragrafı** | **İnsan FPR = `0.029`** (`1/34`), **Precision = `0.917`**, **Recall = `0.458`**, **F1 = `0.611`** | Dürüst kör taban çizgisi; tek insan FP `oa_04` akademik özetidir. |
 
 **Bilinen sınırlar:**
 - Kısa ve klişesiz nötr AI paragrafları (25–42 sözcük), düşük FPR önceliği nedeniyle kural tabanlı tarayıcıdan kaçabilir; bu sınır `log_odds_kalibrasyon.py` raporunda açıkça izlenir.

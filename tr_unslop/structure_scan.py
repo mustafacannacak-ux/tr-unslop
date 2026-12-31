@@ -98,7 +98,10 @@ def yapi_tara(metin: str, baglam: str = "genel") -> list[dict[str, object]]:
     # 1. Negatif paralellikler (P0)
     sadece_eslesmeler = list(
         re.finditer(
-            r"\b(?:sadece|yalnızca)\s+[^.,!?\n]{2,60}\s+değil[,;]?\s+aynı\s+zamanda\b",
+            r"\b(?:(?:sadece|yalnızca)\s+[^.,!?\n]{2,80}\s+değil"
+            r"|(?:(?:sadece|yalnızca)\s+[^.,!?\n]{0,80}?)?\b\w+m[ae]kl[ae]\s+"
+            r"kalm(?:ıyor\w*|az\w*|adı\w*|ayıp|ayarak|amakta\w*))"
+            r"[,;]?\s+aynı\s+zamanda\b",
             alintisiz,
             flags=re.IGNORECASE,
         )
@@ -110,7 +113,7 @@ def yapi_tara(metin: str, baglam: str = "genel") -> list[dict[str, object]]:
                 "retorik",
                 "negatif_paralellik_sadece",
                 sadece_eslesmeler[0].group(0),
-                "AI/çeviri kalıbı: 'sadece/yalnızca X değil, aynı zamanda Y' negatif paralelliği.",
+                "AI/çeviri kalıbı: 'sadece X değil / X'le kalmıyor, aynı zamanda Y' negatif paralelliği.",
                 "Olumsuz yarıyı atıp doğrudan olumlu yargıyı kur.",
                 tekrar=len(sadece_eslesmeler),
                 konumlar=_konum_listesi(gorunum.norm, sadece_eslesmeler),
@@ -119,7 +122,10 @@ def yapi_tara(metin: str, baglam: str = "genel") -> list[dict[str, object]]:
 
     bu_bir_eslesmeler = list(
         re.finditer(
-            r"\bbu\s+bir\s+[^.,!?\n]{2,40}\s+değil[,;]?\s+(?:bir\s+)?[^.,!?\n]{2,40}(?:d[ıiuü]r|t[ıiuü]r)\b",
+            r"\bbu\s+bir\s+[^.,!?\n]{2,40}\s+değil[,;]?"
+            # "Bu bir sorun değil çünkü ..." gerekçe cümlesidir, paralellik değildir
+            r"(?!\s+(?:çünkü|zira|ama|fakat|ancak|lakin|yine|ki|diye|gibi)\b)"
+            r"\s+(?:bir\s+)?[^.,!?\n]{2,40}(?<!\bvar)(?<!\byok)(?:d[ıiuü]r|t[ıiuü]r)\b",
             alintisiz,
             flags=re.IGNORECASE,
         )
@@ -140,7 +146,10 @@ def yapi_tara(metin: str, baglam: str = "genel") -> list[dict[str, object]]:
 
     iki_cumle_eslesmeler = list(
         re.finditer(
-            r"\bbu\s+(?:sadece\s+)?(?:bir\s+)?[^.!?\n]{2,45}\s+değil[.!?]\s+bu\s+(?:bir\s+)?[^.!?\n]{2,45}",
+            # İlk cümlede "sadece/bir", ikincide "Bu bir" aranır; "Bu doğru değil.
+            # Bu yüzden ..." gibi olağan insan cümleleri eşleşmez.
+            r"\bbu\s+(?:(?:sadece|yalnızca)\s+(?:bir\s+)?|bir\s+)[^.!?\n]{2,45}\s+değil[.!?]"
+            r"\s+bu,?\s+(?:(?:aslında|artık|tam|aynı\s+zamanda)\s+)?bir\s+[^.!?\n]{2,45}",
             alintisiz,
             flags=re.IGNORECASE,
         )

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """İsteğe bağlı çok dilli NLI tabanlı anlamsal korunum katmanı (`tr_unslop.nli_backend`).
 
-SummaC-ZS (Laban vd., TACL 2022, arXiv:2111.09525) yaklaşımını uygular:
+SummaC-ZS (Laban vd., TACL 2022, arXiv:2111.09525) yaklaşımından uyarlanmıştır:
 düzenlenmiş metindeki her cümle, kaynak metindeki tüm cümlelere karşı
 doğal dil çıkarımı (NLI) ile puanlanır:
-  - `maks_celiski >= celiski_esigi`: kaynakla çelişen iddia uyarısı
+  - `maks_celiski >= celiski_esigi` ve `maks_celiski > maks_destek`: çelişki uyarısı
+    (başka bir kaynak cümle iddiayı daha güçlü destekliyorsa çelişki sayılmaz)
   - `maks_destek < destek_esigi`: kaynakta desteği bulunmayan ekleme uyarısı
 
 Çekirdek paket sıfır bağımlılıklıdır. Gerçek model çalıştırmak için:
@@ -17,12 +18,13 @@ verilebilir.
 
 from __future__ import annotations
 
+import re
 from typing import Any, Callable
 
 if __package__:
-    from ._prose import cumleler, duz_yazi_gorunumu
+    from ._prose import _bloktan_cumleler, cumleler, duz_yazi_gorunumu
 else:
-    from _prose import cumleler, duz_yazi_gorunumu
+    from _prose import _bloktan_cumleler, cumleler, duz_yazi_gorunumu
 
 VARSAYILAN_NLI_MODELI = "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli"
 
@@ -74,6 +76,15 @@ def _hf_skorlayici_olustur(model_adi: str) -> NLISkorlayici:
     return _skorla
 
 
+def _iddia_cumleleri(metin: str) -> list[str]:
+    """Düz yazı cümleleri + `cumleler`in ritim için atladığı liste maddeleri."""
+    duz = duz_yazi_gorunumu(metin).duz_yazi
+    sonuc = cumleler(duz)
+    for m in re.finditer(r"(?m)^[ \t]*(?:[-•*▪▸►→]|\d+\.)[ \t]+(\S.*)$", duz):
+        sonuc.extend(_bloktan_cumleler(m.group(1).replace("**", "").strip()))
+    return sonuc
+
+
 def nli_korunum_dogrula(
     orijinal: str,
     duzenlenmis: str,
@@ -84,8 +95,8 @@ def nli_korunum_dogrula(
     skorlayici: NLISkorlayici | None = None,
 ) -> dict[str, Any]:
     """SummaC-ZS tarzı cümle çifti NLI matrisi ile anlam korunumunu denetler."""
-    ori_cumleler = cumleler(duz_yazi_gorunumu(orijinal).duz_yazi)
-    duz_cumleler = cumleler(duz_yazi_gorunumu(duzenlenmis).duz_yazi)
+    ori_cumleler = _iddia_cumleleri(orijinal)
+    duz_cumleler = _iddia_cumleleri(duzenlenmis)
 
     if not duz_cumleler or not ori_cumleler:
         return {
@@ -131,7 +142,7 @@ def nli_korunum_dogrula(
         }
         cumle_skorlari.append(kayit)
 
-        if en_yuksek_celiski >= celiski_esigi:
+        if en_yuksek_celiski >= celiski_esigi and en_yuksek_celiski > en_yuksek_destek:
             celiskiler.append(kayit)
         elif en_yuksek_destek < destek_esigi:
             desteksizler.append(kayit)

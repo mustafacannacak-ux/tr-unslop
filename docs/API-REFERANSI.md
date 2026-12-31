@@ -119,7 +119,7 @@ korunum_dogrula(
 | `nli_model` | `str` | `"MoritzLaurer/mDeBERTa-v3-base-mnli-xnli"` | Hugging Face NLI model kimliği. |
 | `nli_skorlayici` | `NLISkorlayici \| None` | `None` | Test veya özel servis için `(oncul, hipotez) -> dict[str, float]` fonksiyonu. |
 
-**Önemli dönüş alanları:** `durum` (`"GECTI"` \| `"INCELEME_GEREKIR"`), `orijinal_sozcuk`, `duzenlenmis_sozcuk`, `kelime_farki_yuzde`, `dusen_sayilar`, `eklenen_sayilar`, `sayi_eslesme_uyarisi`, `sayi_takaslari`, `kod_uyarisi`, `dusen_kodlar`, `eklenen_kodlar`, `dusen_urller`, `eklenen_urller`, `dusen_alintilar`, `dusen_aylar`, `eklenen_aylar`, `dusen_gunler`, `eklenen_gunler`, `dusen_ozel_adlar`, `eklenen_ozel_adlar`, `olumsuzluk_uyarisi`, `olumsuzluk_baglam_kaydi`, `li_siz_flips`, `kiplik_uyarisi`, `uyarilar` ve etkinse `nli`.
+**Önemli dönüş alanları:** `durum` (`"GECTI"` \| `"INCELEME_GEREKIR"`), `orijinal_sozcuk`, `duzenlenmis_sozcuk`, `kelime_farki_yuzde`, `dusen_sayilar`, `eklenen_sayilar`, `sayi_eslesme_uyarisi`, `sayi_takaslari`, `kod_uyarisi`, `dusen_kodlar`, `eklenen_kodlar`, `dusen_urller`, `eklenen_urller`, `dusen_alintilar`, `eklenen_alintilar`, `dusen_aylar`, `eklenen_aylar`, `dusen_gunler`, `eklenen_gunler`, `dusen_ozel_adlar`, `eklenen_ozel_adlar`, `olumsuzluk_uyarisi`, `olumsuzluk_baglam_kaydi`, `li_siz_flips`, `kiplik_uyarisi`, `uyarilar` ve etkinse `nli`.
 
 ### 2.4 `stilometri_tara(metin: str, baglam: str = "genel") -> tuple[dict[str, Any], list[dict[str, object]]]`
 

@@ -1,5 +1,13 @@
 # Değişiklik Günlüğü (CHANGELOG)
 
+## [Yayımlanmamış]
+
+### Düzeltilenler
+- **Olumsuzluk korunumu:** `-mAmAk`, `-mAmAsI`, `-mAyIz`, `-mAm`, `-mAyAlIm`, `-mAyAbilir`, `-mAksIzIn`, `-mAdIysA`, `-mIyorsA`, `değilse`, `ne … ne` ve cümle başındaki olumsuz fiiller artık yakalanır; `firmadan`, `kademeden`, `namaz` olumsuz sayılmaz.
+- **Sayı, kod, tarih ve alıntı korunumu:** ekli ay/gün adları (`ocakta` → `martta`), üs (`10²` ↔ `102`), eksi işareti, normalize edilmeden karşılaştırılan kod, tablo hücresindeki özel adlar ve kaynakta olmayan yeni alıntılar (`eklenen_alintilar`) denetlenir. Düz ve kıvrık tırnak eşdeğerdir.
+- **Negatif paralellik:** "Bu doğru değil. Bu yüzden …" gibi insan cümleleri `P0` almaz; `X'le kalmıyor, aynı zamanda Y` yakalanır. Kör derlem: Recall `0.375` → `0.458`, F1 `0.529` → `0.611`, FPR `0.029` (değişmedi).
+- **NLI:** çelişki yalnızca destek puanını aştığında raporlanır; liste maddeleri de denetlenir.
+
 ## [0.6.0] - 2026-12-31
 
 ### Eklenenler

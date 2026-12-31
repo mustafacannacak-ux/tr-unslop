@@ -6,7 +6,7 @@ Tüm 6 yazım bağlamı (`blog`, `sosyal-medya`, `teknik`, `kurumsal`, `akademik
 
 | Bağlam | Önce Puan (Derece) | Önce `P0/P1/P2` | Sonra Puan (Derece) | Sonra `P0/P1/P2` | Korunum Kontrolü |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| `blog` | **100** (`YUKSEK_SLOP`) | `7/4/3` | **0** (`GECTI`) | `0/0/0` | `GECTI` |
+| `blog` | **100** (`YUKSEK_SLOP`) | `5/5/6` | **0** (`GECTI`) | `0/0/0` | `GECTI` |
 | `sosyal-medya` | **100** (`YUKSEK_SLOP`) | `7/4/1` | **0** (`GECTI`) | `0/0/0` | `GECTI` |
 | `teknik` | **56** (`YUKSEK_SLOP`) | `2/2/1` | **0** (`GECTI`) | `0/0/0` | `GECTI` |
 | `kurumsal` | **76** (`YUKSEK_SLOP`) | `4/2/1` | **0** (`GECTI`) | `0/0/0` | `GECTI` |

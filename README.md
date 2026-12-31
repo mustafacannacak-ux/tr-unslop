@@ -215,9 +215,9 @@ python evals/lamp_tr_degerlendir.py
 | Metrik | Değer | Yorum |
 | :--- | :---: | :--- |
 | **2022 Öncesi İnsan FPR** | **0.029** (`1/34`) | Temiz insan metnine yanlış alarm çok düşük (yalnızca `oa_04` akademik özeti) |
-| **Kesinlik (Precision)** | **0.900** (`9/10`) | Uyarı verdiğinde yüksek güvenilirlik |
-| **Duyarlılık (Recall)** | **0.375** (`9/24`) | Kısa ve klişesiz nötr AI paragraflarının deterministik kurallardan kaçması doğaldır |
-| **F1** | **0.529** | Şeffaf kör taban çizgisi |
+| **Kesinlik (Precision)** | **0.917** (`11/12`) | Uyarı verdiğinde yüksek güvenilirlik |
+| **Duyarlılık (Recall)** | **0.458** (`11/24`) | Kısa ve klişesiz nötr AI paragraflarının deterministik kurallardan kaçması doğaldır |
+| **F1** | **0.611** | Şeffaf kör taban çizgisi |
 
 Derlemi yeniden üretmek veya harici çoklu-LLM JSONL çıktılarını eklemek için: `python evals/kor_derlem_olustur.py --model-jsonl ornekler.jsonl`.
 
