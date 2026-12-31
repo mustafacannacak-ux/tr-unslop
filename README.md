@@ -43,7 +43,7 @@ Yeniden yazmadan yalnızca rapor almak isterseniz "tr-unslop ile denetle" deyin.
 Python 3.10 veya üstü gerekir.
 
 ```bash
-pip install git+https://github.com/mustafacannacak-ux/tr-unslop
+pip install tr-unslop
 ```
 
 ```bash
