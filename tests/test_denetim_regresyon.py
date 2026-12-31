@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import pathlib
 import sys
 import tempfile
@@ -13,6 +14,7 @@ from unittest import mock
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 from tr_unslop import analiz_et, korunum_dogrula, nli_korunum_dogrula, stilometri_tara  # noqa: E402
+import tr_unslop  # noqa: E402
 from tr_unslop import cli  # noqa: E402
 from tr_unslop._prose import cumleler  # noqa: E402
 from tr_unslop.validate_preservation import _yuzde_normalize  # noqa: E402
@@ -259,6 +261,18 @@ class DenetimRegresyon(unittest.TestCase):
                         cli.main(args)
                     self.assertEqual(cikis.exception.code, 2)
                     self.assertIn(beklenen, hata.getvalue())
+
+    def test_surum_her_yerde_ayni(self) -> None:
+        kok = pathlib.Path(__file__).resolve().parent.parent
+        surum = tr_unslop.__version__
+        eklenti = json.loads((kok / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        self.assertEqual(eklenti["version"], surum)
+        for dosya, satir in (
+            ("pyproject.toml", f'version = "{surum}"'),
+            ("SKILL.md", f'surum: "{surum}"'),
+            ("CITATION.cff", f'version: "{surum}"'),
+        ):
+            self.assertIn(satir, (kok / dosya).read_text(encoding="utf-8"), dosya)
 
     def test_cli_eksik_paket_ve_bom(self) -> None:
         hata, cikti = io.StringIO(), io.StringIO()

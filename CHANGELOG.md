@@ -4,6 +4,7 @@
 
 - Dosya bulunamadığında, klasör verildiğinde, dosya UTF-8 olmadığında veya isteğe bağlı paket eksik olduğunda hata dökümü yerine kısa bir mesaj gösterilir; çıkış kodu `2` olur.
 - Baştaki UTF-8 BOM işareti yok sayılır; Not Defteri ile kaydedilen dosyalarda ilk satırın sütunu kaymaz.
+- Claude Code eklentisi olarak kurulabilir: `/plugin install tr-unslop --marketplace mustafacannacak-ux/tr-unslop`.
 - Kaynakçaya Monroe vd. (2008) ve Covington ile McFall (2010) eklendi.
 - `yucezerey/turkish-anti-ai-skill` projesinden uyarlanan kurallar açıkça belirtildi, lisans bildirimi `THIRD_PARTY_NOTICES.md` dosyasına eklendi.
 - Bu projenin anlatımına çok yakın kalan kural ve örnekler yeniden yazıldı.

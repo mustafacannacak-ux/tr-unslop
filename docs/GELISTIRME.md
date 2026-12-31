@@ -7,6 +7,7 @@
 ```text
 tr-unslop/
 ├── SKILL.md                          # Agent Skill giriş noktası (v0.6.1)
+├── .claude-plugin/                   # Claude Code eklenti ve marketplace tanımı
 ├── .pre-commit-hooks.yaml            # Hazır pre-commit hook tanımı
 ├── CHANGELOG.md                      # Sürüm geçmişi
 ├── tr_unslop/                        # Sıfır bağımlılıklı Python paketi ve CLI

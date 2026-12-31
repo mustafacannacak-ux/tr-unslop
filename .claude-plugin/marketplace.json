@@ -1,0 +1,16 @@
+{
+  "name": "tr-unslop",
+  "owner": {
+    "name": "Mustafa Can Nacak",
+    "url": "https://github.com/mustafacannacak-ux"
+  },
+  "description": "Türkçe yazı denetimi için tr-unslop eklentisi.",
+  "plugins": [
+    {
+      "name": "tr-unslop",
+      "source": "./",
+      "description": "Türkçe metindeki yapay kalıpları bulan ve düzeltmeyi denetleyen skill.",
+      "category": "productivity"
+    }
+  ]
+}

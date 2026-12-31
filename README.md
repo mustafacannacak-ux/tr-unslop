@@ -26,17 +26,24 @@ Düşük puan daha iyidir. Sosyal medya, teknik doküman, kurumsal, akademik ve 
 
 ### Metni düzelttirmek için: Claude Code
 
-Depoyu skill klasörünüze indirin:
+Claude Code içinde şu komutu yazın:
 
-```bash
-git clone https://github.com/mustafacannacak-ux/tr-unslop ~/.claude/skills/tr-unslop
+```text
+/plugin install tr-unslop --marketplace mustafacannacak-ux/tr-unslop
+```
+
+Eski sürümlerde bunu iki adımda yapın:
+
+```text
+/plugin marketplace add mustafacannacak-ux/tr-unslop
+/plugin install tr-unslop@tr-unslop
 ```
 
 Sonra Claude'a normal bir cümleyle söyleyin:
 
 > Bu blog yazısını tr-unslop ile onar.
 
-Yeniden yazmadan yalnızca rapor almak isterseniz "tr-unslop ile denetle" deyin. Cursor, Codex ve Antigravity gibi `SKILL.md` destekleyen diğer araçlarda da depoyu o aracın skill klasörüne koymanız yeterlidir.
+Yeniden yazmadan yalnızca rapor almak isterseniz "tr-unslop ile denetle" deyin. Cursor, Codex ve Antigravity gibi `SKILL.md` destekleyen diğer araçlarda depoyu `git clone` ile o aracın skill klasörüne indirin.
 
 ### Yalnızca puan ve rapor için: komut satırı
 
