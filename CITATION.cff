@@ -2,7 +2,7 @@ cff-version: 1.2.0
 title: "tr-unslop"
 message: "Bu yazılımı veya değerlendirme derlemini çalışmalarınızda kullanırsanız lütfen aşağıdaki bilgilerle atıf yapın."
 type: software
-version: "0.6.1"
+version: "0.6.2"
 date-released: "2026-12-31"
 license: "MIT"
 repository-code: "https://github.com/mustafacannacak-ux/tr-unslop"

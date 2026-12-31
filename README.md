@@ -39,6 +39,8 @@ Eski sürümlerde bunu iki adımda yapın:
 /plugin install tr-unslop@tr-unslop
 ```
 
+Claude'un eklenti dizininde de `tr-unslop` adıyla bulunur. Dizindeki sürüm yalnızca yönergelerden oluşur: metni Claude okuyarak denetler, puan vermez. Yukarıdaki komut ise tarayıcıyı da içeren tam sürümü kurar.
+
 Sonra Claude'a normal bir cümleyle söyleyin:
 
 > Bu blog yazısını tr-unslop ile onar.

@@ -1,6 +1,6 @@
 # tr-unslop Dokümantasyon Merkezi
 
-`tr-unslop` (`v0.6.1`) için mimari açıklamalar, Python/CLI API referansı, akademik kaynakça ve yazdırılabilir PDF teknik rapor bu dizinde toplanır.
+`tr-unslop` (`v0.6.2`) için mimari açıklamalar, Python/CLI API referansı, akademik kaynakça ve yazdırılabilir PDF teknik rapor bu dizinde toplanır.
 
 ## Hızlı Erişim
 

@@ -1,7 +1,7 @@
 {
   "name": "tr-unslop",
   "displayName": "tr-unslop",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "Türkçe metinde yapay duran kalıpları, çeviri kokan cümleleri ve TDK yazım hatalarını bulup düzelten yönergeler. Kod çalıştırmaz.",
   "author": {
     "name": "Mustafa Can Nacak",

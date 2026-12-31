@@ -1,4 +1,4 @@
-# tr-unslop API ve CLI Referansı (`v0.6.1`)
+# tr-unslop API ve CLI Referansı (`v0.6.2`)
 
 Bu belge `tr-unslop` paketinin kararlı Python API imzalarını, dönüş şemalarını, komut satırı (CLI) bayraklarını, çıkış kodlarını ve genişletme protokollerini tanımlar.
 
@@ -238,7 +238,7 @@ tr-unslop --dosya cikti.txt --karsilastir girdi.txt --bicimbilim --nli --kati
   ```yaml
   repos:
     - repo: https://github.com/mustafacannacak-ux/tr-unslop
-      rev: v0.6.1
+      rev: v0.6.2
       hooks:
         - id: tr-unslop
   ```

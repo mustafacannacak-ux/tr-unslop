@@ -5,7 +5,7 @@ from .nli_backend import nli_korunum_dogrula
 from .stylometry_scan import stilometri_tara
 from .validate_preservation import korunum_dogrula
 
-__version__ = "0.6.1"
+__version__ = "0.6.2"
 __all__ = [
     "__version__",
     "analiz_et",

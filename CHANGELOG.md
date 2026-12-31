@@ -1,6 +1,6 @@
 # Değişiklik Günlüğü (CHANGELOG)
 
-## [Yayımlanmamış]
+## [0.6.2] - 2026-12-31
 
 - Dört yeni yumuşak kalıp: `baştan uca optimize …`, `bu yolculukta bize …`, `vazgeçilmez bir parçası`, `yeni ufuklar aç…`.
 - `X değil; aksine Y` karşıtlığı ile kurumsal, blog ve sosyal medya metinlerinde art arda 3 edilgen cümle `P2` olarak bildirilir.

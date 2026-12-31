@@ -5,7 +5,7 @@ license: MIT
 compatibility: Python 3.10+ (sıfır harici bağımlılık); isteğe bağlı [morph] ve [nli] ekstraları; Claude Code, Antigravity, Cursor, Codex ve Google ADK SkillToolset uyumlu
 metadata:
   dil: tr
-  surum: "0.6.1"
+  surum: "0.6.2"
 ---
 
 # tr-unslop
