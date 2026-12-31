@@ -31,14 +31,16 @@ flowchart LR
    - Aynı kuralın sonraki her tekrarı `+0.5 × ağırlık` ekler.
    - 100 sözcükten uzun metinlerde puan `1 / ((sözcük / 100) ^ 0.4)` ile ölçeklenir; raporda hem `ham_puan` hem normalize `slop_puani` ve `tekrar` adedi gösterilir.
    - Dereceler: `0–20` ve `P0 == 0` → **`GECTI`** · `21–45` veya `P0 > 0` → **`DUZELTME_ONERILIR`** · `46–100` → **`YUKSEK_SLOP`**.
+   - **Tekil sözcük / kümeleme kalibrasyonu:** `âdeta`, `derinlemesine`, `dönüm noktası` ve `dönüştürücü` tek başınayken **`P2`** sayılır (uzun temiz bir insan metnini düşürmez); aynı metinde kümelendiklerinde **`kalip_kumelenmesi` (`P1`)** eklenir. Tüm kalıp listesi tek kaynak **`tr_unslop/veri/kaliplar.json`** dosyasından yüklenir.
    - **Konum ve UTF-8:** Bulgular 1-tabanlı `satir`/`sutun` konumu (`konumlar`) içerir ve CLI çıktısı `cp1252` gibi konsollarda da UTF-8 olarak güvenle çalışır.
 4. **Deterministik Korunum Kontrolü (`tr_unslop/validate_preservation.py`):**
    - **Neleri kontrol eder?**
-     - Sayılar, yüzdeler (`%20` ↔ `yüzde 20` eşdeğer), ölçekler (`milyon`/`milyar`) ve birimler (`dakika`/`saat`, `TL`/`USD` vb.)
-     - İki sayı arasında yakın bağlam sözcüğünün çapraz değişimi (`A %20, B %35` → `A %35, B %20`)
-     - URL'ler ve dengeli tırnak içindeki doğrudan alıntılar
-     - Çok sözcüklü, cümle içi ve cümle başında kesmeli **özel adlar** (`Ayşe Kaya` → `Ali Demir`, `Ankara'da` → `İzmir'de`)
-     - **Olumsuzluk (kutup):** fiil kökü/özne eşleşmesi (`artmadı` → `arttı`, `artmamaktadır` → `artmaktadır`, `Satışlar arttı ama kâr artmadı` → `Satışlar artmadı ama kâr arttı`) ve `-lI` ↔ `-sIz` zıtlıkları (`sorunlu` → `sorunsuz`); `araştırmadır` ve `Ramazan` yanlış pozitif üretmez
+     - Sayılar, yüzdeler (`%20` ↔ `yüzde 20`), ölçekler (`milyon`/`milyar`), birimler (`dakika`/`saat`) ve iki sayı arasında bağlam takası (`A %20, B %35` → `A %35, B %20`)
+     - **Kod blokları ve satır içi kod** (birebir korunum: `rm -rf build` → `rm -rf /` yakalanır)
+     - **URL'ler** (cümle sonu noktalaması temizlenmiş) ve dengeli tırnak içindeki doğrudan alıntılar
+     - **Ay ve gün adları** (`ocak` → `mart` yakalanır; `Perşembe` → `perşembe` yanlış alarm vermez)
+     - Çok sözcüklü, cümle içi, kısaltmalı ve cümle başında kesmeli **özel adlar** (`Ayşe Kaya` → `Ali Demir`, `Ankara'da` → `İzmir'de`, `AWS` → `GCP`)
+     - **Olumsuzluk (kutup) — tablolar ve `>` alıntı blokları dahil:** `-memeli`, `-mezse`, `-mese`, `-meyip`, olumsuz emir, `-mAdAn`, `-mAdIğI`, `-mAyAn`, özne-fiil kökü takası ve `-lI` ↔ `-sIz` zıtlıkları
      - **İhtiyat/olasılık** ifadelerinin sayıca korunması (`-ebilir/-abilir`, `olabilir`, `muhtemelen`, `olası`, `yaklaşık`, `tahminen`, `görünüyor` — tekilleştirilmiş eşleştirme ile `olabilir` 1 kez sayılır)
    - **Önemli uyarı:** **`GECTI` sonucu anlamın korunduğunu garanti etmez.** Bu kontrol regex ve biçimbilim tabanlı yapısal sapmaları yakalar; örtük anlamsal çelişkiler, yeni soyut kavram eklemeleri veya ince anlam kaymaları için `SKILL.md`'deki **iddia iddia karşılaştırma** adımı ve insan incelemesi gerekir.
 
@@ -123,8 +125,10 @@ Desteklenen komutlar: `onar` (tam onarım), `temizle` (cerrahi minimal-diff), `d
 
 ```text
 tr-unslop/
-├── SKILL.md                          # Agent Skill giriş noktası (v0.4.0)
+├── SKILL.md                          # Agent Skill giriş noktası (v0.5.0)
 ├── tr_unslop/                        # Sıfır bağımlılıklı Python paketi ve CLI
+│   ├── veri/kaliplar.json            # Tek kaynak AI-Türkçesi kalıp sözlüğü
+│   ├── sozluk_uret.py                # JSON sözlükten Markdown üretici
 │   ├── __init__.py
 │   ├── __main__.py                   # `python -m tr_unslop` giriş noktası
 │   ├── cli.py                        # Ana CLI ve normalize puanlama
@@ -153,11 +157,11 @@ python evals/eval_calistir.py
 python evals/derlem_olcum.py
 ```
 
-### 36 Paragraflık Başlangıç Ölçüm Derlemi (`evals/derlem.json`)
+### Sentetik Regresyon Derlemi (`evals/derlem.json`)
 
-Her bağlamdan 3 insan + 3 model yazımı olmak üzere 36 sentetik çekirdek paragraf üzerinde ölçülen güncel sonuçlar:
-- **TP:** 18 · **FP:** 0 · **TN:** 18 · **FN:** 0 (**Kesinlik:** `1.000` · **Duyarlılık:** `1.000` · **F1:** `1.000` · **FPR:** `0.000`)
-- Kural bazında isabet ve yanlış alarm tablosunu görmek için `python evals/derlem_olcum.py` çalıştırabilirsiniz. (Gerçek dünya insan ve farklı LLM çıktılarından oluşan daha büyük bir derlemle genişletmek sıradaki iyileştirme alanıdır.)
+`evals/derlem.json` 6 bağlamdan derlenmiş **40 sentetik regresyon paragrafı** içerir (bilinen kalıpları ve bildirilen kaçırmaları gerilemeye karşı korur). **Bu bir kör gerçek-dünya testi değildir.** Gerçek dünya kesinlik/duyarlılık ölçümü için 2022 öncesi insan metinleri ve farklı modellerden nötr istemlerle üretilmiş, kural yazımında görülmemiş (holdout) bir derlem oluşturulması önerilir.
+
+Kural bazında isabet ve yanlış alarm tablosunu görmek için `python evals/derlem_olcum.py` çalıştırabilirsiniz.
 
 ---
 

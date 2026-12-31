@@ -117,6 +117,34 @@ class TestCekimYanlisPozitifVeBaglam(unittest.TestCase):
         kimlikler_ici = {b["kural_kimligi"] for b in yapi_tara(cumle_ici, baglam="blog")}
         self.assertIn("tdk_uzun_cizgi", kimlikler_ici)
 
+    def test_tekil_adeta_uzun_metni_dusurmez_kumeleme_uyarir(self) -> None:
+        temiz_blok = (
+            "Sabah erken kalktım ve sokağa çıktım. "
+            "Fırından taze ekmek kokusu geliyordu; köşedeki bakkal kepenklerini yeni kaldırmıştı. "
+            "Durakta beklerken iki eski arkadaşla karşılaşıp kısaca sohbet ettik. "
+            "Sonra otobüse binip pencereden yağmurun ıslattığı yolları izledim. "
+        )
+        uzun_metin = (temiz_blok * 15) + "Komşu kadın âdeta uçarak geldi."
+        sonuc = analiz_et(uzun_metin, baglam="blog")
+        self.assertEqual(sonuc["sayilar"]["P0"], 0, sonuc["ozet"])
+        self.assertEqual(sonuc["derece"], "GECTI", sonuc["ozet"])
+
+        kume_metin = "Bu adım âdeta bir dönüm noktası ve derinlemesine bir değişim yarattı."
+        kume_sonuc = analiz_et(kume_metin, baglam="blog")
+        kimlikler = {b["kural_kimligi"] for b in kume_sonuc["bulgular"]}
+        self.assertIn("kalip_kumelenmesi", kimlikler)
+
+    def test_sohbet_artigi_ve_iki_cumle_paralellik(self) -> None:
+        for ornek, beklenen in (
+            ("Harika bir soru! Elbette yardımcı olabilirim.", "tr_sohbet_artigi"),
+            ("Hadi gelin birlikte keşfedelim! İster yeni başlayan olun, ister deneyimli olun.", "tr_hadi_gelin"),
+            ("Bu sadece bir güncelleme değil. Bu bir devrim.", "negatif_paralellik_iki_cumle"),
+        ):
+            sonuc = analiz_et(ornek, baglam="genel")
+            self.assertNotEqual(sonuc["derece"], "GECTI", f"Geçmemeliydi: {ornek}")
+            kimlikler = {b["kural_kimligi"] for b in sonuc["bulgular"]}
+            self.assertIn(beklenen, kimlikler)
+
     def test_tek_p0_derece_kati_tutarliligi(self) -> None:
         sonuc = analiz_et("Bu araç kritik bir rol oynuyor.", baglam="genel")
         self.assertEqual(sonuc["slop_puani"], 14)
@@ -154,10 +182,10 @@ class TestCekimYanlisPozitifVeBaglam(unittest.TestCase):
         self.assertEqual(akademik["derece"], "GECTI", akademik["ozet"])
         self.assertGreater(blog["slop_puani"], akademik["slop_puani"])
 
-    def test_edebi_adeta_bilgi_blog_p0(self) -> None:
+    def test_edebi_adeta_bilgi_blog_p2(self) -> None:
         metin = "Rüzgâr âdeta yüzümüze fısıldıyordu."
         self.assertEqual(kalip_tara(metin, baglam="edebi")[0]["ciddiyet"], "BILGI")
-        self.assertEqual(kalip_tara(metin, baglam="blog")[0]["ciddiyet"], "P0")
+        self.assertEqual(kalip_tara(metin, baglam="blog")[0]["ciddiyet"], "P2")
 
     def test_ardisik_uc_maktadir_akademikte_uyari(self) -> None:
         metin = (
@@ -282,6 +310,30 @@ class TestKorunumVeCLI(unittest.TestCase):
         self.assertEqual(_olumsuzluk_analizi("Sistem veriyi gömüyor.")[0], 0)
         self.assertEqual(
             korunum_dogrula("# Araçlar\n\nYeni sistem hızlı çalışır.", "Yeni sistem hızlı çalışır.")["durum"],
+            "GECTI",
+        )
+
+        # v0.5.0 korunum regresyonları
+        for ori, duz in (
+            ("Dosya silinmemeli.", "Dosya silinmeli."),
+            ("Ödeme gelmezse hesap askıya alınır.", "Ödeme gelirse hesap askıya alınır."),
+            ("Kaydetmeyip çıktı.", "Kaydedip çıktı."),
+            ("Komut:\n```bash\nrm -rf build\n```", "Komut:\n```bash\nrm -rf /\n```"),
+            ("| Görev | Durum |\n| --- | --- |\n| Ödeme | onaylanmadı |", "| Görev | Durum |\n| --- | --- |\n| Ödeme | onaylandı |"),
+            ("Etkinlik ocak ayında yapılacak.", "Etkinlik mart ayında yapılacak."),
+        ):
+            self.assertEqual(
+                korunum_dogrula(ori, duz)["durum"],
+                "INCELEME_GEREKIR",
+                f"Kaçırıldı: {ori} -> {duz}",
+            )
+        # v0.5.0 yanlış alarm düzeltmeleri
+        self.assertEqual(
+            korunum_dogrula("Ayrıntılar için https://ornek.com/rapor.", "Ayrıntılar: https://ornek.com/rapor")["durum"],
+            "GECTI",
+        )
+        self.assertEqual(
+            korunum_dogrula("Toplantı Perşembe günü yapılacak.", "Toplantı perşembe günü yapılacak.")["durum"],
             "GECTI",
         )
 

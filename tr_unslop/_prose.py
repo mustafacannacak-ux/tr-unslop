@@ -186,13 +186,18 @@ def _duz_yazi_cikar(kodsuz: str) -> str:
     return birlesik
 
 
+def url_temizle(url: str) -> str:
+    """URL sonundaki cümle noktalama işaretlerini (.,;:!?) temizler."""
+    return url.rstrip(".,;:!?)]\"'”»")
+
+
 def duz_yazi_gorunumu(metin: str) -> MetinGorunumu:
     """Bir metinden tüm tarayıcıların kullanacağı ortak ofset-korumalı görünümü üretir."""
     ham = metin or ""
     norm = nfkc(ham)
     kodsuz = _kodlari_maskele(norm)
     yer_tutucular = YER_TUTUCU_RE.findall(norm)
-    urller = URL_RE.findall(norm)
+    urller = [url_temizle(u) for u in URL_RE.findall(norm)]
     etiketler = [
         e.strip(".,!?;:()[]")
         for e in ETIKET_RE.findall(kodsuz)

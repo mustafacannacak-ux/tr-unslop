@@ -28,6 +28,13 @@
     "metin": "Veri güvenliği büyük bir öneme sahiptir. Test süreci kritik bir role sahip. Yada herhangibir kontrol eklenmelidir."
   },
   {
+    "ad": "sohbet_artigi_ve_iki_cumle_paralellik",
+    "baglam": "genel",
+    "min_puan": 42,
+    "zorunlu_kurallar": ["tr_sohbet_artigi", "tr_hadi_gelin", "tr_ister_yeni_baslayan", "negatif_paralellik_iki_cumle"],
+    "metin": "Harika bir soru! Elbette yardımcı olabilirim. Hadi gelin birlikte keşfedelim! İster yeni başlayan olun, ister deneyimli olun. Bu sadece bir güncelleme değil. Bu bir devrim."
+  },
+  {
     "ad": "kisa_tirnak_arasi_slop_kacmaz",
     "baglam": "blog",
     "min_puan": 28,

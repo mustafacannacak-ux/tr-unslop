@@ -68,7 +68,10 @@ def main() -> int:
     f1 = (2 * kesinlik * duyarlilik / (kesinlik + duyarlilik)) if (kesinlik + duyarlilik) else 0.0
     fpr = fp / (fp + tn) if (fp + tn) else 0.0
 
-    print("### tr-unslop Derlem Ölçümü (36 Paragraf: 18 İnsan / 18 Model)\n")
+    print(
+        f"### Sentetik Regresyon Derlemi Ölçümü ({len(derlem)} Paragraf — "
+        "Kör Gerçek-Dünya Testi Değildir)\n"
+    )
     print(f"- **TP:** {tp} · **FP:** {fp} · **TN:** {tn} · **FN:** {fn}")
     print(
         f"- **Kesinlik (Precision):** {kesinlik:.3f} · **Duyarlılık (Recall):** {duyarlilik:.3f} · "

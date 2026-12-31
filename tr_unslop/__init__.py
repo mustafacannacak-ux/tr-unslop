@@ -3,5 +3,5 @@
 from .cli import analiz_et, derece_hesapla
 from .validate_preservation import korunum_dogrula
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 __all__ = ["__version__", "analiz_et", "derece_hesapla", "korunum_dogrula"]

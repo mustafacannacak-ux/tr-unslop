@@ -166,5 +166,53 @@
     "beklenen_durum": "GECTI",
     "orijinal": "# Araçlar\n\nYeni sistem hızlı çalışır.",
     "duzenlenmis": "Yeni sistem hızlı çalışır."
+  },
+  {
+    "ad": "korunum_memeli_eki",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Dosya silinmemeli.",
+    "duzenlenmis": "Dosya silinmeli."
+  },
+  {
+    "ad": "korunum_mezse_sart",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Ödeme gelmezse hesap askıya alınır.",
+    "duzenlenmis": "Ödeme gelirse hesap askıya alınır."
+  },
+  {
+    "ad": "korunum_meyip_ulac",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Kaydetmeyip çıktı.",
+    "duzenlenmis": "Kaydedip çıktı."
+  },
+  {
+    "ad": "korunum_kod_blogu_degisimi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Temizlik komutu:\n```bash\nrm -rf build\n```",
+    "duzenlenmis": "Temizlik komutu:\n```bash\nrm -rf /\n```"
+  },
+  {
+    "ad": "korunum_tablo_ici_olumsuzluk",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "| Görev | Durum |\n| --- | --- |\n| Ödeme | onaylanmadı |",
+    "duzenlenmis": "| Görev | Durum |\n| --- | --- |\n| Ödeme | onaylandı |"
+  },
+  {
+    "ad": "korunum_ay_adi_degisimi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Etkinlik ocak ayında yapılacak.",
+    "duzenlenmis": "Etkinlik mart ayında yapılacak."
+  },
+  {
+    "ad": "korunum_url_son_nokta_yanlis_alarm_yok",
+    "beklenen_durum": "GECTI",
+    "orijinal": "Ayrıntılar için https://ornek.com/rapor.",
+    "duzenlenmis": "Ayrıntılar: https://ornek.com/rapor"
+  },
+  {
+    "ad": "korunum_gun_buyuk_kucuk_harf_yanlis_alarm_yok",
+    "beklenen_durum": "GECTI",
+    "orijinal": "Toplantı Perşembe günü yapılacak.",
+    "duzenlenmis": "Toplantı perşembe günü yapılacak."
   }
 ]

@@ -39,5 +39,9 @@
   { "id": "e-i-3", "baglam": "edebi", "etiket": "insan", "metin": "Vapur iskeleden ayrılırken akşam güneşinin son ışıkları suya düştü. Uzakta martılar bağrıştı. O ise elindeki bilete bakıp cebine koydu, eve dönmenin vaktinin geldiğini düşündü." },
   { "id": "e-m-1", "baglam": "edebi", "etiket": "model", "metin": "Günümüzün hızla değişen şehir hayatında zaman büyük önem taşıyor. Sokaklar sadece kalabalık değil, aynı zamanda sessiz bir hüzün barındırıyordu — ve sonuç olarak herkes kendi yoluna gitti." },
   { "id": "e-m-2", "baglam": "edebi", "etiket": "model", "metin": "Bu akşam sadece bir veda değil, aynı zamanda yeni bir başlangıçtır. Yıllar boyunca biriken anılar geniş bir yelpaze gibi önümüzde serildi ve herşey bir anda anlam kazandı." },
-  { "id": "e-m-3", "baglam": "edebi", "etiket": "model", "metin": "Yağmur damlaları pencereye düşerken bir dönüm noktası yaşadığını hissetti. Gökyüzü kusursuz bir şekilde açıldı, yada ona öyle geldi, ama bu an unutulmazdı." }
+  { "id": "e-m-3", "baglam": "edebi", "etiket": "model", "metin": "Yağmur damlaları pencereye düşerken bir dönüm noktası yaşadığını hissetti. Gökyüzü kusursuz bir şekilde açıldı, yada ona öyle geldi, ama bu an unutulmazdı." },
+  { "id": "g-m-1", "baglam": "genel", "etiket": "model", "metin": "Harika bir soru! Elbette yardımcı olabilirim. İşte sizin için hazırladığım özet." },
+  { "id": "g-m-2", "baglam": "genel", "etiket": "model", "metin": "Hadi gelin birlikte keşfedelim! İster yeni başlayan olun, ister deneyimli olun, bu adımlar işinizi kolaylaştıracak." },
+  { "id": "g-m-3", "baglam": "sosyal-medya", "etiket": "model", "metin": "Bu sadece bir güncelleme değil. Bu bir devrim." },
+  { "id": "g-i-1", "baglam": "edebi", "etiket": "insan", "metin": "Sabah erken uyandım, sokağa indiğimde fırından taze ekmek kokusu geliyordu. Köşedeki bakkal kepenkleri yeni kaldırmıştı. Komşu kadın âdeta uçarak geldi ve otobüse son anda yetişti. Ben de yavaş adımlarla durağa yürüyüp güneşin çıkmasını bekledim." }
 ]

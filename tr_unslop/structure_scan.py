@@ -138,6 +138,27 @@ def yapi_tara(metin: str, baglam: str = "genel") -> list[dict[str, object]]:
             )
         )
 
+    iki_cumle_eslesmeler = list(
+        re.finditer(
+            r"\bbu\s+(?:sadece\s+)?(?:bir\s+)?[^.!?\n]{2,45}\s+değil[.!?]\s+bu\s+(?:bir\s+)?[^.!?\n]{2,45}",
+            alintisiz,
+            flags=re.IGNORECASE,
+        )
+    )
+    if iki_cumle_eslesmeler:
+        bulgular.append(
+            bulgu(
+                "P0",
+                "retorik",
+                "negatif_paralellik_iki_cumle",
+                iki_cumle_eslesmeler[0].group(0),
+                "İki cümleye bölünmüş AI negatif paralelliği ('Bu sadece X değil. Bu bir Y.').",
+                "Olumsuz cümleyi atıp doğrudan ne olduğunu söyle.",
+                tekrar=len(iki_cumle_eslesmeler),
+                konumlar=_konum_listesi(gorunum.norm, iki_cumle_eslesmeler),
+            )
+        )
+
     # 2. -mAktAdIr yoğunluğu (bağlama duyarlı)
     maktadir_eslesmeler = MAKTADIR_RE.findall(alintisiz)
     if maktadir_eslesmeler:
