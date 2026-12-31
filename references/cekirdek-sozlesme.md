@@ -29,3 +29,5 @@ python "<SKILL_DIZINI>/tr_unslop/cli.py" --dosya duzenlenmis.txt --baglam <bagla
 ```
 
 Çıkış kodu `1` dönerse (`slop_puani > 20`, `P0 > 0` veya `korunum.durum != "GECTI"`) bulguları düzeltip tekrar doğrula.
+
+> **Önemli sınır:** `korunum.durum == "GECTI"` anlamın tamamen korunduğunu garanti etmez. Tier-0 geçişinden sonra orijinal ve yeni metindeki her iddiayı tek tek karşılaştırıp yeni olay/nesne/nedensellik eklenmediğini ayrıca doğrula.

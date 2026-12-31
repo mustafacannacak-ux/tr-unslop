@@ -112,5 +112,59 @@
     "beklenen_durum": "GECTI",
     "orijinal": "Bu metin bir araştırmadır ve Ramazan ayında hazırlandı.",
     "duzenlenmis": "Bu metin bir araştırmadır, Ramazan ayında hazırlandı."
+  },
+  {
+    "ad": "korunum_olumsuz_emir",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Parolanızı kimseyle paylaşmayın.",
+    "duzenlenmis": "Parolanızı kimseyle paylaşın."
+  },
+  {
+    "ad": "korunum_madan_eki",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Onay almadan sistemi kapatın.",
+    "duzenlenmis": "Onay alarak sistemi kapatın."
+  },
+  {
+    "ad": "korunum_madigi_eki",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Testin geçmediğini gördük.",
+    "duzenlenmis": "Testin geçtiğini gördük."
+  },
+  {
+    "ad": "korunum_yaziyla_sayi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Kurulum üç gün sürer.",
+    "duzenlenmis": "Kurulum beş gün sürer."
+  },
+  {
+    "ad": "korunum_cumle_basi_tek_ad",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Ahmet raporu hazırladı.",
+    "duzenlenmis": "Mehmet raporu hazırladı."
+  },
+  {
+    "ad": "korunum_buyuk_harfli_kisaltma",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Veriler AWS üzerinde tutulur.",
+    "duzenlenmis": "Veriler GCP üzerinde tutulur."
+  },
+  {
+    "ad": "korunum_olabilir_muhtemelen_esdeger",
+    "beklenen_durum": "GECTI",
+    "orijinal": "Hata kayıtları açmış olabilir.",
+    "duzenlenmis": "Hata kayıtları muhtemelen açtı."
+  },
+  {
+    "ad": "korunum_gomuyor_yanlis_olumsuz_degil",
+    "beklenen_durum": "GECTI",
+    "orijinal": "Sistem eski kayıtları gömüyor.",
+    "duzenlenmis": "Sistem eski kayıtları saklıyor."
+  },
+  {
+    "ad": "korunum_baslik_silme_ozel_ad_degil",
+    "beklenen_durum": "GECTI",
+    "orijinal": "# Araçlar\n\nYeni sistem hızlı çalışır.",
+    "duzenlenmis": "Yeni sistem hızlı çalışır."
   }
 ]

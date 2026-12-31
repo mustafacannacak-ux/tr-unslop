@@ -5,7 +5,7 @@ license: MIT
 compatibility: Python 3.10+ (sıfır harici bağımlılık); Claude Code, Antigravity, Cursor, Codex ve Google ADK SkillToolset uyumlu
 metadata:
   dil: tr
-  surum: "0.3.0"
+  surum: "0.4.0"
 ---
 
 # tr-unslop
@@ -57,7 +57,15 @@ python "<SKILL_DIZINI>/tr_unslop/cli.py" --dosya girdi.txt --baglam blog --forma
 python "<SKILL_DIZINI>/tr_unslop/cli.py" --dosya cikti.txt --baglam blog --karsilastir girdi.txt --kati
 ```
 
-Hedef: **`slop_puani <= 20` (`GECTI`)**, **`P0 == 0`** ve **`korunum.durum == "GECTI"`**. En fazla 2 düzeltme turu yap; ardından silme testini uygula.
+Hedef: **`slop_puani <= 20`**, **`P0 == 0`**, **`derece == "GECTI"`** ve **`korunum.durum == "GECTI"`**. En fazla 2 düzeltme turu yap; ardından iddia iddia karşılaştırma ve silme testini uygula.
+
+## İddia İddia Karşılaştırma (Anlamsal Öz-Denetim)
+
+Deterministik `validate_preservation` kontrolü regex tabanlıdır; **`GECTI` sonucu anlamın %100 korunduğunu garanti etmez.** Her yeniden yazım sonunda orijinal ve yeni metni yan yana koyup şu üç soruyu cevapla:
+
+1. **Yeni iddia var mı?** Kaynakta geçmeyen bir olay, sebep, sonuç, nesne veya ölçüm eklendi mi? Varsa sil.
+2. **Kim neyi yaptı / kutup korundu mu?** Özne, nesne, olumsuzluk ve ihtiyat kipliği (`-ebilir`, `muhtemelen`, `yaklaşık`) aynı mı?
+3. **Kısaltma bilgi düşürdü mü?** Silinen tek şey dolgu ve klişe mi, yoksa gerçek bir olgu da gitti mi?
 
 ## Temel Kurallar
 

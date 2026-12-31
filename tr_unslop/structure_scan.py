@@ -62,6 +62,8 @@ TDK_YAZIM_HATALARI: list[tuple[str, str, str, str]] = [
     ("tdk_artarda", r"\bartarda\b", "[TDK] 'art arda' ayrı yazılır.", "'art arda' olarak düzelt."),
     ("tdk_pekcok", r"\bpekçok\b", "[TDK] 'pek çok' ayrı yazılır.", "'pek çok' olarak düzelt."),
     ("tdk_suan", r"\bşuan\b", "[TDK] 'şu an' ayrı yazılır.", "'şu an' olarak düzelt."),
+    ("tdk_yada", r"\byada\b", "[TDK] 'ya da' ayrı yazılır.", "'ya da' olarak düzelt."),
+    ("tdk_herhangibir", r"\bherhangibir\b", "[TDK] 'herhangi bir' ayrı yazılır.", "'herhangi bir' olarak düzelt."),
 ]
 
 
@@ -218,7 +220,7 @@ def yapi_tara(metin: str, baglam: str = "genel") -> list[dict[str, object]]:
 
     adlastirma_esl = list(
         re.finditer(
-            r"(?:sağlanması|yapılması|gerçekleştirilmesi|yedeklenmesi|tamamlanması)\s+(?:gerekmektedir|sağlanmalıdır|önemlidir)",
+            rf"\b[{TR_KUCUK_HARF}]{{3,}}(?:l|n)m[ae]s[ıi]\s+(?:gerekmekte(?:dir)?|sağlanmalıdır)\b",
             alintisiz,
             flags=re.IGNORECASE,
         )

@@ -39,8 +39,8 @@ flowchart LR
      - URL'ler ve dengeli tırnak içindeki doğrudan alıntılar
      - Çok sözcüklü, cümle içi ve cümle başında kesmeli **özel adlar** (`Ayşe Kaya` → `Ali Demir`, `Ankara'da` → `İzmir'de`)
      - **Olumsuzluk (kutup):** fiil kökü/özne eşleşmesi (`artmadı` → `arttı`, `artmamaktadır` → `artmaktadır`, `Satışlar arttı ama kâr artmadı` → `Satışlar artmadı ama kâr arttı`) ve `-lI` ↔ `-sIz` zıtlıkları (`sorunlu` → `sorunsuz`); `araştırmadır` ve `Ramazan` yanlış pozitif üretmez
-     - **İhtiyat/olasılık** ifadelerinin sayıca korunması (`-ebilir/-abilir`, `olabilir`, `muhtemelen`, `olası`, `yaklaşık`, `tahminen`, `görünüyor`)
-   - **Neleri kontrol etmez?** Örtük anlamsal çelişkiler veya kaynakta olmayan soyut kavram eklemeleri tamamen deterministik olarak yakalanamaz; kritik metinlerde insan incelemesi önerilir.
+     - **İhtiyat/olasılık** ifadelerinin sayıca korunması (`-ebilir/-abilir`, `olabilir`, `muhtemelen`, `olası`, `yaklaşık`, `tahminen`, `görünüyor` — tekilleştirilmiş eşleştirme ile `olabilir` 1 kez sayılır)
+   - **Önemli uyarı:** **`GECTI` sonucu anlamın korunduğunu garanti etmez.** Bu kontrol regex ve biçimbilim tabanlı yapısal sapmaları yakalar; örtük anlamsal çelişkiler, yeni soyut kavram eklemeleri veya ince anlam kaymaları için `SKILL.md`'deki **iddia iddia karşılaştırma** adımı ve insan incelemesi gerekir.
 
 ---
 
@@ -123,7 +123,7 @@ Desteklenen komutlar: `onar` (tam onarım), `temizle` (cerrahi minimal-diff), `d
 
 ```text
 tr-unslop/
-├── SKILL.md                          # Agent Skill giriş noktası (v0.3.0)
+├── SKILL.md                          # Agent Skill giriş noktası (v0.4.0)
 ├── tr_unslop/                        # Sıfır bağımlılıklı Python paketi ve CLI
 │   ├── __init__.py
 │   ├── __main__.py                   # `python -m tr_unslop` giriş noktası
@@ -150,7 +150,14 @@ CI matrisi GitHub Actions üzerinde **Ubuntu ve Windows** × **Python 3.10, 3.11
 ```bash
 python -m unittest discover -s tests -v
 python evals/eval_calistir.py
+python evals/derlem_olcum.py
 ```
+
+### 36 Paragraflık Başlangıç Ölçüm Derlemi (`evals/derlem.json`)
+
+Her bağlamdan 3 insan + 3 model yazımı olmak üzere 36 sentetik çekirdek paragraf üzerinde ölçülen güncel sonuçlar:
+- **TP:** 18 · **FP:** 0 · **TN:** 18 · **FN:** 0 (**Kesinlik:** `1.000` · **Duyarlılık:** `1.000` · **F1:** `1.000` · **FPR:** `0.000`)
+- Kural bazında isabet ve yanlış alarm tablosunu görmek için `python evals/derlem_olcum.py` çalıştırabilirsiniz. (Gerçek dünya insan ve farklı LLM çıktılarından oluşan daha büyük bir derlemle genişletmek sıradaki iyileştirme alanıdır.)
 
 ---
 

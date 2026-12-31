@@ -21,6 +21,13 @@
     "metin": "Bu rapor sürece ışık tutacağını gösteriyor. Hep birlikte katkı sunacağız. Dönüm noktalarından geçerken bu ekip kritik bir rol üstleniyor."
   },
   {
+    "ad": "sahip_ve_yeni_tdk_yazimlari",
+    "baglam": "blog",
+    "min_puan": 32,
+    "zorunlu_kurallar": ["tr_buyuk_onem_arz", "tr_kritik_rol", "tdk_yada", "tdk_herhangibir"],
+    "metin": "Veri güvenliği büyük bir öneme sahiptir. Test süreci kritik bir role sahip. Yada herhangibir kontrol eklenmelidir."
+  },
+  {
     "ad": "kisa_tirnak_arasi_slop_kacmaz",
     "baglam": "blog",
     "min_puan": 28,

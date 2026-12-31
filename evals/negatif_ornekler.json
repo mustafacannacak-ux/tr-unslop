@@ -30,6 +30,11 @@
     "metin": "Bu çalışmada üniversite öğrencilerinin yazım araçlarını kullanım sıklığı incelenmektedir. Söz konusu bulgular 120 katılımcıdan elde edilmiştir. Bu bağlamda, önceki çalışmalarla tutarlı sonuçlar gözlemlenmiştir. Öte yandan, örneklem büyüklüğü bulguların genellenebilirliğini sınırlamaktadır. Sonuç olarak, daha geniş bir grupla ek doğrulama önerilir."
   },
   {
+    "ad": "temiz_teknik_tilde_kod_blogu",
+    "baglam": "teknik",
+    "metin": "Yapılandırma örneği aşağıdadır.\n\n~~~python\n# günümüzün hızla değişen dünyasında kritik bir rol oynar\nmesaj = \"yadsınamaz kusursuz bir şekilde\"\n~~~\n\nAyarlar yeniden yüklenince geçerli olur."
+  },
+  {
     "ad": "temiz_edebi_adeta_ve_devrik",
     "baglam": "edebi",
     "metin": "Yağmur dinmişti artık. Sokak lambasının altında ıslak taşlar âdeta gümüş gibi parladı. Köşedeki çay ocağından yükselen buhar cama vuruyordu. Uzun süre kimse konuşmadı."

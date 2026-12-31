@@ -19,6 +19,7 @@ from tr_unslop._prose import alintilari_maskele, cumleler, duz_yazi_gorunumu, so
 from tr_unslop.phrase_scan import kalip_tara  # noqa: E402
 from tr_unslop.rhythm_scan import ritim_tara  # noqa: E402
 from tr_unslop.structure_scan import yapi_tara  # noqa: E402
+from tr_unslop.validate_preservation import _ihtiyat_say, _olumsuzluk_analizi  # noqa: E402
 
 
 class TestProseVeMuafiyetler(unittest.TestCase):
@@ -54,6 +55,37 @@ class TestProseVeMuafiyetler(unittest.TestCase):
     def test_sapkali_harfler_bolunmez(self) -> None:
         self.assertEqual(sozcukler("Hâlâ âdeta kârlı bir îcat."), ["Hâlâ", "âdeta", "kârlı", "bir", "îcat"])
 
+    def test_tilde_kod_blogu_muafiyeti(self) -> None:
+        metin = (
+            "Örnek yapılandırma:\n\n"
+            "~~~python\n"
+            "# günümüzün hızla değişen dünyasında kritik bir rol oynar\n"
+            "~~~\n\n"
+            "Değişiklik yeniden başlatınca etkinleşir."
+        )
+        sonuc = analiz_et(metin, baglam="teknik")
+        self.assertEqual(sonuc["derece"], "GECTI", sonuc["ozet"])
+        self.assertEqual(sonuc["sayilar"]["P0"], 0)
+
+    def test_elle_satir_kaydirma_ritmi_bozmaz(self) -> None:
+        tek_satir = (
+            "Kısa cümle.\n"
+            "Burada oldukça uzun, birkaç ayrıntıyı tek nefeste toplayan ve konuyu açan bir cümle yer alıyor.\n"
+            "Bir diğer kısa not.\n"
+            "Son cümle ise dengeyi kurup okuru yumuşakça bir sonraki paragrafa taşıyan orta uzunlukta bir yargıdır."
+        ).replace("\n", " ")
+        kaydirilmis = (
+            "Kısa cümle. Burada oldukça uzun, birkaç ayrıntıyı tek nefeste toplayan\n"
+            "ve konuyu açan bir cümle yer alıyor. Bir diğer kısa not. Son cümle ise\n"
+            "dengeyi kurup okuru yumuşakça bir sonraki paragrafa taşıyan orta\n"
+            "uzunlukta bir yargıdır."
+        )
+        self.assertEqual(len(cumleler(tek_satir)), 4)
+        self.assertEqual(len(cumleler(kaydirilmis)), 4)
+        m1, _ = ritim_tara(tek_satir, baglam="blog")
+        m2, _ = ritim_tara(kaydirilmis, baglam="blog")
+        self.assertEqual(m1["burstiness_cov"], m2["burstiness_cov"])
+
 
 class TestCekimYanlisPozitifVeBaglam(unittest.TestCase):
     def test_unlu_daralmasi_ve_istege_bagli_bir(self) -> None:
@@ -65,10 +97,16 @@ class TestCekimYanlisPozitifVeBaglam(unittest.TestCase):
             ("Projeye birlikte katkı sunacağız.", "tr_katki_sunmak"),
             ("Önemli dönüm noktalarından geçiyoruz.", "tr_donum_noktasi"),
             ("Ekip kritik bir rol üstleniyor.", "tr_kritik_rol"),
+            ("Veri güvenliği büyük bir öneme sahiptir.", "tr_buyuk_onem_arz"),
+            ("Bu modül kritik bir role sahip.", "tr_kritik_rol"),
         ):
             bulgular = kalip_tara(ifade, baglam="genel")
             kimlikler = {b["kural_kimligi"] for b in bulgular}
             self.assertIn(beklenen_kural, kimlikler, f"Yakalanmadı: {ifade}")
+
+        yapi_bulgular = {b["kural_kimligi"] for b in yapi_tara("Yada herhangibir dosya seçin.", baglam="genel")}
+        self.assertIn("tdk_yada", yapi_bulgular)
+        self.assertIn("tdk_herhangibir", yapi_bulgular)
 
     def test_konusma_cizgisi_bos_satir_sonrasi_muaf(self) -> None:
         diyalog = "Kapı açıldı.\n\n— Merhaba, geç kaldım."
@@ -216,6 +254,34 @@ class TestKorunumVeCLI(unittest.TestCase):
         self.assertEqual(korunum_dogrula("Gelir %20 arttı.", "Gelir yüzde 20 arttı.")["durum"], "GECTI")
         self.assertEqual(
             korunum_dogrula("Bu bir araştırmadır ve Ramazan ayında yapıldı.", "Bu bir araştırmadır, Ramazan ayında yapıldı.")["durum"],
+            "GECTI",
+        )
+
+        # v0.4.0 regresyonları (olumsuz emir, -mAdAn, -mAdIğI, -mAyAn, yazıyla sayı, cümle başı ad, kısaltma)
+        for ori, duz in (
+            ("Parolanızı kimseyle paylaşmayın.", "Parolanızı kimseyle paylaşın."),
+            ("Onay almadan sistemi kapatın.", "Onay alarak sistemi kapatın."),
+            ("Testin geçmediğini gördük.", "Testin geçtiğini gördük."),
+            ("Çalışmayan modülü kaldırdık.", "Çalışan modülü kaldırdık."),
+            ("Kurulum üç gün sürer.", "Kurulum beş gün sürer."),
+            ("Ahmet raporu hazırladı.", "Mehmet raporu hazırladı."),
+            ("Veriler AWS üzerinde tutulur.", "Veriler GCP üzerinde tutulur."),
+        ):
+            self.assertEqual(
+                korunum_dogrula(ori, duz)["durum"],
+                "INCELEME_GEREKIR",
+                f"Kaçırıldı: {ori} -> {duz}",
+            )
+
+        # v0.4.0 yanlış alarm düzeltmeleri
+        self.assertEqual(_ihtiyat_say("Hata kayıtları açmış olabilir."), 1)
+        self.assertEqual(
+            korunum_dogrula("Hata kayıtları açmış olabilir.", "Hata kayıtları muhtemelen açtı.")["durum"],
+            "GECTI",
+        )
+        self.assertEqual(_olumsuzluk_analizi("Sistem veriyi gömüyor.")[0], 0)
+        self.assertEqual(
+            korunum_dogrula("# Araçlar\n\nYeni sistem hızlı çalışır.", "Yeni sistem hızlı çalışır.")["durum"],
             "GECTI",
         )
 

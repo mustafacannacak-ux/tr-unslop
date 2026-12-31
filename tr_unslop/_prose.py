@@ -35,7 +35,7 @@ TR_KUCUK_HARF = "a-zçğıöşüâîû"
 TR_BUYUK_HARF = "A-ZÇĞİÖŞÜÂÎÛ"
 TR_HARF = f"{TR_KUCUK_HARF}{TR_BUYUK_HARF}"
 
-KOD_BLOGU_RE = re.compile(r"```.*?```", re.DOTALL)
+KOD_BLOGU_RE = re.compile(r"```.*?```|~~~.*?~~~", re.DOTALL)
 SATIR_ICI_KOD_RE = re.compile(r"`[^`\n]+`")
 URL_RE = re.compile(r"https?://\S+")
 ETIKET_RE = re.compile(r"#[^\s#.,!?;:()\[\]{}\"'’“”]+")
@@ -236,21 +236,38 @@ def satir_paragraflari(duz_yazi: str) -> list[str]:
 
 
 def cumleler(duz_yazi: str) -> list[str]:
-    """Türkçe kısaltma ve ondalık sayılara duyarlı cümle bölücü."""
+    """Türkçe kısaltma, ondalık sayı ve elle satır kaydırmaya duyarlı cümle bölücü.
+
+    Aynı paragraf içinde tek satır sonuyla elle kaydırılmış satırları boşlukla
+    birleştirir; yalnızca boş satırlar (`\\n\\n`) ve liste satırları ayırıcıdır.
+    """
     sonuc: list[str] = []
-    for satir in duz_yazi.splitlines():
-        temiz = satir.strip()
-        if not temiz:
-            continue
-        if re.match(r"^(?:[-•*▪▸►→]|\d+\.)\s+", temiz):
-            continue
-        korunmus = KISALTMA_RE.sub(lambda m: m.group(0).replace(".", "<NKT>"), temiz)
-        korunmus = ONDALIK_RE.sub(r"\1<NKT>\2", korunmus)
-        for parca in re.split(r"(?<=[.!?])\s+", korunmus):
-            geri = parca.replace("<NKT>", ".").strip()
-            if len(sozcukler(geri)) >= 2:
-                sonuc.append(geri)
+    for blok in re.split(r"\n\s*\n", duz_yazi):
+        akis: list[str] = []
+        for satir in blok.splitlines():
+            temiz = satir.strip()
+            if not temiz:
+                continue
+            if re.match(r"^(?:[-•*▪▸►→]|\d+\.)\s+", temiz):
+                if akis:
+                    sonuc.extend(_bloktan_cumleler(" ".join(akis)))
+                    akis = []
+                continue
+            akis.append(temiz)
+        if akis:
+            sonuc.extend(_bloktan_cumleler(" ".join(akis)))
     return sonuc
+
+
+def _bloktan_cumleler(metin: str) -> list[str]:
+    korunmus = KISALTMA_RE.sub(lambda m: m.group(0).replace(".", "<NKT>"), metin)
+    korunmus = ONDALIK_RE.sub(r"\1<NKT>\2", korunmus)
+    parcalar: list[str] = []
+    for parca in re.split(r"(?<=[.!?])\s+", korunmus):
+        geri = parca.replace("<NKT>", ".").strip()
+        if len(sozcukler(geri)) >= 2:
+            parcalar.append(geri)
+    return parcalar
 
 
 def tr_kucuk(metin: str) -> str:

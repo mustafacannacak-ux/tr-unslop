@@ -85,14 +85,30 @@ _BIRIM_RE = re.compile(
     re.IGNORECASE,
 )
 
-# 2) İhtiyat / kiplik: ekler ve bağımsız sözcükler ayrı regex
+# 2) İhtiyat / kiplik: ekler ve bağımsız sözcükler ayrı regex (aralık bazlı tekilleştirme ile 'olabilir' 1 kez sayılır)
 IHTIYAT_EK_RE = re.compile(
     rf"\b[{TR_KUCUK_HARF}{TR_BUYUK_HARF}]+(?:abilir|ebilir|abileceği|ebileceği)\w*\b",
     re.IGNORECASE,
 )
 IHTIYAT_SOZ_RE = re.compile(
-    r"\b(?:olabilir|görünüyor|görünmektedir|muhtemelen|olası|olasılıkla|"
+    r"\b(?:görünüyor|görünmektedir|muhtemelen|olası|olasılıkla|"
     r"tahminen|yaklaşık|belki|sanırım|galiba)\b",
+    re.IGNORECASE,
+)
+
+# Yazıyla yazılan Türkçe sayılar (`bir` belirsiz olduğu için dışarıda; `yüz` yalnızca birim/ölçek önünde)
+_YAZI_SAYILAR: dict[str, str] = {
+    "sıfır": "0", "iki": "2", "üç": "3", "dört": "4", "beş": "5",
+    "altı": "6", "yedi": "7", "sekiz": "8", "dokuz": "9", "on": "10",
+    "yirmi": "20", "otuz": "30", "kırk": "40", "elli": "50",
+    "altmış": "60", "yetmiş": "70", "seksen": "80", "doksan": "90",
+}
+_YAZI_SAYI_RE = re.compile(
+    r"\b(" + "|".join(_YAZI_SAYILAR.keys()) + r")\b",
+    re.IGNORECASE,
+)
+_YUZ_SAYI_RE = re.compile(
+    r"\byüz\s+(?=(?:" + "|".join(_OLCEKLER + _BIRIMLER) + r")\b)",
     re.IGNORECASE,
 )
 
@@ -112,6 +128,9 @@ OLUMSUZ_SOZ_RE = re.compile(
     r"\b(?:değil(?:dir|di|ler|im|sin|iz|siniz)?|yok(?:tur|tu|sa|muş)?|hiç(?:bir)?|asla|hayır|olmaksızın)\b",
     re.IGNORECASE,
 )
+# Kökü -m ile biten olumlu fiiller (`gömüyor`, `yumuyor`, `emiyor`, `umuyor` olumsuz değildir)
+_OLUMLU_M_FIIL_RE = re.compile(r"\b(?:göm|yum|em|um|doym|kım)[ıiuü]yor\w*\b")
+
 # Büyük/küçük harf DUYARLI (re.IGNORECASE YOK) — özel adları (Ramazan, Yılmaz) asla yakalamaz!
 _OLUMSUZ_FIIL_DESENLERI: tuple[re.Pattern[str], ...] = (
     re.compile(rf"\b([{TR_KUCUK_HARF}]{{2,}})m[ae]d[ıiuü](?:m|n|k|n[ıiuü]z|l[ae]r)?\b"),
@@ -121,6 +140,13 @@ _OLUMSUZ_FIIL_DESENLERI: tuple[re.Pattern[str], ...] = (
     re.compile(rf"\b([{TR_KUCUK_HARF}]{{2,}})m[ae]y[ae]c[ae][kğ][{TR_KUCUK_HARF}]*\b"),
     re.compile(rf"\b([{TR_KUCUK_HARF}]{{2,}})m[ae]m[ıiuü]ş[{TR_KUCUK_HARF}]*\b"),
     re.compile(rf"\b([{TR_KUCUK_HARF}]{{2,}})m[ae]mal[ıi][{TR_KUCUK_HARF}]*\b"),
+    # Olumsuz emir (-mAyIn, -mAsIn)
+    re.compile(rf"\b([{TR_HARF}][{TR_KUCUK_HARF}]+)m[ae](?:y[ıi]n(?:[ıi]z)?|s[ıi]n(?:l[ae]r)?)\b"),
+    # Olumsuz ulaç (-mAdAn)
+    re.compile(rf"\b([{TR_HARF}][{TR_KUCUK_HARF}]+)m[ae]d[ae]n\b"),
+    # Olumsuz sıfat-fiil (-mAdIğI / -mAdIk, -mAyAn)
+    re.compile(rf"\b([{TR_HARF}][{TR_KUCUK_HARF}]+)m[ae]d[ıiuü][kğ][{TR_KUCUK_HARF}]*\b"),
+    re.compile(rf"\b([{TR_HARF}][{TR_KUCUK_HARF}]+)m[ae]y[ae]n[{TR_KUCUK_HARF}]*\b"),
 )
 
 # -lI ↔ -sIz kutup değişimi (sorunlu ↔ sorunsuz, riskli ↔ risksiz)
@@ -134,14 +160,31 @@ _BAGLAM_STOP = {
     "için", "gibi", "kadar", "olan", "olarak", "daha", "çok", "en", "hem",
 }
 _COK_SOZCUK_OZEL_RE = re.compile(
-    rf"\b[{TR_BUYUK_HARF}][{TR_KUCUK_HARF}]+(?:\s+[{TR_BUYUK_HARF}][{TR_KUCUK_HARF}]+)+\b"
+    rf"\b[{TR_BUYUK_HARF}][{TR_KUCUK_HARF}]+(?:[ \t]+[{TR_BUYUK_HARF}][{TR_KUCUK_HARF}]+)+\b"
 )
 _KESMELI_OZEL_RE = re.compile(
     rf"\b([{TR_BUYUK_HARF}][{TR_KUCUK_HARF}]+)['’][{TR_KUCUK_HARF}]+"
 )
+_KISALTMA_OZEL_RE = re.compile(rf"\b([{TR_BUYUK_HARF}]{{2,8}})\b")
+_BIRIM_KISALTMA_DUR = {
+    "TL", "TRY", "USD", "EUR", "GB", "MB", "KB", "TB", "MS", "HZ",
+    "KHZ", "MHZ", "GHZ", "KM", "CM", "MM", "KG", "GR", "LT", "SN",
+    "DK", "KW", "MW", "VE", "YA", "DA", "DE",
+}
+_BILINEN_OZEL_ADLAR = {
+    "ahmet", "mehmet", "mustafa", "ali", "ayşe", "fatma", "zeynep", "elif",
+    "can", "emre", "burak", "murat", "hasan", "hüseyin", "ibrahim", "ömer",
+    "yusuf", "kerem", "deniz", "merve", "selin", "ece", "cem", "kaan", "eren",
+    "oğuz", "serkan", "hakan", "kemal", "tarık", "leyla", "seda", "büşra",
+    "pınar", "defne", "irem", "arda", "barış", "berk", "tuna", "umut", "öykü",
+    "melis", "sinan", "onur", "volkan", "tolga", "tuba", "esra", "gamze",
+    "damla", "mert", "berkay", "furkan", "enes", "sude", "naz", "yaren",
+    "eylül", "beril", "türkiye", "istanbul", "ankara", "izmir", "bursa",
+    "antalya", "adana", "konya", "gaziantep", "eskişehir", "trabzon",
+}
 _UNVAN_DUR = {"prof", "dr", "doç", "yrd", "av", "sayın", "sn", "bay", "bayan"}
 _OZEL_AD_TOKEN_RE = re.compile(
-    rf"([.!?…:;]\*{{0,2}}\s+|[\n]\s*|(?:^|\n)\s*[-•*]\s*\*{{0,2}}|^)?([{TR_BUYUK_HARF}][{TR_KUCUK_HARF}]+)(?:['’][{TR_KUCUK_HARF}]+)?"
+    rf"([.!?…:;]\*{{0,2}}[ \t]+|[\n][ \t]*|(?:^|\n)[ \t]*[-•*][ \t]*\*{{0,2}}|^)?([{TR_BUYUK_HARF}][{TR_KUCUK_HARF}]+)(?:['’][{TR_KUCUK_HARF}]+)?"
 )
 
 
@@ -153,6 +196,8 @@ def _yuzde_normalize(metin: str) -> str:
     t = nfkc(metin)
     t = _YUZDE_YAZI_RE.sub(r"%\1", t)
     t = _YUZDE_SON_RE.sub(r"%\1", t)
+    t = _YUZ_SAYI_RE.sub("100 ", t)
+    t = _YAZI_SAYI_RE.sub(lambda m: _YAZI_SAYILAR[tr_kucuk(m.group(1))], t)
     return t
 
 
@@ -244,7 +289,11 @@ def _sayi_takasi_var_mi(orijinal: str, duzenlenmis: str) -> list[str]:
 
 def _ihtiyat_say(metin: str) -> int:
     gor = duz_yazi_gorunumu(metin).alintisiz
-    return len(IHTIYAT_EK_RE.findall(gor)) + len(IHTIYAT_SOZ_RE.findall(gor))
+    araliklar: set[tuple[int, int]] = set()
+    for desen in (IHTIYAT_EK_RE, IHTIYAT_SOZ_RE):
+        for m in desen.finditer(gor):
+            araliklar.add((m.start(), m.end()))
+    return len(araliklar)
 
 
 def _olumsuzluk_analizi(metin: str) -> tuple[int, set[tuple[str, str]]]:
@@ -261,6 +310,8 @@ def _olumsuzluk_analizi(metin: str) -> tuple[int, set[tuple[str, str]]]:
 
     for desen in _OLUMSUZ_FIIL_DESENLERI:
         for m in desen.finditer(temiz):
+            if _OLUMLU_M_FIIL_RE.fullmatch(m.group(0)):
+                continue
             aralik = (m.start(), m.end())
             if aralik in gorulen_araliklar:
                 continue
@@ -295,12 +346,12 @@ def _li_siz_flip_bul(orijinal: str, duzenlenmis: str) -> list[str]:
 
 
 def _ozel_adlari_cikar(metin: str) -> dict[str, str]:
-    """Çok sözcüklü, cümle başı kesmeli (`Ankara'da`) ve cümle içi özel adları çıkarır."""
-    gor = duz_yazi_gorunumu(metin).kodsuz
-    temiz = URL_RE.sub(" ", gor)
-    temiz = ETIKET_RE.sub(" ", temiz)
-    temiz = YER_TUTUCU_RE.sub(" ", temiz)
+    """Düz yazı içinde çok sözcüklü, kesmeli, kısaltmalı ve cümle içi/bilinen özel adları çıkarır.
 
+    Markdown başlıkları (`# Araçlar`), tablolar ve kod blokları `duz_yazi` katmanında
+    zaten maskelenmiş olduğu için başlık silme yanlış alarm üretmez.
+    """
+    temiz = duz_yazi_gorunumu(metin).duz_yazi
     bulunan: dict[str, str] = {}
 
     # 1. Kesme işareti alan her büyük harfli sözcük (cümle başında da özel addır: "Ankara'da")
@@ -310,23 +361,34 @@ def _ozel_adlari_cikar(metin: str) -> dict[str, str]:
         if k not in _UNVAN_DUR and len(k) >= 2:
             bulunan.setdefault(k, ad)
 
-    # 2. Çok sözcüklü özel adlar (cümle başında da olsa yakalanır: "Ayşe Kaya")
+    # 2. Büyük harfli kısaltmalar (AWS, GCP, API, SQL vb. — birim kısaltmaları hariç)
+    for m in _KISALTMA_OZEL_RE.finditer(temiz):
+        kis = m.group(1)
+        if kis not in _BIRIM_KISALTMA_DUR:
+            bulunan.setdefault(kis, kis)
+
+    # 3. Çok sözcüklü özel adlar (satır sonunu ASLA aşmaz: `[ \t]+`)
     for m in _COK_SOZCUK_OZEL_RE.finditer(temiz):
         for p in m.group(0).split():
             k = tr_kucuk(p)
             if k not in _UNVAN_DUR and len(k) >= 2:
                 bulunan.setdefault(k, p)
 
-    # 3. Cümle içi tekil büyük harfli özel adlar
+    # 4. Cümle içi tekil büyük harfli adlar + cümle başında bilinen kişi/şehir adları
     for m in _OZEL_AD_TOKEN_RE.finditer(temiz):
-        if m.group(1) is not None:
-            continue
-        if m.start(2) > 0 and temiz[m.start(2) - 1] in "*\"“«([":
-            continue
         ad = m.group(2)
         k = tr_kucuk(ad)
-        if k not in _UNVAN_DUR and len(k) >= 2:
-            bulunan.setdefault(k, ad)
+        if k in _UNVAN_DUR or len(k) < 2:
+            continue
+        if m.group(1) is not None:
+            if k in _BILINEN_OZEL_ADLAR:
+                bulunan.setdefault(k, ad)
+            continue
+        if m.start(2) > 0 and temiz[m.start(2) - 1] in "*\"“«([":
+            if k in _BILINEN_OZEL_ADLAR:
+                bulunan.setdefault(k, ad)
+            continue
+        bulunan.setdefault(k, ad)
 
     return bulunan
 
