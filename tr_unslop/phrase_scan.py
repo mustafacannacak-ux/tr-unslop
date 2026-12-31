@@ -16,12 +16,28 @@ import sys
 from typing import Any
 
 if __package__:
-    from ._prose import BAGLAMLAR, baglam_dogrula, bulgu, duz_yazi_gorunumu
+    from ._prose import (
+        BAGLAMLAR,
+        TR_KUCUK_HARF,
+        baglam_dogrula,
+        bulgu,
+        duz_yazi_gorunumu,
+        konum_bul,
+        utf8_konsol_ayarla,
+    )
 else:
     import pathlib
 
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-    from _prose import BAGLAMLAR, baglam_dogrula, bulgu, duz_yazi_gorunumu
+    from _prose import (
+        BAGLAMLAR,
+        TR_KUCUK_HARF,
+        baglam_dogrula,
+        bulgu,
+        duz_yazi_gorunumu,
+        konum_bul,
+        utf8_konsol_ayarla,
+    )
 
 # "dönüştürücü" sözcüğünden önce geldiğinde teknik terim kabul edilen niteleyiciler
 _TEKNIK_DONUSTURUCU_ONEK_RE = re.compile(
@@ -52,7 +68,7 @@ KALIPLAR: list[tuple[str, str, str | None, str, str, str]] = [
         "tr_kritik_rol",
         "P0",
         "P1",
-        r"(?:kritik|hayati|kilit)\s+(?:bir\s+)?rol\s+oyn(?:a|u)",
+        r"(?:kritik|hayati|kilit)\s+(?:bir\s+)?rol\s+(?:oyn(?:a|u)|üstlen)",
         "İngilizce 'plays a critical/key role' çeviri kalıbı.",
         "Doğrudan ne yaptığını veya hangi sonucu ürettiğini söyle.",
     ),
@@ -92,7 +108,7 @@ KALIPLAR: list[tuple[str, str, str | None, str, str, str]] = [
         "tr_donum_noktasi",
         "P0",
         "P2",
-        r"dönüm\s+noktası",
+        r"dönüm\s+nokta(?:sı|lar[ıi])[a-zçğıöşüâîû]*",
         "Abartılı önem şişirmesi ('dönüm noktası').",
         "Tarih veya somut değişimle neyin farklılaştığını yaz.",
     ),
@@ -132,7 +148,7 @@ KALIPLAR: list[tuple[str, str, str | None, str, str, str]] = [
         "tr_dijital_yolculuk",
         "P0",
         None,
-        r"dijital\s+dönüşüm\s+yolculuğ",
+        r"dijital\s+dönüşüm\s+yolculu[kğ]",
         "Aşırı kullanılmış plaza ve AI kalıbı ('dijital dönüşüm yolculuğu').",
         "Hangi sistemin veya sürecin yenilendiğini somut olarak yaz.",
     ),
@@ -156,7 +172,7 @@ KALIPLAR: list[tuple[str, str, str | None, str, str, str]] = [
         "tr_isik_tut",
         "P0",
         "BILGI",
-        r"ışık\s+tut(?:uyor|makta|maktadır|tu|acak|an|ar)",
+        r"ışık\s+tut(?:[auı][a-zçğıöşüâîû]*|\b)",
         "İngilizce 'shed light on' çeviri klişesi.",
         "'Açıklıyor', 'gösteriyor' veya 'anlatıyor' gibi doğrudan fiil kullan.",
     ),
@@ -172,7 +188,7 @@ KALIPLAR: list[tuple[str, str, str | None, str, str, str]] = [
         "tr_buyuk_onem_arz",
         "P0",
         "BILGI",
-        r"büyük\s+(?:bir\s+)?önem\s+(?:arz\s+et|taşı)",
+        r"büyük\s+(?:bir\s+)?önem\s+(?:arz\s+e[td]|taşı)",
         "Şişirilmiş önem kalıbı ('büyük önem arz etmektedir / taşımaktadır').",
         "Neyin neden önemli olduğunu tek bir yalın cümleyle belirt.",
     ),
@@ -278,7 +294,7 @@ KALIPLAR: list[tuple[str, str, str | None, str, str, str]] = [
         "tr_bir_adim_one",
         "P1",
         None,
-        r"bir\s+adım\s+öne\s+çık",
+        r"bir\s+adım\s+öne\s+(?:çık|geç)",
         "Pazarlama klişesi ('bir adım öne çık').",
         "Somut avantajı veya özelliği yaz.",
     ),
@@ -318,7 +334,7 @@ KALIPLAR: list[tuple[str, str, str | None, str, str, str]] = [
         "tr_katki_sunmak",
         "P2",
         "P2",
-        r"katkı\s+sun(?:mak|uyor|du|acak|an|arak|ma)",
+        rf"katkı\s+sun(?:mak|ma[ys]?|uyor|d[ıiuü]|aca[kğ]|ar|an|arak|up|muş|makta)[{TR_KUCUK_HARF}]*",
         "Yapay öbek: 'katkı sunmak' (TDK yerleşik deyimi: 'katkıda bulunmak').",
         "'Katkıda bulunmak' veya doğrudan eylem fiili kullan.",
     ),
@@ -377,6 +393,11 @@ def kalip_tara(metin: str, baglam: str = "genel") -> list[dict[str, object]]:
         if secili_baglam == "edebi" and kural_id in {"tr_adeta", "tr_isik_tut"}:
             ciddiyet = "BILGI"
 
+        konumlar = [
+            {**konum_bul(gorunum.norm, m.start()), "eslesme": m.group(0).strip()[:60]}
+            for m in eslesmeler
+        ]
+
         bulgular.append(
             bulgu(
                 ciddiyet=ciddiyet,
@@ -386,12 +407,14 @@ def kalip_tara(metin: str, baglam: str = "genel") -> list[dict[str, object]]:
                 aciklama=aciklama,
                 oneri=oneri,
                 tekrar=len(eslesmeler),
+                konumlar=konumlar,
             )
         )
     return bulgular
 
 
 def main(argv: list[str] | None = None) -> int:
+    utf8_konsol_ayarla()
     parser = argparse.ArgumentParser(
         description="Türkçe AI-slop ve çeviri kokusu sözlüğü tarayıcısı."
     )

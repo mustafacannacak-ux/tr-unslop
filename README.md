@@ -30,15 +30,16 @@ flowchart LR
    - İlk eşleşme tam ağırlık alır (`P0=14`, `P1=8`, `P2=4`, `BILGI=0`).
    - Aynı kuralın sonraki her tekrarı `+0.5 × ağırlık` ekler.
    - 100 sözcükten uzun metinlerde puan `1 / ((sözcük / 100) ^ 0.4)` ile ölçeklenir; raporda hem `ham_puan` hem normalize `slop_puani` ve `tekrar` adedi gösterilir.
-   - Dereceler: `0–20` **`GECTI`** · `21–45` **`DUZELTME_ONERILIR`** · `46–100` **`YUKSEK_SLOP`**.
+   - Dereceler: `0–20` ve `P0 == 0` → **`GECTI`** · `21–45` veya `P0 > 0` → **`DUZELTME_ONERILIR`** · `46–100` → **`YUKSEK_SLOP`**.
+   - **Konum ve UTF-8:** Bulgular 1-tabanlı `satir`/`sutun` konumu (`konumlar`) içerir ve CLI çıktısı `cp1252` gibi konsollarda da UTF-8 olarak güvenle çalışır.
 4. **Deterministik Korunum Kontrolü (`tr_unslop/validate_preservation.py`):**
    - **Neleri kontrol eder?**
-     - Sayılar, yüzdeler (`%38` dahil) ve yılların **çokluğu (`Counter`)**
+     - Sayılar, yüzdeler (`%20` ↔ `yüzde 20` eşdeğer), ölçekler (`milyon`/`milyar`) ve birimler (`dakika`/`saat`, `TL`/`USD` vb.)
      - İki sayı arasında yakın bağlam sözcüğünün çapraz değişimi (`A %20, B %35` → `A %35, B %20`)
      - URL'ler ve dengeli tırnak içindeki doğrudan alıntılar
-     - Çok sözcüklü ve cümle içi **özel adlar** (`Ayşe Kaya` → `Ali Demir`)
-     - **Olumsuzluk (kutup)** sayısı (`artmadı` → `arttı`; AI retorik negatif paralellikleri ayrıştırılır)
-     - **İhtiyat/olasılık** ifadeleri (`-ebilir/-abilir`, `olabilir`, `muhtemelen`, `olası`, `yaklaşık`, `tahminen`, `görünüyor`)
+     - Çok sözcüklü, cümle içi ve cümle başında kesmeli **özel adlar** (`Ayşe Kaya` → `Ali Demir`, `Ankara'da` → `İzmir'de`)
+     - **Olumsuzluk (kutup):** fiil kökü/özne eşleşmesi (`artmadı` → `arttı`, `artmamaktadır` → `artmaktadır`, `Satışlar arttı ama kâr artmadı` → `Satışlar artmadı ama kâr arttı`) ve `-lI` ↔ `-sIz` zıtlıkları (`sorunlu` → `sorunsuz`); `araştırmadır` ve `Ramazan` yanlış pozitif üretmez
+     - **İhtiyat/olasılık** ifadelerinin sayıca korunması (`-ebilir/-abilir`, `olabilir`, `muhtemelen`, `olası`, `yaklaşık`, `tahminen`, `görünüyor`)
    - **Neleri kontrol etmez?** Örtük anlamsal çelişkiler veya kaynakta olmayan soyut kavram eklemeleri tamamen deterministik olarak yakalanamaz; kritik metinlerde insan incelemesi önerilir.
 
 ---
@@ -122,7 +123,7 @@ Desteklenen komutlar: `onar` (tam onarım), `temizle` (cerrahi minimal-diff), `d
 
 ```text
 tr-unslop/
-├── SKILL.md                          # Agent Skill giriş noktası (v0.2.0)
+├── SKILL.md                          # Agent Skill giriş noktası (v0.3.0)
 ├── tr_unslop/                        # Sıfır bağımlılıklı Python paketi ve CLI
 │   ├── __init__.py
 │   ├── __main__.py                   # `python -m tr_unslop` giriş noktası

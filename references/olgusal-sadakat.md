@@ -4,12 +4,12 @@ Metni doğallaştırmak asla bilgi uydurma gerekçesi olamaz.
 
 ## Değiştirilemez Ögeler
 
-1. **Sayılar, yüzdeler, tarihler ve bağlam eşleşmeleri** (ör. `A %20, B %35` → `A %35, B %20` yapılamaz; tekrar eden sayılar düşürülemez).
+1. **Sayılar, yüzdeler, ölçekler, birimler ve bağlam eşleşmeleri** (`14 dakika` → `14 saat`, `5 milyon TL` → `5 milyar TL`, `A %20, B %35` → `A %35, B %20` yakalanır; `%20` ↔ `yüzde 20` eşdeğer sayılır).
 2. **URL'ler, komutlar, dosya yolları ve kod blokları.**
 3. **Doğrudan alıntılar** (`"..."`, `“...”`, `«...»`) ve atıf sahipleri.
-4. **Özel adlar** (ör. `Ayşe Kaya` → `Ali Demir` yapılamaz).
-5. **Olumsuzluk (kutup):** `artmadı` → `arttı`, `desteklemiyor` → `destekliyor` gibi anlamı tersine çeviren değişimler yasaktır.
-6. **Kiplik ve ihtiyat:** `artırabilir` → `artırır`, `muhtemelen`, `olası`, `yaklaşık`, `görünüyor` gibi ifadelerin silinmesi hatadır.
+4. **Özel adlar** (ör. `Ayşe Kaya` → `Ali Demir`, `Ankara'da` → `İzmir'de`).
+5. **Olumsuzluk (kutup) ve `-lI/-sIz`:** `artmadı` → `arttı`, `artmamaktadır` → `artmaktadır`, `Satışlar arttı ama kâr artmadı` → `Satışlar artmadı ama kâr arttı` ve `sorunlu` → `sorunsuz` yakalanır.
+6. **Kiplik ve ihtiyat:** `artırabilir` → `artırır`, `muhtemelen`, `olası`, `yaklaşık`, `görünüyor` ifadelerinin veya iki `-ebilir`den birinin silinmesi yakalanır.
 
 ## Deterministik Kontrolün Kapsamı ve Sınırları
 

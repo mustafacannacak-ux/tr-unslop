@@ -14,6 +14,13 @@
     "metin": "Ekibimiz kalite konusunda kritik bir rol oynuyor. Ayrıca sınırları zorluyoruz. Bu adım büyük önem taşıyor."
   },
   {
+    "ad": "yumusama_cogul_ve_es_fiil",
+    "baglam": "kurumsal",
+    "min_puan": 40,
+    "zorunlu_kurallar": ["tr_isik_tut", "tr_katki_sunmak", "tr_donum_noktasi", "tr_kritik_rol"],
+    "metin": "Bu rapor sürece ışık tutacağını gösteriyor. Hep birlikte katkı sunacağız. Dönüm noktalarından geçerken bu ekip kritik bir rol üstleniyor."
+  },
+  {
     "ad": "kisa_tirnak_arasi_slop_kacmaz",
     "baglam": "blog",
     "min_puan": 28,

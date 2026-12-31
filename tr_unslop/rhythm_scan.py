@@ -20,6 +20,7 @@ if __package__:
         paragraflar,
         sozcukler,
         tr_kucuk,
+        utf8_konsol_ayarla,
     )
 else:
     import pathlib
@@ -34,6 +35,7 @@ else:
         paragraflar,
         sozcukler,
         tr_kucuk,
+        utf8_konsol_ayarla,
     )
 
 MIS_RE = re.compile(r"\b\w+(?:mış|miş|muş|müş)(?:t[ıiuü]r|t[ıiuü])?\b", re.IGNORECASE)
@@ -109,6 +111,7 @@ def ritim_tara(metin: str, baglam: str = "genel") -> tuple[dict[str, Any], list[
 
 
 def main(argv: list[str] | None = None) -> int:
+    utf8_konsol_ayarla()
     parser = argparse.ArgumentParser(description="Türkçe ritim ve burstiness ölçer.")
     kaynak = parser.add_mutually_exclusive_group()
     kaynak.add_argument("--metin", type=str, help="Doğrudan taranacak metin.")

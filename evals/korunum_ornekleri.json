@@ -58,5 +58,59 @@
     "beklenen_durum": "INCELEME_GEREKIR",
     "orijinal": "Bu değişiklik yanıt süresini kısaltabilir.",
     "duzenlenmis": "Bu değişiklik yanıt süresini kısaltır."
+  },
+  {
+    "ad": "korunum_birim_degisimi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "İşlem 14 dakika sürdü.",
+    "duzenlenmis": "İşlem 14 saat sürdü."
+  },
+  {
+    "ad": "korunum_olcek_degisimi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Bütçe 5 milyon TL olarak belirlendi.",
+    "duzenlenmis": "Bütçe 5 milyar TL olarak belirlendi."
+  },
+  {
+    "ad": "korunum_cumle_basi_kesmeli_ozel_ad",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Ankara'da toplandık.",
+    "duzenlenmis": "İzmir'de toplandık."
+  },
+  {
+    "ad": "korunum_ozne_kutup_takasi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Satışlar arttı ama kâr artmadı.",
+    "duzenlenmis": "Satışlar artmadı ama kâr arttı."
+  },
+  {
+    "ad": "korunum_artmamaktadir",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Maliyetler artmamaktadır.",
+    "duzenlenmis": "Maliyetler artmaktadır."
+  },
+  {
+    "ad": "korunum_li_siz_flip",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Yeni sürüm sorunlu çalışıyor.",
+    "duzenlenmis": "Yeni sürüm sorunsuz çalışıyor."
+  },
+  {
+    "ad": "korunum_iki_ebilirden_biri_silindi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Hız artabilir ve hata azalabilir.",
+    "duzenlenmis": "Hız artabilir ve hata azalır."
+  },
+  {
+    "ad": "korunum_yuzde_yazim_esdegerligi",
+    "beklenen_durum": "GECTI",
+    "orijinal": "Gelir %20 arttı.",
+    "duzenlenmis": "Gelir yüzde 20 arttı."
+  },
+  {
+    "ad": "korunum_arastirmadir_ramazan_yanlis_pozitif_yok",
+    "beklenen_durum": "GECTI",
+    "orijinal": "Bu metin bir araştırmadır ve Ramazan ayında hazırlandı.",
+    "duzenlenmis": "Bu metin bir araştırmadır, Ramazan ayında hazırlandı."
   }
 ]

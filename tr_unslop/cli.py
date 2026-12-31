@@ -19,7 +19,7 @@ import sys
 from typing import Any
 
 if __package__:
-    from ._prose import BAGLAMLAR, CIDDIYET_AGIRLIKLARI, baglam_dogrula
+    from ._prose import BAGLAMLAR, CIDDIYET_AGIRLIKLARI, baglam_dogrula, utf8_konsol_ayarla
     from .phrase_scan import kalip_tara
     from .rhythm_scan import ritim_tara
     from .structure_scan import yapi_tara
@@ -28,20 +28,20 @@ else:
     import pathlib
 
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-    from _prose import BAGLAMLAR, CIDDIYET_AGIRLIKLARI, baglam_dogrula
+    from _prose import BAGLAMLAR, CIDDIYET_AGIRLIKLARI, baglam_dogrula, utf8_konsol_ayarla
     from phrase_scan import kalip_tara
     from rhythm_scan import ritim_tara
     from structure_scan import yapi_tara
     from validate_preservation import korunum_dogrula
 
 
-def derece_hesapla(puan: int) -> str:
-    """0-100 arası slop puanını okunabilir Türkçe dereceye çevirir."""
-    if puan <= 20:
-        return "GECTI"
-    if puan <= 45:
+def derece_hesapla(puan: int, p0_sayisi: int = 0) -> str:
+    """0-100 arası slop puanını ve P0 durumunu tutarlı Türkçe dereceye çevirir."""
+    if puan > 45:
+        return "YUKSEK_SLOP"
+    if puan > 20 or p0_sayisi > 0:
         return "DUZELTME_ONERILIR"
-    return "YUKSEK_SLOP"
+    return "GECTI"
 
 
 def _puan_hesapla(bulgular: list[dict[str, object]], sozcuk_sayisi: int) -> tuple[float, float, int]:
@@ -75,14 +75,13 @@ def analiz_et(metin: str, baglam: str = "genel") -> dict[str, Any]:
     ham_puan, uzunluk_olcegi, slop_puani = _puan_hesapla(
         tum_bulgular, int(metrikler["sozcuk_sayisi"])
     )
-    derece = derece_hesapla(slop_puani)
-
     sayilar = {
         "P0": sum(1 for b in tum_bulgular if b["ciddiyet"] == "P0"),
         "P1": sum(1 for b in tum_bulgular if b["ciddiyet"] == "P1"),
         "P2": sum(1 for b in tum_bulgular if b["ciddiyet"] == "P2"),
         "BILGI": sum(1 for b in tum_bulgular if b["ciddiyet"] == "BILGI"),
     }
+    derece = derece_hesapla(slop_puani, p0_sayisi=sayilar["P0"])
 
     ozet = (
         f"Puan: {slop_puani}/100 ({derece}) [ham={ham_puan}, ölçek={uzunluk_olcegi}] | "
@@ -127,11 +126,14 @@ def markdown_rapor(sonuc: dict[str, Any]) -> str:
     if not sonuc["bulgular"]:
         satirlar.append("\nBelirgin bir Yapay Zekâ Türkçesi, yapı veya TDK bulgusu yok.")
     else:
-        satirlar.append("\n| Seviye | Kategori | Tekrar | Eşleşme | Sorun | Öneri |")
-        satirlar.append("| :--- | :--- | :---: | :--- | :--- | :--- |")
+        satirlar.append("\n| Seviye | Kategori | Konum | Tekrar | Eşleşme | Sorun | Öneri |")
+        satirlar.append("| :--- | :--- | :--- | :---: | :--- | :--- | :--- |")
         for b in sonuc["bulgular"]:
+            konum_str = ", ".join(
+                f"S{k['satir']}:{k['sutun']}" for k in b.get("konumlar", [])[:3]
+            ) or "-"
             satirlar.append(
-                f"| `{b['ciddiyet']}` | `{b['kategori']}` | {b.get('tekrar', 1)} | "
+                f"| `{b['ciddiyet']}` | `{b['kategori']}` | {konum_str} | {b.get('tekrar', 1)} | "
                 f"`{b['eslesme']}` | {b['aciklama']} | {b['oneri']} |"
             )
 
@@ -155,6 +157,7 @@ def markdown_rapor(sonuc: dict[str, Any]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
+    utf8_konsol_ayarla()
     parser = argparse.ArgumentParser(
         prog="tr-unslop",
         description=(

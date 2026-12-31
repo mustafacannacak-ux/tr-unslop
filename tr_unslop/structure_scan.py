@@ -18,12 +18,15 @@ from typing import Any
 if __package__:
     from ._prose import (
         BAGLAMLAR,
+        TR_KUCUK_HARF,
         baglam_dogrula,
         bulgu,
         cumleler,
         duz_yazi_gorunumu,
+        konum_bul,
         satir_paragraflari,
         sozcukler,
+        utf8_konsol_ayarla,
     )
 else:
     import pathlib
@@ -31,12 +34,15 @@ else:
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
     from _prose import (
         BAGLAMLAR,
+        TR_KUCUK_HARF,
         baglam_dogrula,
         bulgu,
         cumleler,
         duz_yazi_gorunumu,
+        konum_bul,
         satir_paragraflari,
         sozcukler,
+        utf8_konsol_ayarla,
     )
 
 UNICODE_STILIZE_RE = re.compile(r"[\U0001D400-\U0001D7FF]")
@@ -61,7 +67,7 @@ TDK_YAZIM_HATALARI: list[tuple[str, str, str, str]] = [
 
 def _uclu_liste_say(metin: str) -> int:
     virgullu = re.findall(
-        r"\b[a-zçğıöşü]{4,},\s+[a-zçğıöşü]{4,}\s+ve\s+[a-zçğıöşü]{4,}\b",
+        rf"\b[{TR_KUCUK_HARF}]{{4,}},\s+[{TR_KUCUK_HARF}]{{4,}}\s+ve\s+[{TR_KUCUK_HARF}]{{4,}}\b",
         metin,
         flags=re.IGNORECASE,
     )
@@ -71,6 +77,13 @@ def _uclu_liste_say(metin: str) -> int:
         flags=re.IGNORECASE,
     )
     return len(virgullu) + len(hem_uclu)
+
+
+def _konum_listesi(norm_metin: str, eslesmeler: list[re.Match[str]]) -> list[dict[str, object]]:
+    return [
+        {**konum_bul(norm_metin, m.start()), "eslesme": m.group(0).strip()[:60]}
+        for m in eslesmeler
+    ]
 
 
 def yapi_tara(metin: str, baglam: str = "genel") -> list[dict[str, object]]:
@@ -98,6 +111,7 @@ def yapi_tara(metin: str, baglam: str = "genel") -> list[dict[str, object]]:
                 "AI/çeviri kalıbı: 'sadece/yalnızca X değil, aynı zamanda Y' negatif paralelliği.",
                 "Olumsuz yarıyı atıp doğrudan olumlu yargıyı kur.",
                 tekrar=len(sadece_eslesmeler),
+                konumlar=_konum_listesi(gorunum.norm, sadece_eslesmeler),
             )
         )
 
@@ -118,6 +132,7 @@ def yapi_tara(metin: str, baglam: str = "genel") -> list[dict[str, object]]:
                 "AI retorik kalıbı: 'bu bir A değil, B'dir'.",
                 "Doğrudan ne olduğunu söyle.",
                 tekrar=len(bu_bir_eslesmeler),
+                konumlar=_konum_listesi(gorunum.norm, bu_bir_eslesmeler),
             )
         )
 
@@ -311,17 +326,19 @@ def yapi_tara(metin: str, baglam: str = "genel") -> list[dict[str, object]]:
         )
 
     # 8. [TDK] Cümle içi uzun çizgi (em-dash: —)
-    orta_em = re.findall(r"(?<!^)(?<!\n)\s*—", alintisiz)
-    if orta_em:
+    # Boş satırdan sonra gelen satır başı konuşma çizgisi TDK'ye uygundur, yakalanmaz.
+    orta_em_esl = list(re.finditer(r"(?m)(?<=[^\n\s])[ \t]*—", alintisiz))
+    if orta_em_esl:
         bulgular.append(
             bulgu(
                 "P2",
                 "tdk",
                 "tdk_uzun_cizgi",
-                f"— ({len(orta_em)} kez)",
+                f"— ({len(orta_em_esl)} kez)",
                 "[TDK] Uzun çizgi (—) Türkçede yalnızca satır başında konuşma çizgisidir.",
                 "Cümleyi ikiye böl veya ara söz için virgül / bitişik kısa çizgi (-) kullan.",
-                tekrar=len(orta_em),
+                tekrar=len(orta_em_esl),
+                konumlar=_konum_listesi(gorunum.norm, orta_em_esl),
             )
         )
 
@@ -339,6 +356,7 @@ def yapi_tara(metin: str, baglam: str = "genel") -> list[dict[str, object]]:
                 "[TDK] 've / veya / yahut' bağlaçlarından önce veya sonra virgül konmaz.",
                 "Gereksiz virgülü kaldır.",
                 tekrar=len(virgul_ve_esl),
+                konumlar=_konum_listesi(gorunum.norm, virgul_ve_esl),
             )
         )
 
@@ -347,13 +365,23 @@ def yapi_tara(metin: str, baglam: str = "genel") -> list[dict[str, object]]:
         esl = list(re.finditer(desen, alintisiz, flags=re.IGNORECASE))
         if esl:
             bulgular.append(
-                bulgu("P2", "tdk", kural_id, esl[0].group(0), aciklama, oneri, tekrar=len(esl))
+                bulgu(
+                    "P2",
+                    "tdk",
+                    kural_id,
+                    esl[0].group(0),
+                    aciklama,
+                    oneri,
+                    tekrar=len(esl),
+                    konumlar=_konum_listesi(gorunum.norm, esl),
+                )
             )
 
     return bulgular
 
 
 def main(argv: list[str] | None = None) -> int:
+    utf8_konsol_ayarla()
     parser = argparse.ArgumentParser(
         description="Türkçe sözdizimi, yapı ve TDK tarayıcısı."
     )

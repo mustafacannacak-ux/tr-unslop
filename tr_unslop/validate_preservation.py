@@ -2,16 +2,20 @@
 """Deterministik korunum kontrolü (`tr_unslop.validate_preservation`).
 
 Orijinal ve düzenlenmiş metin arasında şunları karşılaştırır:
-  1. Sayılar, yüzdeler ve yıllar (tekrar sayısıyla birlikte, hashtag/URL hariç)
+  1. Sayılar, yüzdeler (`%20` ↔ `yüzde 20` eşdeğer), ölçekler (`milyon`/`milyar`)
+     ve birimler (`dakika`/`saat`, `TL`/`USD` vb.)
   2. Sayı–yakın bağlam eşleşmeleri (ör. `A %20, B %35` → `A %35, B %20` takası)
   3. URL'ler
   4. Dengeli tırnak içindeki doğrudan alıntılar
-  5. Özel adlar (çok sözcüklü öbekler ve cümle içi büyük harfli adlar)
-  6. Olumsuzluk (kutup) sayısı (ör. `artmadı` → `arttı`)
-  7. İhtiyat/olasılık ifadeleri (`-ebilir/-abilir`, `olası`, `muhtemelen`, `yaklaşık` vb.)
+  5. Özel adlar (çok sözcüklü, cümle içi ve cümle başında kesmeli `Ankara'da` dahil)
+  6. Olumsuzluk (kutup): fiil kökü/özne eşleşmesi (`artmamaktadır→artmaktadır`,
+     `Satışlar arttı ama kâr artmadı→Satışlar artmadı ama kâr arttı`) ve
+     `-lI` ↔ `-sIz` zıtlıkları (`sorunlu→sorunsuz`); `araştırmadır` ve `Ramazan`
+     yanlış pozitif üretmez.
+  7. İhtiyat/olasılık ifadeleri (sayı düşüşü dahil: iki `-ebilir`den birinin silinmesi)
 
-Not: Bu araç örtük anlamsal çelişkileri veya bağlamsal nedensellik değişimlerini
-yakalayamaz; kritik metinlerde insan kontrolünün yerine geçmez.
+Not: Örtük anlamsal çelişkiler veya yeni soyut kavram eklemeleri tamamen
+deterministik yakalanamaz; kritik metinlerde insan kontrolü gerekir.
 """
 
 from __future__ import annotations
@@ -27,6 +31,9 @@ if __package__:
     from ._prose import (
         ETIKET_RE,
         SAYI_RE,
+        TR_BUYUK_HARF,
+        TR_HARF,
+        TR_KUCUK_HARF,
         URL_RE,
         YER_TUTUCU_RE,
         dogrudan_alintilari_cikar,
@@ -34,6 +41,7 @@ if __package__:
         nfkc,
         sozcukler,
         tr_kucuk,
+        utf8_konsol_ayarla,
     )
 else:
     import pathlib
@@ -42,6 +50,9 @@ else:
     from _prose import (
         ETIKET_RE,
         SAYI_RE,
+        TR_BUYUK_HARF,
+        TR_HARF,
+        TR_KUCUK_HARF,
         URL_RE,
         YER_TUTUCU_RE,
         dogrudan_alintilari_cikar,
@@ -49,11 +60,34 @@ else:
         nfkc,
         sozcukler,
         tr_kucuk,
+        utf8_konsol_ayarla,
     )
 
-# 1) İhtiyat / kiplik: ekler ve bağımsız sözcükler ayrı regex (standalone kaçmaz)
+# 1) Yüzde eşdeğerliği normalizasyonu (`yüzde 20` ve `20%` → `%20`)
+_YUZDE_YAZI_RE = re.compile(r"\byüzde\s+(\d+(?:[.,]\d+)?)", re.IGNORECASE)
+_YUZDE_SON_RE = re.compile(r"\b(\d+(?:[.,]\d+)?)\s*%")
+
+# Ölçek ve birim sözcükleri (çekim eki almış biçimler köküne indirgenir)
+_OLCEKLER: tuple[str, ...] = ("trilyon", "milyar", "milyon", "bin", "kat")
+_BIRIMLER: tuple[str, ...] = (
+    "saniye", "dakika", "saat", "hafta", "gün", "yıl", "ay",
+    "dolar", "euro", "avro", "try", "usd", "eur", "tl",
+    "kilometre", "metre", "santimetre", "milimetre", "litre",
+    "kilogram", "gram", "ton", "km", "cm", "mm", "kg", "gr", "lt",
+    "gb", "mb", "kb", "tb", "ms", "ghz", "mhz", "khz", "hz",
+    "volt", "amper", "watt", "kw", "mw", "sn", "dk",
+    "katılımcı", "kullanıcı", "müşteri", "çalışan", "kişi",
+    "ekip", "defa", "kez", "adet", "puan", "derece",
+)
+_OLCEK_RE = re.compile(r"^(?:" + "|".join(_OLCEKLER) + r")(?=['’\s]|$|[a-zçğıöşüâîû]{0,6}$)", re.IGNORECASE)
+_BIRIM_RE = re.compile(
+    r"^(" + "|".join(sorted(_BIRIMLER, key=len, reverse=True)) + r")(?=['’]|$|(?:d[ae]n|t[ae]n|d[ae]|t[ae]|y?l[ae]|y?[ae]|y?[ıiuü]|n?[ıiuü]n|l[ae]r\w*|l[ıiuü]k\w*|l[ıiuü]|s[ıiuü]|k)?$)",
+    re.IGNORECASE,
+)
+
+# 2) İhtiyat / kiplik: ekler ve bağımsız sözcükler ayrı regex
 IHTIYAT_EK_RE = re.compile(
-    r"\b[a-zçğıöşü]+(?:abilir|ebilir|abileceği|ebileceği)\w*\b",
+    rf"\b[{TR_KUCUK_HARF}{TR_BUYUK_HARF}]+(?:abilir|ebilir|abileceği|ebileceği)\w*\b",
     re.IGNORECASE,
 )
 IHTIYAT_SOZ_RE = re.compile(
@@ -62,8 +96,8 @@ IHTIYAT_SOZ_RE = re.compile(
     re.IGNORECASE,
 )
 
-# 2) Olumsuzluk (kutup) kontrolü
-# AI retorik negatif paralellikleri temizlendiğinde yanlış pozitif vermesin diye normalize edilir.
+# 3) Olumsuzluk (kutup): yalnızca küçük harfle başlayan gerçek çekimli olumsuz fiiller!
+# (Ramazan/Yılmaz/Korkmaz gibi özel adları ve araştırmadır/çalışmadır gibi adlaştırmaları dışlar.)
 _RETORIK_NEG_PAR_RE = re.compile(
     r"\b(?:sadece|yalnızca)\s+([^.,!?\n]{2,60}?)\s+(?:değil|kalmıyor|\w+m[ıiuü]yor)\s*[,;]?\s+aynı\s+zamanda\b",
     re.IGNORECASE,
@@ -73,28 +107,41 @@ _RETORIK_KALMIYOR_RE = re.compile(
     re.IGNORECASE,
 )
 _AI_NEGATIF_SIFAT_RE = re.compile(r"\byadsınamaz\b", re.IGNORECASE)
+
 OLUMSUZ_SOZ_RE = re.compile(
-    r"\b(?:değil\w*|yok\w*|hiç\w*|asla|hayır|olmaksızın)\b",
+    r"\b(?:değil(?:dir|di|ler|im|sin|iz|siniz)?|yok(?:tur|tu|sa|muş)?|hiç(?:bir)?|asla|hayır|olmaksızın)\b",
     re.IGNORECASE,
 )
-OLUMSUZ_FIIL_RE = re.compile(
-    r"\b[a-zçğıöşü]{2,}(?:m[ae](?:d[ıiuü]|z|y[ae]c[ae]k|m[ıiuü]ş|mal[ıi])|m[ıiuü]yor)\w*\b",
-    re.IGNORECASE,
+# Büyük/küçük harf DUYARLI (re.IGNORECASE YOK) — özel adları (Ramazan, Yılmaz) asla yakalamaz!
+_OLUMSUZ_FIIL_DESENLERI: tuple[re.Pattern[str], ...] = (
+    re.compile(rf"\b([{TR_KUCUK_HARF}]{{2,}})m[ae]d[ıiuü](?:m|n|k|n[ıiuü]z|l[ae]r)?\b"),
+    re.compile(rf"\b([{TR_KUCUK_HARF}]{{2,}})m[ıiuü]yor(?:um|sun|uz|sunuz|lar|du\w*|muş\w*)?\b"),
+    re.compile(rf"\b([{TR_KUCUK_HARF}]{{2,}})m[ae]makt[ae](?:d[ıiuü]r\w*|y[ıiuü][mz]\w*)?\b"),
+    re.compile(rf"\b([{TR_KUCUK_HARF}]{{2,}})m[ae]z(?:sin|siniz|ler|di\w*|miş\w*)?\b"),
+    re.compile(rf"\b([{TR_KUCUK_HARF}]{{2,}})m[ae]y[ae]c[ae][kğ][{TR_KUCUK_HARF}]*\b"),
+    re.compile(rf"\b([{TR_KUCUK_HARF}]{{2,}})m[ae]m[ıiuü]ş[{TR_KUCUK_HARF}]*\b"),
+    re.compile(rf"\b([{TR_KUCUK_HARF}]{{2,}})m[ae]mal[ıi][{TR_KUCUK_HARF}]*\b"),
 )
 
-# 3) Sayı bağlam penceresi için yok sayılacak kısa/genel bağlaçlar
+# -lI ↔ -sIz kutup değişimi (sorunlu ↔ sorunsuz, riskli ↔ risksiz)
+_LI_RE = re.compile(rf"\b([{TR_KUCUK_HARF}]{{3,}})(?:lı|li|lu|lü)\b")
+_SIZ_RE = re.compile(rf"\b([{TR_KUCUK_HARF}]{{3,}})(?:sız|siz|suz|süz)\b")
+_LI_SIZ_ISTISNA = {"gün", "önem", "ilgi", "etki", "fark", "tüm", "aynı"}
+
+# Sayı bağlam penceresi ve özel ad çıkarımı
 _BAGLAM_STOP = {
     "ve", "veya", "ile", "bir", "bu", "şu", "o", "de", "da", "ise", "ama",
     "için", "gibi", "kadar", "olan", "olarak", "daha", "çok", "en", "hem",
 }
-
-# 4) Özel ad çıkarımı
 _COK_SOZCUK_OZEL_RE = re.compile(
-    r"\b[A-ZÇĞİÖŞÜ][a-zçğıöşü]+(?:\s+[A-ZÇĞİÖŞÜ][a-zçğıöşü]+)+\b"
+    rf"\b[{TR_BUYUK_HARF}][{TR_KUCUK_HARF}]+(?:\s+[{TR_BUYUK_HARF}][{TR_KUCUK_HARF}]+)+\b"
+)
+_KESMELI_OZEL_RE = re.compile(
+    rf"\b([{TR_BUYUK_HARF}][{TR_KUCUK_HARF}]+)['’][{TR_KUCUK_HARF}]+"
 )
 _UNVAN_DUR = {"prof", "dr", "doç", "yrd", "av", "sayın", "sn", "bay", "bayan"}
 _OZEL_AD_TOKEN_RE = re.compile(
-    r"([.!?…:;]\*{0,2}\s+|[\n]\s*|(?:^|\n)\s*[-•*]\s*\*{0,2}|^)?([A-ZÇĞİÖŞÜ][a-zçğıöşü]+)(?:['’][a-zçğıöşü]+)?"
+    rf"([.!?…:;]\*{{0,2}}\s+|[\n]\s*|(?:^|\n)\s*[-•*]\s*\*{{0,2}}|^)?([{TR_BUYUK_HARF}][{TR_KUCUK_HARF}]+)(?:['’][{TR_KUCUK_HARF}]+)?"
 )
 
 
@@ -102,21 +149,62 @@ def _norm_bosluk(metin: str) -> str:
     return re.sub(r"\s+", " ", metin).strip().lower()
 
 
-def _sayilari_listele(metin: str) -> list[str]:
-    temiz = URL_RE.sub(" ", nfkc(metin))
+def _yuzde_normalize(metin: str) -> str:
+    t = nfkc(metin)
+    t = _YUZDE_YAZI_RE.sub(r"%\1", t)
+    t = _YUZDE_SON_RE.sub(r"%\1", t)
+    return t
+
+
+def _miktar_imzalari_cikar(metin: str) -> list[str]:
+    """Sayıları varsa ölçek ve birim kökleriyle birlikte çıkarır (ör. `14 dakika`, `5 milyon tl`, `%20`)."""
+    temiz = URL_RE.sub(" ", _yuzde_normalize(metin))
     temiz = ETIKET_RE.sub(" ", temiz)
     temiz = YER_TUTUCU_RE.sub(" ", temiz)
-    return SAYI_RE.findall(temiz)
+
+    # Sayı ve takip eden sözcük token'larını sırayla tara
+    tokenler = re.findall(
+        rf"(?<!#)%\d+(?:[.,]\d+)*|(?<!#)\b\d+(?:[.,]\d+)*%?|[{TR_HARF}]+",
+        temiz,
+    )
+    imzalar: list[str] = []
+    i = 0
+    while i < len(tokenler):
+        tok = tokenler[i]
+        if not SAYI_RE.fullmatch(tok):
+            i += 1
+            continue
+        parcalar = [tok]
+        j = i + 1
+        if j < len(tokenler) and not SAYI_RE.fullmatch(tokenler[j]):
+            aday_olcek = tr_kucuk(tokenler[j])
+            m_olcek = None
+            for olc in _OLCEKLER:
+                if aday_olcek == olc or (
+                    aday_olcek.startswith(olc) and len(aday_olcek) - len(olc) <= 4
+                ):
+                    m_olcek = olc
+                    break
+            if m_olcek:
+                parcalar.append(m_olcek)
+                j += 1
+        if j < len(tokenler) and not SAYI_RE.fullmatch(tokenler[j]):
+            aday_birim = tr_kucuk(tokenler[j])
+            m_birim = _BIRIM_RE.match(aday_birim)
+            if m_birim:
+                parcalar.append(m_birim.group(1).lower())
+        imzalar.append(" ".join(parcalar))
+        i += 1
+    return imzalar
 
 
 def _sayi_komsulari(metin: str) -> dict[str, set[str]]:
     """Her sayının hemen sol/sağındaki anlamlı komşu sözcükleri çıkarır."""
-    temiz = URL_RE.sub(" ", nfkc(metin))
+    temiz = URL_RE.sub(" ", _yuzde_normalize(metin))
     temiz = ETIKET_RE.sub(" ", temiz)
     temiz = YER_TUTUCU_RE.sub(" ", temiz)
-    # Sayı ve sözcük token'larını sırayla yakala
     tokenler = re.findall(
-        r"(?<!#)%\d+(?:[.,]\d+)*|(?<!#)\b\d+(?:[.,]\d+)*%?|[a-zA-ZçğıöşüÇĞİÖŞÜ]+",
+        rf"(?<!#)%\d+(?:[.,]\d+)*|(?<!#)\b\d+(?:[.,]\d+)*%?|[{TR_HARF}]+",
         temiz,
     )
     komsular: dict[str, set[str]] = collections.defaultdict(set)
@@ -135,7 +223,6 @@ def _sayi_komsulari(metin: str) -> dict[str, set[str]]:
 
 
 def _sayi_takasi_var_mi(orijinal: str, duzenlenmis: str) -> list[str]:
-    """İki ortak sayı arasında yakın bağlam sözcüğünün çapraz değiştiğini yakalar."""
     ori_k = _sayi_komsulari(orijinal)
     duz_k = _sayi_komsulari(duzenlenmis)
     ortak = sorted(set(ori_k.keys()) & set(duz_k.keys()))
@@ -150,7 +237,6 @@ def _sayi_takasi_var_mi(orijinal: str, duzenlenmis: str) -> list[str]:
             for n2 in ortak:
                 if n2 == n1:
                     continue
-                # tok orijinalde n2'ye ait değilken düzenlenmişte n2'ye taşındıysa takas!
                 if tok in duz_k[n2] and tok not in ori_k[n2]:
                     takaslar.append(f"'{tok}' bağı {n1} → {n2} olarak kaydı")
     return sorted(set(takaslar))
@@ -161,19 +247,55 @@ def _ihtiyat_say(metin: str) -> int:
     return len(IHTIYAT_EK_RE.findall(gor)) + len(IHTIYAT_SOZ_RE.findall(gor))
 
 
-def _olumsuzluk_say(metin: str) -> int:
+def _olumsuzluk_analizi(metin: str) -> tuple[int, set[tuple[str, str]]]:
+    """(toplam_olumsuzluk, {(sol_ozne_sozcuk, fiil_koku)}) döndürür."""
     gor = duz_yazi_gorunumu(metin).alintisiz
-    # AI retorik negatif paralelliklerini ve 'yadsınamaz' gibi sıfatları anlamsal olumsuzluktan ayır
     temiz = _RETORIK_NEG_PAR_RE.sub(r"\1 ve", gor)
     temiz = _RETORIK_KALMIYOR_RE.sub("ve", temiz)
     temiz = _AI_NEGATIF_SIFAT_RE.sub("belirgin", temiz)
-    soz = OLUMSUZ_SOZ_RE.findall(temiz)
-    fiil = OLUMSUZ_FIIL_RE.findall(temiz)
-    return len(soz) + len(fiil)
+
+    soz_sayisi = len(OLUMSUZ_SOZ_RE.findall(temiz))
+    fiil_sayisi = 0
+    bagli_kokler: set[tuple[str, str]] = set()
+    gorulen_araliklar: set[tuple[int, int]] = set()
+
+    for desen in _OLUMSUZ_FIIL_DESENLERI:
+        for m in desen.finditer(temiz):
+            aralik = (m.start(), m.end())
+            if aralik in gorulen_araliklar:
+                continue
+            gorulen_araliklar.add(aralik)
+            fiil_sayisi += 1
+            kok = tr_kucuk(m.group(1))
+            # Aynı cümlecik içindeki sol komşu sözcüğü (özne ipucu) bul
+            onceki = temiz[max(0, m.start() - 30) : m.start()]
+            onceki_parca = re.split(r"[.!?,;:]|\b(?:ama|fakat|ancak|ve|veya|lakin)\b", onceki)[-1]
+            adaylar = re.findall(rf"[{TR_HARF}]+", onceki_parca)
+            if adaylar:
+                bagli_kokler.add((tr_kucuk(adaylar[-1]), kok))
+
+    return soz_sayisi + fiil_sayisi, bagli_kokler
+
+
+def _li_siz_flip_bul(orijinal: str, duzenlenmis: str) -> list[str]:
+    ori_t = tr_kucuk(duz_yazi_gorunumu(orijinal).alintisiz)
+    duz_t = tr_kucuk(duz_yazi_gorunumu(duzenlenmis).alintisiz)
+
+    ori_li = set(_LI_RE.findall(ori_t)) - _LI_SIZ_ISTISNA
+    ori_siz = set(_SIZ_RE.findall(ori_t)) - _LI_SIZ_ISTISNA
+    duz_li = set(_LI_RE.findall(duz_t)) - _LI_SIZ_ISTISNA
+    duz_siz = set(_SIZ_RE.findall(duz_t)) - _LI_SIZ_ISTISNA
+
+    flips: list[str] = []
+    for kok in sorted((ori_li & duz_siz) - ori_siz):
+        flips.append(f"'{kok}-lI' → '{kok}-sIz' kutup değişimi")
+    for kok in sorted((ori_siz & duz_li) - ori_li):
+        flips.append(f"'{kok}-sIz' → '{kok}-lI' kutup değişimi")
+    return flips
 
 
 def _ozel_adlari_cikar(metin: str) -> dict[str, str]:
-    """Çok sözcüklü özel ad öbekleri ve cümle içi büyük harfli adların gövdelerini çıkarır."""
+    """Çok sözcüklü, cümle başı kesmeli (`Ankara'da`) ve cümle içi özel adları çıkarır."""
     gor = duz_yazi_gorunumu(metin).kodsuz
     temiz = URL_RE.sub(" ", gor)
     temiz = ETIKET_RE.sub(" ", temiz)
@@ -181,24 +303,27 @@ def _ozel_adlari_cikar(metin: str) -> dict[str, str]:
 
     bulunan: dict[str, str] = {}
 
-    # 1. Çok sözcüklü özel adlar (cümle başında da olsa yakalanır: "Ayşe Kaya", "Ali Demir")
+    # 1. Kesme işareti alan her büyük harfli sözcük (cümle başında da özel addır: "Ankara'da")
+    for m in _KESMELI_OZEL_RE.finditer(temiz):
+        ad = m.group(1)
+        k = tr_kucuk(ad)
+        if k not in _UNVAN_DUR and len(k) >= 2:
+            bulunan.setdefault(k, ad)
+
+    # 2. Çok sözcüklü özel adlar (cümle başında da olsa yakalanır: "Ayşe Kaya")
     for m in _COK_SOZCUK_OZEL_RE.finditer(temiz):
-        parcalar = m.group(0).split()
-        for p in parcalar:
+        for p in m.group(0).split():
             k = tr_kucuk(p)
             if k not in _UNVAN_DUR and len(k) >= 2:
                 bulunan.setdefault(k, p)
 
-    # 2. Cümle içi tekil büyük harfli özel adlar (kesme öncesi gövde)
+    # 3. Cümle içi tekil büyük harfli özel adlar
     for m in _OZEL_AD_TOKEN_RE.finditer(temiz):
-        onceki = m.group(1)
-        ad = m.group(2)
-        if onceki is not None:
-            # Cümle/satır/liste başı tekil sözcük — özel ad olduğu kesin değil
+        if m.group(1) is not None:
             continue
-        # Hemen öncesinde kalın etiket işareti (**) veya açılış tırnağı varsa atla
         if m.start(2) > 0 and temiz[m.start(2) - 1] in "*\"“«([":
             continue
+        ad = m.group(2)
         k = tr_kucuk(ad)
         if k not in _UNVAN_DUR and len(k) >= 2:
             bulunan.setdefault(k, ad)
@@ -211,9 +336,9 @@ def korunum_dogrula(orijinal: str, duzenlenmis: str) -> dict[str, Any]:
     ori_norm = nfkc(orijinal)
     duz_norm = nfkc(duzenlenmis)
 
-    # 1. Sayılar (Counter ile çokluk duyarlı)
-    ori_sayac = collections.Counter(_sayilari_listele(ori_norm))
-    duz_sayac = collections.Counter(_sayilari_listele(duz_norm))
+    # 1. Sayılar + ölçek + birim (Counter ile çokluk duyarlı, `%20` ↔ `yüzde 20` eşit)
+    ori_sayac = collections.Counter(_miktar_imzalari_cikar(ori_norm))
+    duz_sayac = collections.Counter(_miktar_imzalari_cikar(duz_norm))
     dusen_sayilar = sorted((ori_sayac - duz_sayac).elements())
     eklenen_sayilar = sorted((duz_sayac - ori_sayac).elements())
 
@@ -235,8 +360,6 @@ def korunum_dogrula(orijinal: str, duzenlenmis: str) -> dict[str, Any]:
     # 5. Özel adlar
     ori_ozel = _ozel_adlari_cikar(ori_norm)
     duz_ozel = _ozel_adlari_cikar(duz_norm)
-    # Cümle başındaki tekil sözcüğün küçük harfe inmesi sorun değil;
-    # gövdesi karşı metinde tamamen yoksa (veya yerine başka özel ad geldiyse) uyar.
     dusen_ozel_adlar = sorted(
         ori_ozel[k] for k in set(ori_ozel.keys()) - set(duz_ozel.keys())
     )
@@ -244,15 +367,28 @@ def korunum_dogrula(orijinal: str, duzenlenmis: str) -> dict[str, Any]:
         duz_ozel[k] for k in set(duz_ozel.keys()) - set(ori_ozel.keys())
     )
 
-    # 6. Olumsuzluk (kutup) sayısı
-    ori_olumsuz = _olumsuzluk_say(ori_norm)
-    duz_olumsuz = _olumsuzluk_say(duz_norm)
-    olumsuzluk_uyarisi = ori_olumsuz != duz_olumsuz
+    # 6. Olumsuzluk (sayı + özne/fiil kökü takası + `-lI ↔ -sIz`)
+    ori_olumsuz, ori_bagli = _olumsuzluk_analizi(ori_norm)
+    duz_olumsuz, duz_bagli = _olumsuzluk_analizi(duz_norm)
+    olumsuzluk_baglam_kaydi: list[str] = []
+    if ori_olumsuz == duz_olumsuz and ori_bagli and ori_bagli != duz_bagli:
+        ori_soz_kume = set(tr_kucuk(s) for s in sozcukler(ori_norm))
+        for ozne_duz, kok_duz in duz_bagli - ori_bagli:
+            if ozne_duz in ori_soz_kume and any(kok == kok_duz for _, kok in ori_bagli - duz_bagli):
+                olumsuzluk_baglam_kaydi.append(
+                    f"'{kok_duz}' fiilinin olumsuzluğu '{ozne_duz}' öznesine kaymış görünüyor"
+                )
+    li_siz_flips = _li_siz_flip_bul(ori_norm, duz_norm)
+    olumsuzluk_uyarisi = (
+        ori_olumsuz != duz_olumsuz
+        or bool(olumsuzluk_baglam_kaydi)
+        or bool(li_siz_flips)
+    )
 
-    # 7. İhtiyat/kiplik sayısı
+    # 7. İhtiyat / kiplik sayısı (2 → 1 düşüşü de yakalanır!)
     ori_ihtiyat = _ihtiyat_say(ori_norm)
     duz_ihtiyat = _ihtiyat_say(duz_norm)
-    kiplik_uyarisi = ori_ihtiyat > 0 and duz_ihtiyat == 0
+    kiplik_uyarisi = ori_ihtiyat > 0 and duz_ihtiyat < ori_ihtiyat
 
     ori_sozcuk = len(sozcukler(duz_yazi_gorunumu(ori_norm).duz_yazi))
     duz_sozcuk = len(sozcukler(duz_yazi_gorunumu(duz_norm).duz_yazi))
@@ -263,10 +399,10 @@ def korunum_dogrula(orijinal: str, duzenlenmis: str) -> dict[str, Any]:
     uyarilar: list[str] = []
     if eklenen_sayilar:
         uyarilar.append(
-            f"Orijinalde olmayan sayı eklendi (uydurma riski): {', '.join(eklenen_sayilar)}"
+            f"Orijinalde olmayan miktar/sayı eklendi: {', '.join(eklenen_sayilar)}"
         )
     if dusen_sayilar:
-        uyarilar.append(f"Orijinaldeki sayı kayboldu: {', '.join(dusen_sayilar)}")
+        uyarilar.append(f"Orijinaldeki miktar/sayı kayboldu: {', '.join(dusen_sayilar)}")
     if sayi_eslesme_uyarisi:
         uyarilar.append(
             f"Sayıların bağlam eşleşmesi değişti: {'; '.join(sayi_takaslari)}"
@@ -285,15 +421,21 @@ def korunum_dogrula(orijinal: str, duzenlenmis: str) -> dict[str, Any]:
         uyarilar.append(
             f"Orijinalde olmayan özel ad eklendi: {', '.join(eklenen_ozel_adlar)}"
         )
-    if olumsuzluk_uyarisi:
+    if ori_olumsuz != duz_olumsuz:
         uyarilar.append(
             f"Olumsuzluk (kutup) sayısı değişti ({ori_olumsuz} → {duz_olumsuz}); "
             "anlam tersine dönmüş olabilir."
         )
+    if olumsuzluk_baglam_kaydi:
+        uyarilar.append(
+            f"Olumsuzluk bağlamı değişti: {'; '.join(olumsuzluk_baglam_kaydi)}"
+        )
+    if li_siz_flips:
+        uyarilar.append(f"Ek kutup değişimi tespit edildi: {'; '.join(li_siz_flips)}")
     if kiplik_uyarisi:
         uyarilar.append(
-            "Orijinaldeki ihtiyat/olasılık ifadesi ('-ebilir', 'muhtemelen', 'olası', "
-            "'yaklaşık', 'görünüyor' vb.) düzenlenmiş metinde kayboldu."
+            f"İhtiyat/olasılık ifadesi sayısı azaldı ({ori_ihtiyat} → {duz_ihtiyat}); "
+            "iddianın kesinlik derecesi güçlenmiş olabilir."
         )
 
     durum = "INCELEME_GEREKIR" if uyarilar else "GECTI"
@@ -312,12 +454,15 @@ def korunum_dogrula(orijinal: str, duzenlenmis: str) -> dict[str, Any]:
         "dusen_ozel_adlar": dusen_ozel_adlar,
         "eklenen_ozel_adlar": eklenen_ozel_adlar,
         "olumsuzluk_uyarisi": olumsuzluk_uyarisi,
+        "olumsuzluk_baglam_kaydi": olumsuzluk_baglam_kaydi,
+        "li_siz_flips": li_siz_flips,
         "kiplik_uyarisi": kiplik_uyarisi,
         "uyarilar": uyarilar,
     }
 
 
 def main(argv: list[str] | None = None) -> int:
+    utf8_konsol_ayarla()
     parser = argparse.ArgumentParser(
         description="Orijinal ve düzenlenmiş Türkçe metin arasında korunum kontrolü."
     )

@@ -7,7 +7,7 @@ Tüm 6 yazım bağlamı (`blog`, `sosyal-medya`, `teknik`, `kurumsal`, `akademik
 | Bağlam | Önce Puan (Derece) | Önce `P0/P1/P2` | Sonra Puan (Derece) | Sonra `P0/P1/P2` | Korunum Kontrolü |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | `blog` | **100** (`YUKSEK_SLOP`) | `7/4/3` | **0** (`GECTI`) | `0/0/0` | `GECTI` |
-| `sosyal-medya` | **100** (`YUKSEK_SLOP`) | `6/4/1` | **0** (`GECTI`) | `0/0/0` | `GECTI` |
+| `sosyal-medya` | **100** (`YUKSEK_SLOP`) | `7/4/1` | **0** (`GECTI`) | `0/0/0` | `GECTI` |
 | `teknik` | **56** (`YUKSEK_SLOP`) | `2/2/1` | **0** (`GECTI`) | `0/0/0` | `GECTI` |
 | `kurumsal` | **76** (`YUKSEK_SLOP`) | `4/2/1` | **0** (`GECTI`) | `0/0/0` | `GECTI` |
 | `akademik` | **22** (`DUZELTME_ONERILIR`) | `1/0/2` | **0** (`GECTI`) | `0/0/0` | `GECTI` |
@@ -47,14 +47,12 @@ Tüm 6 yazım bağlamı (`blog`, `sosyal-medya`, `teknik`, `kurumsal`, `akademik
 > Bir çok geliştiriciye ışık tutacağına inanıyoruz! #Python #AcikKaynak #Yazilim #Gelistirici #Kod #Teknoloji
 
 **Çıktı** (`0/100 GECTI`, korunum `GECTI`):
-> Yeni kütüphanemizi açık kaynak olarak yayımladık.
->
-> Tek komutla kuruluyor, hızlı çalışıyor ve topluluk desteğiyle gelişiyor. [SOMUT VERİ: temel kullanım örneği veya bağlantı]
+> Yeni kütüphanemiz tek komutla kuruluyor ve hızlı çalışıyor. Geniş topluluk desteği var. [SOMUT VERİ: temel kullanım örneği veya bağlantı]
 >
 > #Python #AcikKaynak #Yazilim
 
 **Neler Değişti?**
-- Kaynakta olmayan depo, issue veya ek araç ayrıntıları uydurulmadı; eksik bilgi `[SOMUT VERİ: temel kullanım örneği veya bağlantı]` olarak bırakıldı.
+- Kaynakta olmayan bir yayımlama haberi veya ek ayrıntı eklenmedi; eksik bilgi `[SOMUT VERİ: temel kullanım örneği veya bağlantı]` olarak bırakıldı.
 - Unicode kalın font düz UTF-8 metne çevrildi; `büyük bir heyecanla`, `günümüzün hızla değişen`, `kritik bir rol`, `sadece... değil aynı zamanda`, `kusursuz bir şekilde`, `oyun değiştirici`, `ışık tutacağına`, kalın etiketli madde listesi ve `bir çok` temizlendi.
 
 ---

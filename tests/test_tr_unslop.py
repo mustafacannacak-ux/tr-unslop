@@ -15,7 +15,7 @@ KOK = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK))
 
 from tr_unslop import analiz_et, korunum_dogrula  # noqa: E402
-from tr_unslop._prose import alintilari_maskele, cumleler, duz_yazi_gorunumu  # noqa: E402
+from tr_unslop._prose import alintilari_maskele, cumleler, duz_yazi_gorunumu, sozcukler  # noqa: E402
 from tr_unslop.phrase_scan import kalip_tara  # noqa: E402
 from tr_unslop.rhythm_scan import ritim_tara  # noqa: E402
 from tr_unslop.structure_scan import yapi_tara  # noqa: E402
@@ -51,6 +51,9 @@ class TestProseVeMuafiyetler(unittest.TestCase):
         metin = "Prof. Dr. Ayşe Kaya toplantıya katıldı. Saat 14.30'da sunum başladı. Ortalama süre 3.5 dakika sürdü."
         self.assertEqual(len(cumleler(metin)), 3)
 
+    def test_sapkali_harfler_bolunmez(self) -> None:
+        self.assertEqual(sozcukler("Hâlâ âdeta kârlı bir îcat."), ["Hâlâ", "âdeta", "kârlı", "bir", "îcat"])
+
 
 class TestCekimYanlisPozitifVeBaglam(unittest.TestCase):
     def test_unlu_daralmasi_ve_istege_bagli_bir(self) -> None:
@@ -58,10 +61,39 @@ class TestCekimYanlisPozitifVeBaglam(unittest.TestCase):
             ("Bu araç kritik bir rol oynuyor.", "tr_kritik_rol"),
             ("Ekibimiz sınırları zorluyoruz.", "tr_sinirlari_zorla"),
             ("Kalite büyük önem taşıyor.", "tr_buyuk_onem_arz"),
+            ("Bu rapor sürece ışık tutacağını gösteriyor.", "tr_isik_tut"),
+            ("Projeye birlikte katkı sunacağız.", "tr_katki_sunmak"),
+            ("Önemli dönüm noktalarından geçiyoruz.", "tr_donum_noktasi"),
+            ("Ekip kritik bir rol üstleniyor.", "tr_kritik_rol"),
         ):
             bulgular = kalip_tara(ifade, baglam="genel")
             kimlikler = {b["kural_kimligi"] for b in bulgular}
             self.assertIn(beklenen_kural, kimlikler, f"Yakalanmadı: {ifade}")
+
+    def test_konusma_cizgisi_bos_satir_sonrasi_muaf(self) -> None:
+        diyalog = "Kapı açıldı.\n\n— Merhaba, geç kaldım."
+        kimlikler = {b["kural_kimligi"] for b in yapi_tara(diyalog, baglam="edebi")}
+        self.assertNotIn("tdk_uzun_cizgi", kimlikler)
+
+        cumle_ici = "Bu cümle — ara söz — uzadı."
+        kimlikler_ici = {b["kural_kimligi"] for b in yapi_tara(cumle_ici, baglam="blog")}
+        self.assertIn("tdk_uzun_cizgi", kimlikler_ici)
+
+    def test_tek_p0_derece_kati_tutarliligi(self) -> None:
+        sonuc = analiz_et("Bu araç kritik bir rol oynuyor.", baglam="genel")
+        self.assertEqual(sonuc["slop_puani"], 14)
+        self.assertEqual(sonuc["sayilar"]["P0"], 1)
+        self.assertEqual(sonuc["derece"], "DUZELTME_ONERILIR")
+
+    def test_bulgu_konum_bilgisi_satir_sutun(self) -> None:
+        metin = "İlk satır temiz.\nBurada yadsınamaz bir etki var.\nSon satırda yadsınamaz tekrar."
+        bulgular = kalip_tara(metin, baglam="blog")
+        yad = next(b for b in bulgular if b["kural_kimligi"] == "tr_yadsinamaz")
+        self.assertEqual(yad["tekrar"], 2)
+        self.assertEqual(yad["konumlar"][0]["satir"], 2)
+        self.assertEqual(yad["konumlar"][0]["sutun"], 8)
+        self.assertEqual(yad["konumlar"][1]["satir"], 3)
+        self.assertEqual(yad["konumlar"][1]["sutun"], 13)
 
     def test_teknik_yanlis_pozitifler_gecer(self) -> None:
         metin = (
@@ -165,6 +197,47 @@ class TestKorunumVeCLI(unittest.TestCase):
         self.assertIn("%20", k_mix["dusen_sayilar"])
         self.assertIn("https://ornek.com/v1", k_mix["dusen_urller"])
         self.assertTrue(k_mix["kiplik_uyarisi"])
+
+        # Yeni v0.3.0 korunum senaryoları
+        self.assertEqual(korunum_dogrula("14 dakika sürdü.", "14 saat sürdü.")["durum"], "INCELEME_GEREKIR")
+        self.assertEqual(korunum_dogrula("5 milyon TL bütçe.", "5 milyar TL bütçe.")["durum"], "INCELEME_GEREKIR")
+        self.assertEqual(korunum_dogrula("Ankara'da toplandık.", "İzmir'de toplandık.")["durum"], "INCELEME_GEREKIR")
+        self.assertEqual(
+            korunum_dogrula("Satışlar arttı ama kâr artmadı.", "Satışlar artmadı ama kâr arttı.")["durum"],
+            "INCELEME_GEREKIR",
+        )
+        self.assertEqual(korunum_dogrula("Maliyet artmamaktadır.", "Maliyet artmaktadır.")["durum"], "INCELEME_GEREKIR")
+        self.assertEqual(korunum_dogrula("Sistem sorunlu çalışıyor.", "Sistem sorunsuz çalışıyor.")["durum"], "INCELEME_GEREKIR")
+        self.assertEqual(
+            korunum_dogrula("Hız artabilir ve hata azalabilir.", "Hız artabilir ve hata azalır.")["durum"],
+            "INCELEME_GEREKIR",
+        )
+        # Yanlış pozitif olmaması gerekenler
+        self.assertEqual(korunum_dogrula("Gelir %20 arttı.", "Gelir yüzde 20 arttı.")["durum"], "GECTI")
+        self.assertEqual(
+            korunum_dogrula("Bu bir araştırmadır ve Ramazan ayında yapıldı.", "Bu bir araştırmadır, Ramazan ayında yapıldı.")["durum"],
+            "GECTI",
+        )
+
+    def test_cp1252_konsolda_cokmez(self) -> None:
+        env = {**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"}
+        proc = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "tr_unslop",
+                "--metin",
+                "Günümüzün hızla değişen dünyasında kritik bir rol oynuyor — hâlâ.",
+                "--baglam",
+                "blog",
+            ],
+            capture_output=True,
+            env=env,
+            cwd=str(KOK),
+            check=True,
+        )
+        cikti = proc.stdout.decode("utf-8")
+        self.assertIn("tr-unslop Raporu", cikti)
 
     def test_cli_modul_ve_dosya_yolu_calisir(self) -> None:
         env = {**os.environ, "PYTHONUTF8": "1"}

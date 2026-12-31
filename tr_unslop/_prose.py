@@ -1,13 +1,15 @@
 """Ortak düz yazı görünümü ve Türkçe metin yardımcı araçları.
 
 Kod bloklarını, satır içi kodu, dengeli doğrudan alıntıları, URL'leri ve
-yer tutucuları tek bir merkezden maskeleyerek tüm tarayıcıların tutarlı
-çalışmasını sağlar.
+yer tutucuları **karakter ofsetlerini ve satır sonlarını koruyarak** boşlukla
+maskeler; böylece tüm tarayıcılar gerçek 1-tabanlı `(satir, sutun)` konum
+bilgisi üretebilir.
 """
 
 from __future__ import annotations
 
 import re
+import sys
 import unicodedata
 from dataclasses import dataclass
 
@@ -28,6 +30,11 @@ CIDDIYET_AGIRLIKLARI: dict[str, int] = {
     "BILGI": 0,   # Bağlamda doğal kabul edilen gözlem (0 ceza)
 }
 
+# Türkçe alfabe (şapkalı â, î, û dahil)
+TR_KUCUK_HARF = "a-zçğıöşüâîû"
+TR_BUYUK_HARF = "A-ZÇĞİÖŞÜÂÎÛ"
+TR_HARF = f"{TR_KUCUK_HARF}{TR_BUYUK_HARF}"
+
 KOD_BLOGU_RE = re.compile(r"```.*?```", re.DOTALL)
 SATIR_ICI_KOD_RE = re.compile(r"`[^`\n]+`")
 URL_RE = re.compile(r"https?://\S+")
@@ -36,7 +43,7 @@ YER_TUTUCU_RE = re.compile(
     r"\[(?:SOMUT\s+VERİ|PLACEHOLDER|EKSİK|EKSIK|VERİ|KAYNAK)[^\]]*\]",
     re.IGNORECASE,
 )
-SOZCUK_RE = re.compile(r"[a-zA-ZçğıöşüÇĞİÖŞÜ0-9'-]+")
+SOZCUK_RE = re.compile(rf"[{TR_HARF}0-9'-]+")
 SAYI_RE = re.compile(r"(?<!#)%\d+(?:[.,]\d+)*|(?<!#)\b\d+(?:[.,]\d+)*%?")
 
 # Dengeli tırnak çiftleri (iki kısa terim tırnağının arasındaki metni yutmaz)
@@ -61,7 +68,7 @@ ONDALIK_RE = re.compile(r"(\d)\.(\d)")
 
 @dataclass(frozen=True)
 class MetinGorunumu:
-    """Tarayıcıların paylaştığı temizlenmiş metin katmanları."""
+    """Tarayıcıların paylaştığı ofset-korumalı metin katmanları."""
 
     ham: str
     norm: str
@@ -71,6 +78,17 @@ class MetinGorunumu:
     yer_tutucular: list[str]
     urller: list[str]
     etiketler: list[str]
+
+
+def utf8_konsol_ayarla() -> None:
+    """cp1252 gibi UTF-8 olmayan konsollarda UnicodeEncodeError çökmesini önler."""
+    for akis in (sys.stdout, sys.stderr):
+        yeniden_ayarla = getattr(akis, "reconfigure", None)
+        if callable(yeniden_ayarla):
+            try:
+                yeniden_ayarla(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):
+                pass
 
 
 def nfkc(metin: str) -> str:
@@ -89,12 +107,25 @@ def baglam_dogrula(baglam: str) -> str:
 
 
 def sozcukler(metin: str) -> list[str]:
-    """Türkçe karakter duyarlı sözcük listesi döndürür."""
+    """Türkçe karakter duyarlı (â, î, û dahil) sözcük listesi döndürür."""
     return SOZCUK_RE.findall(metin)
 
 
+def _boslukla_maskele(metin: str) -> str:
+    """Satır sonlarını koruyarak diğer tüm karakterleri boşlukla değiştirir."""
+    return re.sub(r"[^\n]", " ", metin)
+
+
+def konum_bul(metin: str, indeks: int) -> dict[str, int]:
+    """0-tabanlı karakter indeksini 1-tabanlı {'satir', 'sutun'} konumuna çevirir."""
+    satir = metin.count("\n", 0, indeks) + 1
+    son_yeni_satir = metin.rfind("\n", 0, indeks)
+    sutun = indeks - son_yeni_satir
+    return {"satir": satir, "sutun": sutun}
+
+
 def alintilari_maskele(metin: str) -> str:
-    """Dengeli tırnak çiftlerini tarar; yalnızca >= 4 sözcüklü alıntıları maskeler.
+    """Dengeli tırnak çiftlerini tarar; yalnızca >= 4 sözcüklü alıntıları ofset-korumalı maskeler.
 
     `"AI"` veya `"YZ"` gibi kısa terim tırnakları olduğu gibi bırakılır ve
     kapanış tırnakları tüketildiğinden aradaki düz yazı asla yutulmaz.
@@ -103,7 +134,7 @@ def alintilari_maskele(metin: str) -> str:
     for desen in _TIRNAK_DESENLERI:
         def _degistir(m: re.Match[str]) -> str:
             if len(sozcukler(m.group(1))) >= 4:
-                return " "
+                return _boslukla_maskele(m.group(0))
             return m.group(0)
 
         sonuc = desen.sub(_degistir, sonuc)
@@ -122,39 +153,41 @@ def dogrudan_alintilari_cikar(metin: str) -> list[str]:
 
 
 def _kodlari_maskele(metin: str) -> str:
-    """Kod bloklarını ve satır içi kodu boşlukla değiştirir."""
-    temiz = KOD_BLOGU_RE.sub("\n", metin)
-    temiz = SATIR_ICI_KOD_RE.sub(" ", temiz)
+    """Kod bloklarını ve satır içi kodu ofsetleri koruyarak boşlukla değiştirir."""
+    temiz = KOD_BLOGU_RE.sub(lambda m: _boslukla_maskele(m.group(0)), metin)
+    temiz = SATIR_ICI_KOD_RE.sub(lambda m: _boslukla_maskele(m.group(0)), temiz)
     return temiz
 
 
 def _duz_yazi_cikar(kodsuz: str) -> str:
-    """Başlık, tablo satırı, alıntı bloğu, URL, hashtag ve yer tutucuları çıkarır."""
+    """Başlık, tablo, alıntı bloğu, URL, hashtag ve yer tutucuları ofsetleri koruyarak maskeler."""
     satirlar: list[str] = []
-    for satir in kodsuz.splitlines():
-        s = satir.strip()
+    for satir in kodsuz.splitlines(keepends=True):
+        govde = satir.rstrip("\r\n")
+        son = satir[len(govde):]
+        s = govde.strip()
         if not s:
-            satirlar.append("")
+            satirlar.append(satir)
             continue
-        if s.startswith("#") and re.match(r"^#{1,6}\s+", s):
+        if (
+            (s.startswith("#") and re.match(r"^#{1,6}\s+", s))
+            or (s.startswith("|") and s.endswith("|"))
+            or re.fullmatch(r"[\s*\-_=~•|>]+", s)
+            or s.startswith(">")
+        ):
+            satirlar.append(_boslukla_maskele(govde) + son)
             continue
-        if s.startswith("|") and s.endswith("|"):
-            continue
-        if re.fullmatch(r"[\s*\-_=~•|>]+", s):
-            continue
-        if s.startswith(">"):
-            continue
-        satirlar.append(s)
+        satirlar.append(satir)
 
-    birlesik = "\n".join(satirlar)
-    birlesik = YER_TUTUCU_RE.sub(" ", birlesik)
-    birlesik = URL_RE.sub(" ", birlesik)
-    birlesik = ETIKET_RE.sub(" ", birlesik)
+    birlesik = "".join(satirlar)
+    birlesik = YER_TUTUCU_RE.sub(lambda m: _boslukla_maskele(m.group(0)), birlesik)
+    birlesik = URL_RE.sub(lambda m: _boslukla_maskele(m.group(0)), birlesik)
+    birlesik = ETIKET_RE.sub(lambda m: _boslukla_maskele(m.group(0)), birlesik)
     return birlesik
 
 
 def duz_yazi_gorunumu(metin: str) -> MetinGorunumu:
-    """Bir metinden tüm tarayıcıların kullanacağı ortak görünümü üretir."""
+    """Bir metinden tüm tarayıcıların kullanacağı ortak ofset-korumalı görünümü üretir."""
     ham = metin or ""
     norm = nfkc(ham)
     kodsuz = _kodlari_maskele(norm)
@@ -221,8 +254,15 @@ def cumleler(duz_yazi: str) -> list[str]:
 
 
 def tr_kucuk(metin: str) -> str:
-    """Türkçe İ/I uyumlu küçük harf dönüşümü."""
-    return metin.replace("İ", "i").replace("I", "ı").lower()
+    """Türkçe İ/I/Â/Î/Û uyumlu küçük harf dönüşümü."""
+    return (
+        metin.replace("İ", "i")
+        .replace("I", "ı")
+        .replace("Â", "â")
+        .replace("Î", "î")
+        .replace("Û", "û")
+        .lower()
+    )
 
 
 def bulgu(
@@ -233,6 +273,7 @@ def bulgu(
     aciklama: str,
     oneri: str,
     tekrar: int = 1,
+    konumlar: list[dict[str, object]] | None = None,
 ) -> dict[str, object]:
     """Standart Türkçe bulgu sözlüğü üretir."""
     return {
@@ -243,4 +284,5 @@ def bulgu(
         "aciklama": aciklama,
         "oneri": oneri,
         "tekrar": max(1, int(tekrar)),
+        "konumlar": konumlar or [],
     }
