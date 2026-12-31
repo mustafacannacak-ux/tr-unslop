@@ -20,7 +20,7 @@ Claude'a şunlardan birini söyleyin:
 
 Bu eklenti yalnızca yönergelerden oluşur, kod çalıştırmaz. Kontrolü Claude metni okuyarak yapar, bu yüzden sonuç her seferinde aynı olmayabilir. Yapay zekâ dedektörü değildir.
 
-Aynı metne her zaman aynı puanı veren tarayıcı [ana depoda](https://github.com/mustafacannacak-ux/tr-unslop) bulunur.
+Aynı metne her zaman aynı puanı veren tarayıcı, GitHub'daki mustafacannacak-ux/tr-unslop deposunda bulunur.
 
 ## Lisans
 

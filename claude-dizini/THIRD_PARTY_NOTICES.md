@@ -2,11 +2,10 @@
 
 ## yucezerey/turkish-anti-ai-skill
 
-Kaynak: <https://github.com/yucezerey/turkish-anti-ai-skill>
+Kaynak: GitHub, yucezerey/turkish-anti-ai-skill
 
 `references/sentaks-ve-tdk.md` ve `presets/` içindeki bazı kurallar bu projeden uyarlanmıştır. Projenin lisansı:
 
-```text
 MIT License
 
 Copyright (c) 2026 Yüce Zerey
@@ -28,10 +27,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-```
 
 ## theclaymethod/unslop
 
-Kaynak: <https://github.com/theclaymethod/unslop>
+Kaynak: GitHub, theclaymethod/unslop
 
 Tarayıcı katmanı, çekirdek düzenleme sözleşmesi, alıntı muafiyeti ve korunum denetimi fikirleri bu projeden esinlenmiştir. Proje README ve `SKILL.md` dosyalarında MIT lisanslı olduğunu belirtir; incelendiği tarihte depoda ayrı bir lisans dosyası ya da telif satırı yoktu.

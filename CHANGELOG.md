@@ -1,5 +1,9 @@
 # Değişiklik Günlüğü (CHANGELOG)
 
+## [Yayımlanmamış]
+
+- Dizin paketinden web adresleri ve kod çiti çıkarıldı; dizin bunları içeren güncellemeleri otomatik kabul etmiyor.
+
 ## [0.6.2] - 2026-12-31
 
 - Dört yeni yumuşak kalıp: `baştan uca optimize …`, `bu yolculukta bize …`, `vazgeçilmez bir parçası`, `yeni ufuklar aç…`.

@@ -4,6 +4,9 @@
 Dizin, doğrulanmamış kuruluşlardan betik kabul etmez. Bu paket yalnızca Markdown,
 JSON ve simge taşır; kural metinleri ana depodan kopyalanır, elle düzenlenmez.
 `claude-dizini/skills/tr-unslop/SKILL.md` ise bu dosyadaki metinden yazılır.
+
+Dizin, web adresi ya da kod bloğu taşıyan paketlerin güncellemelerini otomatik kabul
+etmez. Bu yüzden pakette ikisi de bulunmaz; kaynaklar GitHub depo adıyla anılır.
 """
 
 from __future__ import annotations
@@ -85,7 +88,7 @@ Claude'a şunlardan birini söyleyin:
 
 Bu eklenti yalnızca yönergelerden oluşur, kod çalıştırmaz. Kontrolü Claude metni okuyarak yapar, bu yüzden sonuç her seferinde aynı olmayabilir. Yapay zekâ dedektörü değildir.
 
-Aynı metne her zaman aynı puanı veren tarayıcı [ana depoda](https://github.com/mustafacannacak-ux/tr-unslop) bulunur.
+Aynı metne her zaman aynı puanı veren tarayıcı, GitHub'daki mustafacannacak-ux/tr-unslop deposunda bulunur.
 
 ## Lisans
 
@@ -105,6 +108,9 @@ def paket() -> dict[str, str | bytes]:
         "Türkçe metinde yapay duran kalıpları, çeviri kokan cümleleri ve TDK yazım hatalarını "
         "bulup düzelten yönergeler. Kod çalıştırmaz."
     )
+    for alan in ("homepage", "repository"):
+        del eklenti[alan]
+    del eklenti["author"]["url"]
     dosyalar: dict[str, str | bytes] = {
         ".claude-plugin/plugin.json": json.dumps(eklenti, ensure_ascii=False, indent=2) + "\n",
         ".claude-plugin/icon.png": (KOK / ".claude-plugin/icon.png").read_bytes(),
@@ -123,7 +129,9 @@ def paket() -> dict[str, str | bytes]:
 
 
 def _bildirim(metin: str) -> str:
-    """Pakette bulunmayan Vikipedi metinleri ve Python dosyası atıflarını çıkarır."""
+    """Vikipedi ve Python dosyası atıflarını, web adreslerini ve kod çitlerini çıkarır."""
+    metin = re.sub(r"<https://github\.com/([^>]+)>", r"GitHub, \1", metin)
+    metin = re.sub(r"```(?:text)?\n", "", metin)
     return (
         metin.split("## Türkçe Vikipedi")[0]
         .replace(

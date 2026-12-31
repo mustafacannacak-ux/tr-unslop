@@ -4,11 +4,8 @@
   "version": "0.6.2",
   "description": "Türkçe metinde yapay duran kalıpları, çeviri kokan cümleleri ve TDK yazım hatalarını bulup düzelten yönergeler. Kod çalıştırmaz.",
   "author": {
-    "name": "Mustafa Can Nacak",
-    "url": "https://github.com/mustafacannacak-ux"
+    "name": "Mustafa Can Nacak"
   },
-  "homepage": "https://github.com/mustafacannacak-ux/tr-unslop",
-  "repository": "https://github.com/mustafacannacak-ux/tr-unslop",
   "license": "MIT",
   "keywords": [
     "turkish",

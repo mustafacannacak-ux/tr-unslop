@@ -321,7 +321,7 @@ class DenetimRegresyon(unittest.TestCase):
                     continue
                 self.assertEqual((klasor / yol).read_text(encoding="utf-8"), icerik)
                 self.assertTrue(yol == "LICENSE" or yol.endswith((".md", ".json")))
-                self.assertNotRegex(icerik, r"(?i)python |pip install|\.py\b|```(?:bash|sh)|^#!|\$[A-Z]")
+                self.assertNotRegex(icerik, r"(?i)python |pip install|\.py\b|```|https?://|www\.|^#!|\$[A-Z{]|&#")
 
     def test_cli_eksik_paket_ve_bom(self) -> None:
         hata, cikti = io.StringIO(), io.StringIO()
