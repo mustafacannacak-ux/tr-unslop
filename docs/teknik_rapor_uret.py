@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""tr-unslop A4 teknik rapor PDF üreticisi (sıfır harici Python bağımlılığı).
+"""tr-unslop teknik notu PDF üreticisi (klasik LaTeX article / booktabs düzeni).
 
-Temiz A4 baskı HTML/CSS ve vektörel SVG mimari diyagramını geçici dosyada
-oluşturup yerel Edge veya Chrome headless üzerinden
-`docs/tr-unslop-teknik-rapor.pdf` dosyasına basar.
+Sıfır harici Python bağımlılığıyla çalışır. Monokrom A4 HTML/CSS ve ince
+çizgili vektörel SVG şemasını geçici dosyaya yazıp yerel Edge veya Chrome
+headless üzerinden `docs/tr-unslop-teknik-rapor.pdf` olarak basar.
 """
 
 from __future__ import annotations
@@ -30,756 +30,581 @@ HTML_SABLON = """<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<title>tr-unslop v0.6.0 — Teknik Rapor</title>
+<title>tr-unslop 0.6.0 Teknik Notu</title>
 <style>
   @page {
     size: A4;
-    margin: 12mm 14mm 14mm 14mm;
-    @bottom-left {
-      content: "tr-unslop v0.6.0 · Teknik Rapor · MIT Lisansı";
-      font-family: "Segoe UI", Arial, sans-serif;
-      font-size: 7.2pt;
-      color: #6B7280;
-    }
-    @bottom-right {
-      content: "Sayfa " counter(page) " / " counter(pages);
-      font-family: "Segoe UI", Arial, sans-serif;
-      font-size: 7.2pt;
-      color: #6B7280;
+    margin: 18mm 22mm 19mm 22mm;
+    @bottom-center {
+      content: counter(page);
+      font-family: Georgia, Cambria, "Times New Roman", serif;
+      font-size: 9pt;
+      color: #444444;
     }
   }
   @page :first {
-    margin-top: 10mm;
-    @bottom-left { content: "tr-unslop v0.6.0 · Teknik Rapor · MIT Lisansı"; font-family: "Segoe UI", Arial, sans-serif; font-size: 7.2pt; color: #6B7280; }
-    @bottom-right { content: "Sayfa " counter(page) " / " counter(pages); font-family: "Segoe UI", Arial, sans-serif; font-size: 7.2pt; color: #6B7280; }
+    @bottom-center { content: ""; }
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    font-family: "Segoe UI", "Inter", "DejaVu Sans", Arial, sans-serif;
-    font-size: 8.6pt;
-    line-height: 1.38;
-    color: #161B22;
+    font-family: Georgia, Cambria, "Times New Roman", serif;
+    font-size: 9.2pt;
+    line-height: 1.42;
+    color: #111111;
     background: #FFFFFF;
   }
-  .cover {
-    border-top: 4px solid #0F4C81;
-    padding: 12px 0 10px 0;
-    margin-bottom: 10px;
-    border-bottom: 1px solid #D8DEE4;
+  header.doc-head {
+    border-bottom: 0.6pt solid #111111;
+    padding-bottom: 10pt;
+    margin-bottom: 14pt;
   }
-  .eyebrow {
-    font-size: 7.4pt;
+  h1.doc-title {
+    font-size: 18pt;
+    font-weight: 400;
+    line-height: 1.2;
+    margin: 0 0 6pt 0;
+    color: #111111;
+    letter-spacing: -0.01em;
+  }
+  .doc-meta {
+    font-size: 9pt;
+    color: #444444;
+    line-height: 1.4;
+  }
+  .abstract {
+    margin: 0 18pt 16pt 18pt;
+    font-size: 9pt;
+    line-height: 1.44;
+    color: #222222;
+  }
+  .abstract-label {
     font-weight: 700;
-    letter-spacing: 0.08em;
-    color: #0F4C81;
-    text-transform: uppercase;
-    margin-bottom: 4px;
-  }
-  h1.title {
-    font-size: 23pt;
-    line-height: 1.1;
-    margin: 0 0 6px 0;
-    color: #0D1117;
-    font-weight: 700;
-  }
-  .subtitle {
-    font-size: 10.2pt;
-    line-height: 1.36;
-    color: #374151;
-    margin: 0 0 9px 0;
-    max-width: 98%;
-  }
-  .meta-row {
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
-    font-size: 7.8pt;
-    color: #4B5563;
-  }
-  .meta-row b { color: #161B22; }
-  .kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    margin: 9px 0 10px 0;
-    break-inside: avoid;
-  }
-  .kpi {
-    background: #F5F4F0;
-    border: 1px solid #E2E0D8;
-    border-radius: 4px;
-    padding: 7px 10px;
-  }
-  .kpi .val {
-    font-size: 13.5pt;
-    font-weight: 700;
-    color: #0F4C81;
-    line-height: 1.15;
-  }
-  .kpi .lbl {
-    font-size: 7.2pt;
-    color: #4B5563;
-    margin-top: 2px;
+    font-variant: small-caps;
+    letter-spacing: 0.04em;
+    margin-right: 4pt;
   }
   h2 {
-    font-size: 11.4pt;
-    color: #0F4C81;
-    margin: 12px 0 5px 0;
-    padding-bottom: 2px;
-    border-bottom: 1.5px solid #0F4C81;
-    break-after: avoid;
-  }
-  h3 {
-    font-size: 9.2pt;
-    color: #161B22;
-    margin: 8px 0 3px 0;
-    break-after: avoid;
-  }
-  p { margin: 0 0 5.5px 0; text-align: left; }
-  ul { margin: 3px 0 6px 16px; padding: 0; }
-  li { margin-bottom: 2px; }
-  .callout {
-    background: #F5F4F0;
-    border-left: 3px solid #0F4C81;
-    padding: 6px 10px;
-    margin: 7px 0 8px 0;
-    font-size: 8.1pt;
-    break-inside: avoid;
-  }
-  .callout.warn {
-    background: #FDF7F2;
-    border-left-color: #B45309;
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 5px 0 8px 0;
-    font-size: 7.8pt;
-    break-inside: avoid;
-  }
-  th, td {
-    border: 1px solid #D8DEE4;
-    padding: 4px 6px;
-    text-align: left;
-    vertical-align: top;
-  }
-  th {
-    background: #EFF3F8;
-    color: #0F3559;
+    font-size: 11.6pt;
     font-weight: 700;
+    margin: 18pt 0 6pt 0;
+    color: #111111;
+    break-after: avoid;
   }
-  tr:nth-child(even) td { background: #FAFBFD; }
-  .center { text-align: center; }
+  h2 .sec-no {
+    display: inline-block;
+    width: 18pt;
+    font-weight: 400;
+  }
+  p {
+    margin: 0 0 7.5pt 0;
+    text-align: justify;
+    hyphens: auto;
+  }
+  p.noindent { text-indent: 0; }
   code {
-    font-family: "Cascadia Code", Consolas, "DejaVu Sans Mono", monospace;
-    font-size: 7.9pt;
-    background: #F3F4F6;
-    padding: 1px 3.5px;
-    border-radius: 3px;
-    color: #0F3559;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.4pt;
+    color: #111111;
   }
   pre {
-    font-family: "Cascadia Code", Consolas, "DejaVu Sans Mono", monospace;
-    font-size: 7.2pt;
-    line-height: 1.34;
-    background: #F6F8FA;
-    border: 1px solid #D8DEE4;
-    border-radius: 4px;
-    padding: 6px 9px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8pt;
+    line-height: 1.42;
+    margin: 8pt 0 11pt 0;
+    padding: 7pt 0 7pt 10pt;
+    border-left: 0.8pt solid #999999;
+    background: #FFFFFF;
+    color: #111111;
+    break-inside: avoid;
     overflow-x: auto;
-    margin: 4px 0 7px 0;
-    break-inside: avoid;
-    color: #161B22;
   }
-  .formula-box {
-    background: #F6F8FA;
-    border: 1px solid #D0D7DE;
-    border-radius: 4px;
-    padding: 6px 10px;
-    margin: 5px 0 8px 0;
-    font-size: 8.2pt;
+  table.booktabs {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 9pt 0 12pt 0;
+    font-size: 8.6pt;
+    line-height: 1.38;
     break-inside: avoid;
   }
-  .formula-row {
+  table.booktabs caption {
+    caption-side: top;
+    text-align: left;
+    font-size: 8.6pt;
+    margin-bottom: 4pt;
+    color: #222222;
+  }
+  table.booktabs thead tr {
+    border-top: 1.1pt solid #111111;
+    border-bottom: 0.5pt solid #111111;
+  }
+  table.booktabs tbody tr:last-child {
+    border-bottom: 1.1pt solid #111111;
+  }
+  table.booktabs th {
+    font-weight: 700;
+    text-align: left;
+    padding: 4.5pt 5pt;
+    vertical-align: bottom;
+  }
+  table.booktabs td {
+    padding: 4pt 5pt;
+    vertical-align: top;
+    text-align: left;
+  }
+  table.booktabs th.num,
+  table.booktabs td.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  table.booktabs th.ctr,
+  table.booktabs td.ctr {
+    text-align: center;
+  }
+  .tbl-note {
+    font-size: 7.9pt;
+    color: #444444;
+    margin: -7pt 0 11pt 0;
+    line-height: 1.35;
+  }
+  .eq-block {
+    margin: 7pt 0 10pt 0;
+    break-inside: avoid;
+  }
+  .eq-row {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    padding: 3px 0;
-    border-bottom: 1px dashed #D8DEE4;
+    align-items: baseline;
+    padding: 2.5pt 0 2.5pt 18pt;
+    font-size: 9.6pt;
   }
-  .formula-row:last-child { border-bottom: none; }
-  .formula-expr {
-    font-family: "Cambria Math", "Segoe UI", Georgia, serif;
-    font-size: 9.4pt;
-    color: #0D1117;
+  .eq-num {
+    font-size: 8.8pt;
+    color: #333333;
   }
-  .formula-note {
+  figure {
+    margin: 12pt 0 13pt 0;
+    padding: 0;
+    break-inside: avoid;
+  }
+  figcaption {
+    font-size: 8.4pt;
+    line-height: 1.36;
+    color: #333333;
+    margin-top: 5pt;
+  }
+  ol.refs {
+    margin: 4pt 0 6pt 0;
+    padding-left: 18pt;
     font-size: 7.8pt;
-    color: #4B5563;
+    line-height: 1.34;
+    color: #111111;
   }
-  .diagram-wrap {
-    border: 1px solid #D8DEE4;
-    border-radius: 4px;
-    padding: 10px 8px 6px 8px;
-    margin: 8px 0 11px 0;
-    background: #FFFFFF;
-    break-inside: avoid;
+  ol.refs li {
+    margin-bottom: 2.3pt;
+    padding-left: 2pt;
+    text-align: left;
   }
-  .caption {
-    font-size: 7.6pt;
-    color: #4B5563;
-    text-align: center;
-    margin-top: 4px;
+  .foot-line {
+    border-top: 0.5pt solid #888888;
+    margin-top: 12pt;
+    padding-top: 6pt;
+    font-size: 8pt;
+    color: #444444;
   }
-  .two-col {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    break-inside: avoid;
-  }
-  .card {
-    border: 1px solid #D8DEE4;
-    border-radius: 4px;
-    padding: 8px 10px;
-    background: #FFFFFF;
-    break-inside: avoid;
-  }
-  .page-break { page-break-before: always; }
-  .ref-list {
-    font-size: 7.05pt;
-    line-height: 1.3;
-    margin: 0;
-    padding-left: 15px;
-    column-count: 1;
-  }
-  .ref-list li { margin-bottom: 2.2px; }
-  .badge {
-    display: inline-block;
-    font-size: 7pt;
-    font-weight: 700;
-    padding: 1px 5px;
-    border-radius: 3px;
-    background: #EFF3F8;
-    color: #0F4C81;
-  }
-  .badge.ok { background: #E6F4EA; color: #137333; }
-  .badge.p0 { background: #FCE8E6; color: #B91C1C; }
-  .toc {
-    background: #FAFBFD;
-    border: 1px solid #D8DEE4;
-    border-radius: 4px;
-    padding: 9px 13px;
-    margin-top: 10px;
-    font-size: 8.5pt;
-    break-inside: avoid;
-  }
-  .toc-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 3px 18px;
-    margin-top: 4px;
-  }
-  .bar-track {
-    width: 100%;
-    height: 10px;
-    background: #E5E7EB;
-    border-radius: 2px;
-    overflow: hidden;
-  }
-  .bar-fill {
-    height: 100%;
-    background: #0F4C81;
-  }
-  .bar-fill.muted { background: #B45309; }
 </style>
 </head>
 <body>
 
-<!-- SAYFA 1: KAPAK VE YÖNETİCİ ÖZETİ -->
-<div class="cover">
-  <div class="eyebrow">Açık Kaynak Teknik Rapor · Türkçe Doğal Dil İşleme &amp; Agent Skill</div>
-  <h1 class="title">tr-unslop</h1>
-  <p class="subtitle">
-    Türkçe metinlerdeki Yapay Zekâ Türkçesini (AI-slop), çeviri kokusunu, stilometrik
-    tekdüzeleşmeyi ve TDK hatalarını tespit edip anlamı koruyarak onaran sıfır bağımlılıklı
-    Python tarayıcı ve evrensel Agent Skill mimarisi.
-  </p>
-  <div class="meta-row">
-    <span><b>Sürüm:</b> 0.6.0</span>
-    <span><b>Tarih:</b> 31 Aralık 2026</span>
-    <span><b>Yazar:</b> Mustafa Can Nacak</span>
-    <span><b>Lisans:</b> MIT</span>
-    <span><b>Depo:</b> github.com/mustafacannacak-ux/tr-unslop</span>
+<header class="doc-head">
+  <h1 class="doc-title">tr-unslop: Türkçe metinlerde yapay üslup izlerini tarama ve anlam korunumu</h1>
+  <div class="doc-meta">
+    Mustafa Can Nacak &nbsp;·&nbsp; Sürüm 0.6.0 &nbsp;·&nbsp; 31 Aralık 2026 &nbsp;·&nbsp; MIT Lisansı<br>
+    Kaynak kod: <code>https://github.com/mustafacannacak-ux/tr-unslop</code>
   </div>
+</header>
+
+<div class="abstract">
+  <span class="abstract-label">Özet.</span>
+  Bu not, Türkçe metinlerdeki yapay zekâ kalıplarını, çeviri kokan cümle iskeletlerini ve TDK
+  yazım hatalarını tespit eden sıfır bağımlılıklı <code>tr-unslop</code> paketinin tasarımını ve
+  ölçüm sonuçlarını özetler. Tarama katmanı metni değiştirmez; yalnızca kural eşleşmesi, konum ve
+  stilometrik metrik üretir. Editoryal düzeltme ayrı tutulur ve çıktının sayı, kod, özel ad,
+  olumsuzluk ile ihtiyat açısından orijinale sadık kalıp kalmadığı katmanlı bir denetimle
+  sınanır. 2022 öncesi toplanmış 34 gerçek Türkçe insan metninde (22 Vikipedi paragrafı, 12
+  OpenAlex akademik özeti) yanlış alarm oranı 1/34 (0,029) olarak ölçülmüştür. Aynı çekirdek,
+  kısa ve klişesiz 24 yapay metinden yalnızca 9'unu (duyarlılık 0,375) yakalar. Bu ayrım raporda
+  açıkça bırakılmıştır.
 </div>
 
-<div class="kpi-grid">
-  <div class="kpi">
-    <div class="val">0</div>
-    <div class="lbl">Zorunlu harici bağımlılık (saf Python 3.10+)</div>
-  </div>
-  <div class="kpi">
-    <div class="val">%2,9</div>
-    <div class="lbl">2022 öncesi insan yanlış alarm oranı (1/34)</div>
-  </div>
-  <div class="kpi">
-    <div class="val">0,900</div>
-    <div class="lbl">Kör gerçek-dünya kesinliği (Precision)</div>
-  </div>
-  <div class="kpi">
-    <div class="val">33/33</div>
-    <div class="lbl">Geçen birim testi · 6 bağlam profili</div>
-  </div>
-</div>
-
-<h2>1. Yönetici Özeti</h2>
+<h2><span class="sec-no">1</span>Neden ayrı bir tarayıcı?</h2>
 <p>
-  Büyük dil modelleriyle üretilen Türkçe metinler; İngilizce sözdiziminden sızan sağa dallanan
-  cümle iskeletleri, RLHF kaynaklı klişe sözcük yığılmaları (ör. <i>kritik bir rol oynamaktadır</i>,
-  <i>geniş bir yelpaze</i>, <i>sadece X değil aynı zamanda Y</i>), mekanik cümle ritmi ve
-  TDK noktalama hatalarıyla kolayca tekdüzeleşir. Buna karşılık yalnızca şaşkınlık (<i>perplexity</i>)
-  temelli dedektörler sade yazan insan metinlerine yüksek yanlış alarm üretir (Liang vd., 2023).
+  Dil modellerinin ürettiği Türkçe taslakları okurken sorun çoğu zaman tekil yazım hatası değil,
+  cümle kurgusunda biriken tekdüzeliktir. İngilizce ağırlıklı eğitim verisi yüzünden yan cümleler
+  sağa doğru uzar, fiillerin yerini kalıp isim tamlamaları alır ve paragraflar birbirine benzeyen
+  uzunluklarda akar. Böyle bir metni başka bir dil modeline doğrudan yeniden yazdırmak ilk bakışta
+  işe yarar görünür. Ne var ki model çoğu zaman ya bir klişeyi başka bir klişeyle değiştirir ya da
+  kaynakta olmayan bir ayrıntı ekler.
 </p>
 <p>
-  <code>tr-unslop</code> bu problemi iki katmanlı bir mimariyle çözer: <b>deterministik Tier-0
-  tarayıcılar</b> metni değiştirmeden bağlama (register) duyarlı bulgular, 1-tabanlı konumlar ve
-  normalize 0–100 puan üretir; ardından <b>editoryal onarım ve katmanlı korunum</b> (Tier-0 yapısal
-  kontrol, isteğe bağlı <code>[morph]</code> ve SummaC-ZS <code>[nli]</code> katmanları ve
-  FActScore esinli atomik iddia doğrulama) anlam kaymasını engeller.
+  Ters tarafta salt olasılık (perplexity) temelli dedektörlerin bilinen bir yanlılığı vardır.
+  Liang vd. (2023), sade ve öngörülebilir söz varlığıyla yazan insan metinlerinin bu tür araçlarda
+  sıkça yanlışlıkla yapay sayıldığını göstermiştir. <code>tr-unslop</code> bu iki uç arasında dar
+  bir rol üstlenir. Çekirdek paket yalnızca Python standart kütüphanesiyle çalışır, metni
+  kendisi değiştirmez ve kesin konuşabileceği yapısal sinyalleri raporlar. Akademik bir metinde
+  <code>-mAktAdIr</code> eki doğal durduğu için ceza almaz. Blog yazısında aynı ek uyarı üretir.
+  Tek kelimeye yaslanıp temiz bir insan yazısını düşürmek istemeyiz.
 </p>
 
-<div class="callout">
-  <b>Temel Tasarım İlkesi:</b> "Yanlış pozitif üreten kural kabul edilmez." Akademik makaledeki
-  <code>-mAktAdIr</code> ve <code>bu bağlamda</code>, edebî anlatıdaki <code>âdeta</code> ve teknik
-  metindeki <code>DC-DC dönüştürücü</code> gibi yerleşik kullanımlar bağlam profiline göre
-  cezasız (<code>BILGI</code>) sayılır.
-</div>
-
-<div class="toc">
-  <b>İçindekiler</b>
-  <div class="toc-grid">
-    <span>1. Yönetici Özeti</span>
-    <span>5. Katmanlı Korunum ve FActScore</span>
-    <span>2. İki Katmanlı Hibrit Mimari (SVG)</span>
-    <span>6. Ampirik Değerlendirme ve Kör Derlem</span>
-    <span>3. Dört Deterministik Tarayıcı Motoru</span>
-    <span>7. Python API ve CLI Hızlı Kartı</span>
-    <span>4. Puanlama Matematiği ve Bağlam Matrisi</span>
-    <span>8. Bilimsel Kaynakça</span>
-  </div>
-</div>
-
-<h2>2. İki Katmanlı Hibrit Mimari</h2>
+<h2><span class="sec-no">2</span>Mimari ve metin maskeleme</h2>
 <p>
-  Girdi metni önce <code>tr_unslop/_prose.py</code> tarafından ofsetleri ve satır sonlarını
-  koruyarak maskelenir; kod blokları, satır içi kod, URL'ler, başlıklar, tablolar ve dengeli
-  tırnak içindeki doğrudan alıntılar (<code>&ge; 4</code> sözcük) tarama dışında bırakılır.
-  <code>"AI"</code>, <code>"YZ"</code> gibi kısa terim tırnakları arasındaki metin yutulmaz.
+  Girdi önce <code>tr_unslop/_prose.py</code> modülünden geçer. Burada yapılan işlem basit bir
+  temizleme değildir: kod blokları (üçlü ters tırnak ve <code>~~~</code>), satır içi kod,
+  bağlantılar, başlıklar, Markdown tabloları ve <code>&gt;</code> alıntı blokları satır sonları
+  korunarak boşlukla maskelenir. Satır sonlarını silmediğimiz için sonraki tarayıcıların bulduğu
+  karakter indeksleri doğrudan orijinal dosyadaki 1-tabanlı satır ve sütuna karşılık gelir.
+</p>
+<p>
+  Doğrudan alıntılar dengeli tırnak çiftleriyle taranır ve yalnızca dört sözcük veya daha uzun
+  alıntılar maskelenir. İlk sürümlerde bu sınır yoktu; bir cümlede <code>"AI"</code> ve
+  <code>"YZ"</code> gibi iki kısa terim geçtiğinde aradaki tüm düz yazı alıntı sanılıp
+  atlanıyordu. Unicode NFKC normalizasyonu stilize fontları açar, sözcük regex'i şapkalı Türkçe
+  harfleri (<code>â</code>, <code>î</code>, <code>û</code>) bölmez ve tek satır sonuyla elle
+  kaydırılmış paragraflar cümle bölme öncesinde birleştirilir. Şekil 1 bu akışı gösterir.
 </p>
 
-<div class="diagram-wrap">
-  <svg viewBox="0 0 740 218" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="tr-unslop mimari akış diyagramı">
+<figure>
+  <svg viewBox="0 0 640 164" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="tr-unslop monokrom mimari diyagramı">
     <defs>
-      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="#0F4C81"/>
+      <marker id="marr" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+        <path d="M 0 1 L 7.5 4 L 0 7 z" fill="#111111"/>
       </marker>
     </defs>
     <!-- Input -->
-    <rect x="10" y="76" width="108" height="62" rx="5" fill="#F5F4F0" stroke="#0F4C81" stroke-width="1.5"/>
-    <text x="64" y="101" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.5" font-weight="700" fill="#161B22">Türkçe Taslak</text>
-    <text x="64" y="117" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.5" fill="#4B5563">Metin / Dosya /</text>
-    <text x="64" y="129" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.5" fill="#4B5563">stdin / Çoklu CLI</text>
+    <rect x="6" y="56" width="82" height="52" fill="#FFFFFF" stroke="#111111" stroke-width="0.9"/>
+    <text x="47" y="79" text-anchor="middle" font-family="Georgia, serif" font-size="9" fill="#111111">Girdi metin</text>
+    <text x="47" y="93" text-anchor="middle" font-family="Consolas, monospace" font-size="7.2" fill="#444444">dosya / stdin</text>
 
-    <!-- Prose Masking -->
-    <rect x="142" y="68" width="120" height="78" rx="5" fill="#EFF3F8" stroke="#0F4C81" stroke-width="1.5"/>
-    <text x="202" y="92" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" font-weight="700" fill="#0F3559">_prose.py</text>
-    <text x="202" y="108" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.2" fill="#374151">NFKC Normalizasyon</text>
-    <text x="202" y="121" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.2" fill="#374151">Ofset-Korumalı Maskeleme</text>
-    <text x="202" y="134" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.2" fill="#374151">Dengeli Tırnak &amp; Cümle</text>
+    <!-- Masking -->
+    <rect x="108" y="48" width="96" height="68" fill="#FFFFFF" stroke="#111111" stroke-width="0.9"/>
+    <text x="156" y="72" text-anchor="middle" font-family="Consolas, monospace" font-size="8.2" fill="#111111">_prose.py</text>
+    <text x="156" y="87" text-anchor="middle" font-family="Georgia, serif" font-size="7.8" fill="#333333">NFKC ve maskeleme</text>
+    <text x="156" y="100" text-anchor="middle" font-family="Georgia, serif" font-size="7.8" fill="#333333">dengeli tırnak</text>
 
-    <!-- 4 Scanners -->
-    <rect x="290" y="12" width="144" height="40" rx="4" fill="#FFFFFF" stroke="#0F4C81" stroke-width="1.2"/>
-    <text x="362" y="29" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.2" font-weight="700" fill="#0F4C81">phrase_scan.py</text>
-    <text x="362" y="43" text-anchor="middle" font-family="Segoe UI, Arial" font-size="7.8" fill="#4B5563">38 kural · çekim · kümeleme</text>
+    <!-- 4 scanners -->
+    <rect x="228" y="10" width="124" height="30" fill="#FFFFFF" stroke="#111111" stroke-width="0.8"/>
+    <text x="290" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="7.8" fill="#111111">phrase_scan.py</text>
 
-    <rect x="290" y="61" width="144" height="40" rx="4" fill="#FFFFFF" stroke="#0F4C81" stroke-width="1.2"/>
-    <text x="362" y="78" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.2" font-weight="700" fill="#0F4C81">structure_scan.py</text>
-    <text x="362" y="92" text-anchor="middle" font-family="Segoe UI, Arial" font-size="7.8" fill="#4B5563">-mAktAdIr · sentaks · TDK</text>
+    <rect x="228" y="48" width="124" height="30" fill="#FFFFFF" stroke="#111111" stroke-width="0.8"/>
+    <text x="290" y="67" text-anchor="middle" font-family="Consolas, monospace" font-size="7.8" fill="#111111">structure_scan.py</text>
 
-    <rect x="290" y="110" width="144" height="40" rx="4" fill="#FFFFFF" stroke="#0F4C81" stroke-width="1.2"/>
-    <text x="362" y="127" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.2" font-weight="700" fill="#0F4C81">rhythm_scan.py</text>
-    <text x="362" y="141" text-anchor="middle" font-family="Segoe UI, Arial" font-size="7.8" fill="#4B5563">Burstiness CoV · TTR · -mIş</text>
+    <rect x="228" y="86" width="124" height="30" fill="#FFFFFF" stroke="#111111" stroke-width="0.8"/>
+    <text x="290" y="105" text-anchor="middle" font-family="Consolas, monospace" font-size="7.8" fill="#111111">rhythm_scan.py</text>
 
-    <rect x="290" y="159" width="144" height="40" rx="4" fill="#FFFFFF" stroke="#0F4C81" stroke-width="1.2"/>
-    <text x="362" y="176" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.2" font-weight="700" fill="#0F4C81">stylometry_scan.py</text>
-    <text x="362" y="190" text-anchor="middle" font-family="Segoe UI, Arial" font-size="7.8" fill="#4B5563">MATTR-50 · bağlaç · entropi</text>
+    <rect x="228" y="124" width="124" height="30" fill="#FFFFFF" stroke="#111111" stroke-width="0.8"/>
+    <text x="290" y="143" text-anchor="middle" font-family="Consolas, monospace" font-size="7.8" fill="#111111">stylometry_scan.py</text>
 
-    <!-- Scoring + Editing -->
-    <rect x="462" y="34" width="122" height="62" rx="5" fill="#EFF3F8" stroke="#0F4C81" stroke-width="1.5"/>
-    <text x="523" y="56" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.8" font-weight="700" fill="#0F3559">cli.py Puanlama</text>
-    <text x="523" y="71" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8" fill="#374151">Tekrar + Uzunluk Ölçeği</text>
-    <text x="523" y="84" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8" fill="#374151">0–100 · GECTI / P0</text>
+    <!-- Scoring + Edit -->
+    <rect x="376" y="26" width="110" height="48" fill="#FFFFFF" stroke="#111111" stroke-width="0.9"/>
+    <text x="431" y="47" text-anchor="middle" font-family="Consolas, monospace" font-size="8" fill="#111111">cli.py</text>
+    <text x="431" y="61" text-anchor="middle" font-family="Georgia, serif" font-size="7.8" fill="#333333">puanlama (0-100)</text>
 
-    <rect x="462" y="118" width="122" height="64" rx="5" fill="#F5F4F0" stroke="#4B5563" stroke-width="1.3"/>
-    <text x="523" y="140" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.6" font-weight="700" fill="#161B22">Editoryal Onarım</text>
-    <text x="523" y="154" text-anchor="middle" font-family="Segoe UI, Arial" font-size="7.9" fill="#4B5563">SKILL.md · 6 preset</text>
-    <text x="523" y="167" text-anchor="middle" font-family="Segoe UI, Arial" font-size="7.9" fill="#4B5563">Sola dallanma · ulaç</text>
+    <rect x="376" y="92" width="110" height="48" fill="#FFFFFF" stroke="#111111" stroke-width="0.9" stroke-dasharray="3,2"/>
+    <text x="431" y="113" text-anchor="middle" font-family="Georgia, serif" font-size="8.4" fill="#111111">Editoryal onarım</text>
+    <text x="431" y="127" text-anchor="middle" font-family="Consolas, monospace" font-size="7.1" fill="#444444">SKILL.md / presets</text>
 
-    <!-- Preservation & Output -->
-    <rect x="610" y="34" width="120" height="80" rx="5" fill="#E6F4EA" stroke="#137333" stroke-width="1.5"/>
-    <text x="670" y="54" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.3" font-weight="700" fill="#137333">Korunum Kapısı</text>
-    <text x="670" y="69" text-anchor="middle" font-family="Segoe UI, Arial" font-size="7.9" fill="#161B22">Tier-0 (9 kontrol)</text>
-    <text x="670" y="82" text-anchor="middle" font-family="Segoe UI, Arial" font-size="7.9" fill="#161B22">+ [morph] Zeyrek</text>
-    <text x="670" y="95" text-anchor="middle" font-family="Segoe UI, Arial" font-size="7.9" fill="#161B22">+ [nli] SummaC-ZS</text>
-    <text x="670" y="108" text-anchor="middle" font-family="Segoe UI, Arial" font-size="7.9" fill="#161B22">+ FActScore Kontrol</text>
+    <!-- Preservation -->
+    <rect x="510" y="36" width="124" height="92" fill="#FFFFFF" stroke="#111111" stroke-width="0.9"/>
+    <text x="572" y="56" text-anchor="middle" font-family="Georgia, serif" font-size="8.6" font-weight="700" fill="#111111">Korunum denetimi</text>
+    <line x1="522" y1="62" x2="622" y2="62" stroke="#999999" stroke-width="0.5"/>
+    <text x="572" y="76" text-anchor="middle" font-family="Georgia, serif" font-size="7.6" fill="#333333">Tier-0 (regex / kod)</text>
+    <text x="572" y="89" text-anchor="middle" font-family="Georgia, serif" font-size="7.6" fill="#333333">Zeyrek [morph]</text>
+    <text x="572" y="102" text-anchor="middle" font-family="Georgia, serif" font-size="7.6" fill="#333333">SummaC-ZS [nli]</text>
+    <text x="572" y="115" text-anchor="middle" font-family="Georgia, serif" font-size="7.6" fill="#333333">Atomik iddia kontrolü</text>
 
-    <rect x="610" y="136" width="120" height="46" rx="5" fill="#0F4C81"/>
-    <text x="670" y="156" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#FFFFFF">Doğal Türkçe Çıktı</text>
-    <text x="670" y="170" text-anchor="middle" font-family="Segoe UI, Arial" font-size="7.7" fill="#DCE8F5">Rapor · JSON · CI kodu</text>
-
-    <!-- Connectors -->
-    <line x1="118" y1="107" x2="140" y2="107" stroke="#0F4C81" stroke-width="1.4" marker-end="url(#arr)"/>
-    <path d="M 262 107 L 274 107 L 274 32 L 288 32" fill="none" stroke="#0F4C81" stroke-width="1.2" marker-end="url(#arr)"/>
-    <path d="M 262 107 L 274 107 L 274 81 L 288 81" fill="none" stroke="#0F4C81" stroke-width="1.2" marker-end="url(#arr)"/>
-    <path d="M 262 107 L 274 107 L 274 130 L 288 130" fill="none" stroke="#0F4C81" stroke-width="1.2" marker-end="url(#arr)"/>
-    <path d="M 262 107 L 274 107 L 274 179 L 288 179" fill="none" stroke="#0F4C81" stroke-width="1.2" marker-end="url(#arr)"/>
-    <path d="M 434 32 L 448 32 L 448 65 L 460 65" fill="none" stroke="#0F4C81" stroke-width="1.2" marker-end="url(#arr)"/>
-    <path d="M 434 81 L 448 81 L 448 65 L 460 65" fill="none" stroke="#0F4C81" stroke-width="1.2" marker-end="url(#arr)"/>
-    <path d="M 434 130 L 448 130 L 448 65 L 460 65" fill="none" stroke="#0F4C81" stroke-width="1.2" marker-end="url(#arr)"/>
-    <path d="M 434 179 L 448 179 L 448 65 L 460 65" fill="none" stroke="#0F4C81" stroke-width="1.2" marker-end="url(#arr)"/>
-    <line x1="523" y1="96" x2="523" y2="116" stroke="#0F4C81" stroke-width="1.3" marker-end="url(#arr)"/>
-    <path d="M 584 150 L 598 150 L 598 74 L 608 74" fill="none" stroke="#0F4C81" stroke-width="1.3" marker-end="url(#arr)"/>
-    <line x1="670" y1="114" x2="670" y2="134" stroke="#0F4C81" stroke-width="1.4" marker-end="url(#arr)"/>
+    <!-- Arrows -->
+    <line x1="88" y1="82" x2="107" y2="82" stroke="#111111" stroke-width="0.8" marker-end="url(#marr)"/>
+    <path d="M 204 82 L 216 82 L 216 25 L 227 25" fill="none" stroke="#111111" stroke-width="0.8" marker-end="url(#marr)"/>
+    <path d="M 204 82 L 216 82 L 216 63 L 227 63" fill="none" stroke="#111111" stroke-width="0.8" marker-end="url(#marr)"/>
+    <path d="M 204 82 L 216 82 L 216 101 L 227 101" fill="none" stroke="#111111" stroke-width="0.8" marker-end="url(#marr)"/>
+    <path d="M 204 82 L 216 82 L 216 139 L 227 139" fill="none" stroke="#111111" stroke-width="0.8" marker-end="url(#marr)"/>
+    <path d="M 352 25 L 364 25 L 364 50 L 375 50" fill="none" stroke="#111111" stroke-width="0.8" marker-end="url(#marr)"/>
+    <path d="M 352 63 L 364 63 L 364 50 L 375 50" fill="none" stroke="#111111" stroke-width="0.8" marker-end="url(#marr)"/>
+    <path d="M 352 101 L 364 101 L 364 50 L 375 50" fill="none" stroke="#111111" stroke-width="0.8" marker-end="url(#marr)"/>
+    <path d="M 352 139 L 364 139 L 364 50 L 375 50" fill="none" stroke="#111111" stroke-width="0.8" marker-end="url(#marr)"/>
+    <line x1="431" y1="74" x2="431" y2="91" stroke="#111111" stroke-width="0.8" marker-end="url(#marr)"/>
+    <path d="M 486 116 L 498 116 L 498 82 L 509 82" fill="none" stroke="#111111" stroke-width="0.8" marker-end="url(#marr)"/>
   </svg>
-  <div class="caption">Şekil 1 — tr-unslop v0.6.0 uçtan uca deterministik tarama, editoryal onarım ve katmanlı korunum hattı.</div>
-</div>
+  <figcaption>Şekil 1. <code>tr-unslop</code> işlem hattı. Kesik çizgili kutu model veya insan editör tarafından yürütülen yeniden yazım adımıdır; diğer tüm kutular deterministik Python modülleridir.</figcaption>
+</figure>
 
-<!-- SAYFA 2: TARAMA MOTORLARI, PUANLAMA VE BAĞLAM MATRİSİ -->
-<div class="page-break"></div>
-
-<h2>3. Dört Deterministik Tarayıcı Motoru</h2>
+<h2><span class="sec-no">3</span>Tarayıcılar, bağlamlar ve puanlama</h2>
 <p>
-  Tüm tarayıcılar yalnızca Python standart kütüphanesiyle çalışır; aynı <code>veri/kaliplar.json</code>
-  kaynağı hem Python motorunu hem de <code>references/ai-turkcesi-sozlugu.md</code> belgesini besler
-  (<code>sozluk_uret.py</code>). Böylece kod ve dokümantasyon birbirinden sapmaz.
+  Kalıp tanımları <code>tr_unslop/veri/kaliplar.json</code> dosyasında tek kaynak olarak tutulur;
+  <code>sozluk_uret.py</code> bu dosyadan Markdown sözlüğü üretir. Böylece kod ve doküman birbirinden
+  kopmaz. Çekimler Türkçe ses olaylarını hesaba katar: örneğin <code>-yor</code> ekinden önceki
+  ünlü daralması (<i>oynuyor</i>, <i>zorluyoruz</i>) ve ünsüz yumuşaması (<i>tutacağını</i>)
+  desenlere dahildir. <i>Derinlemesine savunma</i> ya da <i>DC-DC dönüştürücü</i> gibi teknik
+  terimler ise muaf bırakılır. Tablo 1 dört tarayıcıyı özetler.
 </p>
 
-<table>
+<table class="booktabs">
+  <caption>Tablo 1. Çekirdek tarayıcı modülleri ve ürettikleri başlıca sinyaller.</caption>
   <thead>
     <tr>
-      <th style="width:20%">Modül</th>
-      <th style="width:24%">İncelenen Yapılar</th>
-      <th style="width:32%">Öne Çıkan Türkçe Mekanizma</th>
-      <th style="width:24%">Ciddiyet ve Eşik</th>
+      <th style="width:24%">Modül</th>
+      <th style="width:49%">Ne arar?</th>
+      <th style="width:27%">Üretilen seviyeler</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>phrase_scan.py</code></td>
-      <td>38 AI-Türkçesi ve çeviri kalıbı (<code>kaliplar.json</code>)</td>
-      <td>Ünlü daralması (<i>oynuyor, zorluyoruz</i>), ünsüz yumuşaması (<i>tutacağını</i>), çoğul/eş fiil biçimleri; <code>DC-DC dönüştürücü</code> muafiyeti</td>
-      <td><code>P0/P1/P2/BILGI</code> + <code>kalip_kumelenmesi</code> (<code>P1</code>)</td>
+      <td>38 kalıp (<code>kaliplar.json</code>), çekim varyantları ve yumuşak sözcük birikmesi (<code>kalip_kumelenmesi</code>)</td>
+      <td><code>P0</code>, <code>P1</code>, <code>P2</code>, <code>BILGI</code></td>
     </tr>
     <tr>
       <td><code>structure_scan.py</code></td>
-      <td>Sentaks, bildirme eki, retorik iskelet ve TDK</td>
-      <td><code>-mAktAdIr</code> yoğunluğu, ardışık 3+ <code>-mAktAdIr</code>, negatif paralellik, em-dash, <code>, ve</code>, <code>herşey</code>, <code>yada</code>, <code>herhangibir</code></td>
-      <td><code>P0/P1/P2</code>; boş satır sonrası konuşma çizgisi muaf</td>
+      <td><code>-mAktAdIr</code> yoğunluğu ve ardışık üçlü tekrar, negatif paralellik iskeleti, TDK yazım ve noktalama hataları</td>
+      <td><code>P0</code>, <code>P1</code>, <code>P2</code>, <code>BILGI</code></td>
     </tr>
     <tr>
       <td><code>rhythm_scan.py</code></td>
-      <td>Cümle uzunluğu varyasyonu (<i>burstiness</i>) ve TTR</td>
-      <td>Türkçe kısaltma/ondalık duyarlı cümle bölme, elle satır kaydırma birleştirme, <code>-mIş</code> kanıtsallık sayacı</td>
-      <td><code>&ge; 4</code> cümlede <code>CoV &lt; 0.35</code> → <code>P2</code> (akademikte <code>BILGI</code>)</td>
+      <td>Cümle uzunluğu değişim katsayısı (CoV &lt; 0,35, en az 4 cümle), TTR ve <code>-mIş</code> kanıtsallık sayacı</td>
+      <td><code>P2</code> veya akademikte <code>BILGI</code></td>
     </tr>
     <tr>
       <td><code>stylometry_scan.py</code></td>
-      <td>Klişesiz AI tekdüzeleşmesi (Sourati vd., 2025)</td>
-      <td><code>mattr_50</code>, <code>baglac_yogunlugu_100</code>, <code>cumle_basi_cesitliligi</code>, <code>paragraf_uzunluk_cov</code>, cezasız <code>ek_cesitliligi_entropi</code></td>
-      <td><b>Asla <code>P0</code> üretmez.</b> Yalnızca <code>P2</code> veya akademik/teknikte <code>BILGI</code></td>
+      <td><code>mattr_50</code>, 100 sözcükte bağlaç yoğunluğu, cümle başı çeşitliliği, paragraf uzunluk CoV ve cezasız ek entropisi</td>
+      <td>Yalnızca <code>P2</code> veya <code>BILGI</code> (asla <code>P0</code> değil)</td>
     </tr>
   </tbody>
 </table>
 
-<h2>4. Puanlama Matematiği ve Bağlam (Register) Matrisi</h2>
 <p>
-  Ağırlıklar sabittir: <span class="badge p0">P0 = 14</span> &nbsp; <span class="badge">P1 = 8</span> &nbsp;
-  <span class="badge">P2 = 4</span> &nbsp; <span class="badge ok">BILGI = 0</span>. Uzun belgelerde tek
-  bir bulgunun haksız ceza üretmesini önlemek ve aynı kalıbın tekrarını yakalamak için iki aşamalı
-  normalizasyon uygulanır:
+  Puanlama üç pozitif ciddiyet ağırlığı kullanır: <code>P0 = 14</code>, <code>P1 = 8</code>,
+  <code>P2 = 4</code> (<code>BILGI = 0</code>). Aynı kural bir metinde <i>k<sub>i</sub></i> kez
+  geçtiğinde sonraki tekrarlar yarım ağırlıkla eklenir. Yüz sözcükten uzun metinlerde tek bir
+  uyarının haksız ağırlık kazanmasını önlemek için puan uzunluk ölçeğiyle çarpılır:
 </p>
 
-<div class="formula-box">
-  <div class="formula-row">
-    <span class="formula-expr">H = &Sigma;<sub>i</sub> w<sub>i</sub> &middot; [1 + 0,5 &middot; (k<sub>i</sub> &minus; 1)]</span>
-    <span class="formula-note">Tekrar ağırlıklı ham puan (k<sub>i</sub>: kuralın tekrar adedi)</span>
+<div class="eq-block">
+  <div class="eq-row">
+    <span><i>H</i> = &Sigma;<sub><i>i</i></sub> <i>w<sub>i</sub></i> &middot; [1 + 0,5 (<i>k<sub>i</sub></i> &minus; 1)]</span>
+    <span class="eq-num">(1)</span>
   </div>
-  <div class="formula-row">
-    <span class="formula-expr">s(N) = 1,0 &nbsp;(N &le; 100) &nbsp;|&nbsp; (N / 100)<sup>&minus;0,4</sup> &nbsp;(N &gt; 100)</span>
-    <span class="formula-note">Uzunluk ölçeği (N: düz yazı sözcük sayısı)</span>
+  <div class="eq-row">
+    <span><i>s</i>(<i>N</i>) = 1 &nbsp; (<i>N</i> &le; 100), &nbsp;&nbsp; (<i>N</i> / 100)<sup>&minus;0,4</sup> &nbsp; (<i>N</i> &gt; 100)</span>
+    <span class="eq-num">(2)</span>
   </div>
-  <div class="formula-row">
-    <span class="formula-expr">Puan = min(100, round(H &middot; s(N)))</span>
-    <span class="formula-note">Normalize 0–100 AI-slop puanı</span>
+  <div class="eq-row">
+    <span>Puan = min(100, round(<i>H</i> &middot; <i>s</i>(<i>N</i>)))</span>
+    <span class="eq-num">(3)</span>
   </div>
 </div>
 
-<table>
-  <thead>
-    <tr>
-      <th>Derece</th>
-      <th>Koşul</th>
-      <th><code>--kati</code> CI Çıkış Kodu</th>
-      <th>Aksiyon</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><span class="badge ok">GECTI</span></td>
-      <td><code>slop_puani &le; 20</code> ve <code>P0 == 0</code></td>
-      <td class="center"><code>0</code> (korunum geçtiyse)</td>
-      <td>Yayınlanabilir / yalnızca atomik iddia kontrolü</td>
-    </tr>
-    <tr>
-      <td><span class="badge">DUZELTME_ONERILIR</span></td>
-      <td><code>21 &le; slop_puani &le; 45</code> veya <code>P0 &gt; 0</code></td>
-      <td class="center"><code>1</code></td>
-      <td>Cerrahi temizleme (<code>temizle</code>) veya onarım</td>
-    </tr>
-    <tr>
-      <td><span class="badge p0">YUKSEK_SLOP</span></td>
-      <td><code>slop_puani &gt; 45</code></td>
-      <td class="center"><code>1</code></td>
-      <td>Tam editoryal yeniden kurulum (<code>onar</code>)</td>
-    </tr>
-  </tbody>
-</table>
+<p>
+  Puan 20 ve altındaysa ve hiç <code>P0</code> bulgusu yoksa metin <code>GECTI</code> alır. Puan
+  21 ile 45 arasındaysa ya da en az bir <code>P0</code> varsa <code>DUZELTME_ONERILIR</code>,
+  45'in üzerindeyse <code>YUKSEK_SLOP</code> döner. <i>âdeta</i>, <i>derinlemesine</i>,
+  <i>dönüm noktası</i> ve <i>dönüştürücü</i> gibi tekil sözcükler <code>P2</code> seviyesinde
+  tutulur; ancak aynı metinde birden çok yumuşak kalıp birikirse <code>kalip_kumelenmesi</code>
+  (<code>P1</code>) devreye girer. Bağlam bazlı farklar Tablo 2'dedir.
+</p>
 
-<h3>Bağlam (Register) Adaleti</h3>
-<table>
+<table class="booktabs">
+  <caption>Tablo 2. Altı yazım bağlamında seçili kuralların ciddiyet düzeyi.</caption>
   <thead>
     <tr>
       <th>Bağlam</th>
-      <th class="center"><code>-mAktAdIr</code></th>
-      <th class="center"><code>bu bağlamda</code> / <code>söz konusu</code></th>
-      <th class="center"><code>âdeta</code></th>
-      <th class="center">Düşük <code>CoV</code></th>
-      <th class="center">Düşük <code>MATTR-50</code></th>
+      <th class="ctr"><code>-mAktAdIr</code></th>
+      <th class="ctr"><code>bu bağlamda</code></th>
+      <th class="ctr"><code>âdeta</code></th>
+      <th class="ctr">Düşük CoV</th>
+      <th class="ctr">Düşük MATTR-50</th>
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>blog</code></td><td class="center"><code>P1</code></td><td class="center"><code>P1</code></td><td class="center"><code>P2</code></td><td class="center"><code>P2</code></td><td class="center"><code>P2</code> (&lt;0,62)</td></tr>
-    <tr><td><code>sosyal-medya</code></td><td class="center"><code>P1</code></td><td class="center"><code>P1</code></td><td class="center"><code>P2</code></td><td class="center"><code>P2</code></td><td class="center"><code>P2</code> (&lt;0,62)</td></tr>
-    <tr><td><code>teknik</code></td><td class="center"><code>P2</code></td><td class="center"><code>P1</code></td><td class="center"><code>P2</code></td><td class="center"><code>P2</code></td><td class="center"><code>BILGI</code> (&lt;0,56)</td></tr>
-    <tr><td><code>kurumsal</code></td><td class="center"><code>P2</code></td><td class="center"><code>P1</code></td><td class="center"><code>P2</code></td><td class="center"><code>P2</code></td><td class="center"><code>P2</code> (&lt;0,62)</td></tr>
-    <tr><td><code>akademik</code></td><td class="center"><code>BILGI</code>*</td><td class="center"><code>BILGI</code></td><td class="center"><code>P2</code></td><td class="center"><code>BILGI</code></td><td class="center"><code>BILGI</code> (&lt;0,56)</td></tr>
-    <tr><td><code>edebi</code></td><td class="center"><code>P1</code></td><td class="center"><code>P1</code></td><td class="center"><code>BILGI</code></td><td class="center"><code>P2</code></td><td class="center"><code>P2</code> (&lt;0,62)</td></tr>
+    <tr><td><code>blog</code></td><td class="ctr"><code>P1</code></td><td class="ctr"><code>P1</code></td><td class="ctr"><code>P2</code></td><td class="ctr"><code>P2</code></td><td class="ctr"><code>P2</code> (&lt;0,62)</td></tr>
+    <tr><td><code>sosyal-medya</code></td><td class="ctr"><code>P1</code></td><td class="ctr"><code>P1</code></td><td class="ctr"><code>P2</code></td><td class="ctr"><code>P2</code></td><td class="ctr"><code>P2</code> (&lt;0,62)</td></tr>
+    <tr><td><code>teknik</code></td><td class="ctr"><code>P2</code></td><td class="ctr"><code>P1</code></td><td class="ctr"><code>P2</code></td><td class="ctr"><code>P2</code></td><td class="ctr"><code>BILGI</code> (&lt;0,56)</td></tr>
+    <tr><td><code>kurumsal</code></td><td class="ctr"><code>P2</code></td><td class="ctr"><code>P1</code></td><td class="ctr"><code>P2</code></td><td class="ctr"><code>P2</code></td><td class="ctr"><code>P2</code> (&lt;0,62)</td></tr>
+    <tr><td><code>akademik</code></td><td class="ctr"><code>BILGI</code>*</td><td class="ctr"><code>BILGI</code></td><td class="ctr"><code>P2</code></td><td class="ctr"><code>BILGI</code></td><td class="ctr"><code>BILGI</code> (&lt;0,56)</td></tr>
+    <tr><td><code>edebi</code></td><td class="ctr"><code>P1</code></td><td class="ctr"><code>P1</code></td><td class="ctr"><code>BILGI</code></td><td class="ctr"><code>P2</code></td><td class="ctr"><code>P2</code> (&lt;0,62)</td></tr>
   </tbody>
 </table>
-<p style="font-size:7.6pt;color:#4B5563;">* Akademik metinde yalnızca art arda 3+ cümle <code>-mAktAdIr</code> ile biterse <code>maktadir_tekrari (P2)</code> uyarısı verilir. Tekil yumuşak <code>P2</code> sözcükleri (<i>âdeta, derinlemesine, dönüm noktası, dönüştürücü</i>) aynı metinde birikirse <code>kalip_kumelenmesi (P1)</code> yükseltmesi devreye girer.</p>
+<p class="tbl-note">* Akademik metinde yalnızca art arda üç veya daha fazla cümle <code>-mAktAdIr</code> ile biterse <code>P2</code> uyarısı verilir. Boş satır sonrası konuşma çizgisi hiçbir bağlamda TDK hatası sayılmaz.</p>
 
-<!-- SAYFA 3: KATMANLI KORUNUM VE AMPİRİK DEĞERLENDİRME -->
-<div class="page-break"></div>
-
-<h2>5. Katmanlı Olgusal Korunum ve Anlam Sadakati</h2>
+<h2><span class="sec-no">4</span>Anlamı bozmadan düzeltmek</h2>
 <p>
-  Metni doğallaştırırken sayı, birim, kod, özel ad veya olumsuzluk kutbu bozulursa sonuç
-  başarısız sayılır. <code>tr-unslop</code> bu riski üç katmanlı bir güvenlik ağıyla yönetir:
+  Bir metnin AI izini temizlerken en pahalı hata, cümleyi güzelleştirme uğruna olguyu veya
+  olumsuzluk kutbunu değiştirmektir. <code>validate_preservation.py</code> dokuz yapısal kontrolü
+  sıfır bağımlılıkla yürütür: sayı, ölçek ve birim eşleşmeleri (<i>14 dakika</i> ve <i>14 saat</i>,
+  <i>5 milyon</i> ve <i>5 milyar</i>, yazıyla sayılar), iki sayı arasındaki bağlam takası, kod
+  blokları ve satır içi kodun birebirliği, sondaki noktalama temizlenmiş URL'ler, doğrudan
+  alıntılar, Türkçe ay ve gün adları, özel adlar, olumsuzluk kutbu (tablolar ve <code>&gt;</code>
+  blokları dahil) ve ihtiyat ifadelerinin sayıca korunması.
+</p>
+<p>
+  Kendi testlerimizde ve dış incelemelerde regex'in çabucak tıkandığı yerler ortaya çıktı.
+  <i>"Parolayı değiştirme."</i> cümlesindeki olumsuz emir eki <code>-mA</code> ile
+  <i>"değiştirme işlemi"</i> tamlamasındaki ad-fiil aynı yazılır. Bunu ayırmak için
+  <code>morph_backend.py</code> içinde bağlam duyarlı kural tabanlı bir çözümleyici ve isteğe
+  bağlı Zeyrek bağlantısı (<code>--bicimbilim</code>) eklendi. Benzer şekilde
+  <i>kalmayıp</i> retorik kalıbı, <i>ölçeklenebilir</i> ile <i>sürdürülebilir</i> gibi
+  sözlükselleşmiş sıfatların yanlışlıkla ihtiyat sayılması, emoji sonrası ilk kelimenin özel ad
+  sanılması ve cümle başına taşınan <i>Redis</i> gibi bir özel adın kayıp raporlanması da gerçek
+  örneklerde yakalanıp düzeltildi.
+</p>
+<p>
+  Yine de deterministik bir kontrolün <code>GECTI</code> dönmesi anlamın bütünüyle korunduğunu
+  garanti etmez. Parafraz edilmiş çelişkiler veya kaynakta olmayan soyut eklemeler için iki ek
+  katman tanımlıdır: isteğe bağlı SummaC-ZS tarzı çok dilli NLI denetimi (<code>--nli</code>,
+  varsayılan model <code>mDeBERTa-v3-base-mnli-xnli</code>; Laban vd., 2022) ve
+  <code>SKILL.md</code> içindeki FActScore (Min vd., 2023) esinli atomik iddia doğrulama adımı.
+  Son adımda her yeni iddia kaynak cümleye eşlenir; karşılığı yoksa silinir.
 </p>
 
-<div class="two-col">
-  <div class="card">
-    <h3>Katman 0 — Deterministik (<code>validate_preservation.py</code>)</h3>
-    <ul>
-      <li><b>Sayı, ölçek ve birim:</b> <code>14 dakika → 14 saat</code>, <code>5 milyon → 5 milyar</code>, yazıyla sayılar (<i>üç → beş</i>), <code>%20 ↔ yüzde 20</code> eşdeğerliği.</li>
-      <li><b>Bağlam takası:</b> <code>A %20, B %35 → A %35, B %20</code> yakalanır.</li>
-      <li><b>Kod ve URL:</b> <code>```</code>/<code>~~~</code> blokları ve satır içi kod birebir; URL'ler sondaki noktalama temizlenerek korunur.</li>
-      <li><b>Zaman ve özel ad:</b> Ay/gün adları (<code>ocak → mart</code>) ve çok sözcüklü/kesmeli/kısaltmalı özel adlar (<code>AWS → GCP</code>). Cümle başına taşınan adlar (<i>Redis</i>) yanlış alarm vermez.</li>
-      <li><b>Kutup ve kiplik:</b> Tablo ve <code>&gt;</code> blokları dahil olumsuz ekler (<code>-memeli, -mezse, -mese, -meyip, -madan, -madığı, -mayan</code>), özne-fiil takası, <code>-lI ↔ -sIz</code> ve cümle-sonu olumsuz emir. Sözlükselleşmiş sıfatlar (<i>ölçeklenebilir, sürdürülebilir</i>) ihtiyat sayılmaz.</li>
-    </ul>
-  </div>
-  <div class="card">
-    <h3>Katman 1 — İsteğe Bağlı Eklentiler</h3>
-    <ul>
-      <li><b><code>tr-unslop[morph]</code> (<code>--bicimbilim</code>):</b> <code>ZeyrekCozumleyici</code> ile olumsuz emir <code>-mA</code> (<code>Neg+Imp</code>) ve ad-fiil <code>-mA</code> (<code>Inf2/Noun</code>) ayrımı bağlamsal biçimbilimle güçlendirilir. Çekirdek varsayılan olarak sıfır bağımlılıklı <code>KuralTabanliCozumleyici</code> kullanır.</li>
-      <li><b><code>tr-unslop[nli]</code> (<code>--nli</code>):</b> SummaC-ZS (Laban vd., 2022) yaklaşımıyla her yeni cümleyi kaynak cümlelere karşı <code>mDeBERTa-v3-base-mnli-xnli</code> ile puanlar; çelişki (<code>&ge; 0,70</code>) ve desteksiz ekleme (<code>&lt; 0,35</code>) uyarısı verir.</li>
-    </ul>
-    <h3>Katman 2 — FActScore Atomik İddia</h3>
-    <p style="font-size:8.2pt;margin-bottom:0;">
-      <code>SKILL.md</code> ve <code>references/olgusal-sadakat.md</code>, her yeniden yazım sonunda
-      atomik iddiaların kaynak cümleyle eşlenmesini (<code>DESTEKLENIYOR</code> / <code>CELISIYOR</code> /
-      <code>DESTEKSIZ</code>) ve silme testini zorunlu kılar.
-    </p>
-  </div>
-</div>
-
-<div class="callout warn">
-  <b>Şeffaflık Uyarısı:</b> Deterministik <code>korunum.durum == "GECTI"</code> sonucu anlamın %100
-  korunduğunu garanti etmez. Regex ve biçimbilim tabanlı denetimler örtük anlamsal çelişkileri
-  kaçırabilir; kritik metinlerde <code>--nli</code> ve Katman-2 atomik iddia doğrulaması birlikte
-  uygulanmalıdır.
-</div>
-
-<h2>6. Ampirik Değerlendirme: Sentetik Regresyon ve 2022 Öncesi Kör Derlem</h2>
+<h2><span class="sec-no">5</span>Ölçüm: sentetik skorun yanılttığı yerler</h2>
 <p>
-  Önceki sürümlerdeki yalnızca sentetik testlerden doğan aşırı iyimserliği (<code>F1 = 1,000</code>)
-  gidermek için <code>evals/kor_derlem_olustur.py</code> ile ChatGPT öncesi gerçek Türkçe insan
-  metinleri toplanmıştır: <b>22 Türkçe Vikipedi paragrafı</b> (<code>rvstart=2022-10-31T23:59:59Z</code>,
-  CC BY-SA 4.0) ve <b>12 OpenAlex Türkçe akademik özeti</b> (2015–2021). Karşısına 24 açık ve
-  nötr üsluplu AI paragrafı (<code>notr_istem_ai_ornegi</code>) eklenmiştir.
+  İlk sürümlerde 40 paragraflık sentetik regresyon derleminde (<code>evals/derlem.json</code>)
+  <code>F1 = 1,000</code> elde ediliyordu. Güven verici görünen bu sayı gerçeği yansıtmıyordu;
+  çünkü örneklerin çoğu zaten sözlükteki kalıplarla kurulmuştu. Bunun üzerine
+  <code>evals/kor_derlem_olustur.py</code> betiğiyle ChatGPT öncesi tarihli iki açık kaynaktan
+  34 gerçek Türkçe insan metni toplandı: Türkçe Vikipedi'den 22 paragraf
+  (<code>rvstart=2022-10-31T23:59:59Z</code>, CC BY-SA 4.0) ve OpenAlex'ten 2015–2021 yıllarına
+  ait 12 Türkçe akademik özet. Karşılarına 24 açık ve nötr üsluplu yapay paragraf eklendi.
+  Sonuçlar Tablo 3'tedir.
 </p>
 
-<table>
+<table class="booktabs">
+  <caption>Tablo 3. Sentetik regresyon seti ile 2022 öncesi kör derlem sonuçlarının karşılaştırması.</caption>
   <thead>
     <tr>
-      <th>Değerlendirme Seti</th>
-      <th class="center">Kayıt</th>
-      <th class="center">TP / FP / TN / FN</th>
-      <th class="center">İnsan FPR</th>
-      <th class="center">Precision</th>
-      <th class="center">Recall</th>
-      <th class="center">F1</th>
+      <th>Veri seti</th>
+      <th class="num">Kayıt</th>
+      <th class="ctr">TP / FP / TN / FN</th>
+      <th class="num">İnsan FPR</th>
+      <th class="num">Precision</th>
+      <th class="num">Recall</th>
+      <th class="num">F1</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><code>evals/derlem.json</code> (Sentetik Regresyon)</td>
-      <td class="center">40</td>
-      <td class="center">21 / 0 / 19 / 0</td>
-      <td class="center">0,000</td>
-      <td class="center">1,000</td>
-      <td class="center">1,000</td>
-      <td class="center">1,000</td>
+      <td><code>evals/derlem.json</code> (sentetik)</td>
+      <td class="num">40</td>
+      <td class="ctr">21 / 0 / 19 / 0</td>
+      <td class="num">0,000</td>
+      <td class="num">1,000</td>
+      <td class="num">1,000</td>
+      <td class="num">1,000</td>
     </tr>
     <tr>
-      <td><b><code>evals/kor_derlem.json</code> (2022 Öncesi Kör)</b></td>
-      <td class="center"><b>58</b></td>
-      <td class="center"><b>9 / 1 / 33 / 15</b></td>
-      <td class="center"><b>0,029</b></td>
-      <td class="center"><b>0,900</b></td>
-      <td class="center"><b>0,375</b></td>
-      <td class="center"><b>0,529</b></td>
+      <td><code>evals/kor_derlem.json</code> (kör)</td>
+      <td class="num">58</td>
+      <td class="ctr">9 / 1 / 33 / 15</td>
+      <td class="num">0,029</td>
+      <td class="num">0,900</td>
+      <td class="num">0,375</td>
+      <td class="num">0,529</td>
     </tr>
   </tbody>
 </table>
 
-<h3>Kör Derlem Metrik Görselleştirmesi</h3>
-<table style="border:none;">
-  <tr style="background:none;">
-    <td style="border:none;width:24%;padding:4px 6px;"><b>Kesinlik (Precision)</b></td>
-    <td style="border:none;width:64%;padding:4px 6px;"><div class="bar-track"><div class="bar-fill" style="width:90%"></div></div></td>
-    <td style="border:none;width:12%;padding:4px 6px;text-align:right;"><b>0,900</b></td>
-  </tr>
-  <tr style="background:none;">
-    <td style="border:none;padding:4px 6px;"><b>Doğru Negatif (1−FPR)</b></td>
-    <td style="border:none;padding:4px 6px;"><div class="bar-track"><div class="bar-fill" style="width:97.1%"></div></div></td>
-    <td style="border:none;padding:4px 6px;text-align:right;"><b>0,971</b></td>
-  </tr>
-  <tr style="background:none;">
-    <td style="border:none;padding:4px 6px;"><b>Duyarlılık (Recall)</b></td>
-    <td style="border:none;padding:4px 6px;"><div class="bar-track"><div class="bar-fill muted" style="width:37.5%"></div></div></td>
-    <td style="border:none;padding:4px 6px;text-align:right;"><b>0,375</b></td>
-  </tr>
-  <tr style="background:none;">
-    <td style="border:none;padding:4px 6px;"><b>F1 (Kör Taban)</b></td>
-    <td style="border:none;padding:4px 6px;"><div class="bar-track"><div class="bar-fill" style="width:52.9%"></div></div></td>
-    <td style="border:none;padding:4px 6px;text-align:right;"><b>0,529</b></td>
-  </tr>
-</table>
-
 <p>
-  <b>Log-Odds Aşırı Sözcük Bulguları (Kobak vd., 2025):</b> Gerçek 2022 öncesi insan metinlerinde
-  yalnızca <code>oa_04</code> akademik özeti (<i>"sadece niceliğin değil, aynı zamanda"</i>) tekil
-  yanlış alarm üretmiştir. Buna karşılık <code>derinlemesine</code> sözcüğünün 3 ayrı 2015–2021
-  özetinde geçmesi, v0.5.0'daki <code>P0 → P2</code> kalibrasyonunu ampirik olarak doğrulamıştır.
-  En yüksek aşırı frekanslı (<i>excess</i>) 2-gram adayları: <code>aynı zamanda</code> (z=+3,61),
-  <code>bununla birlikte</code> (z=+2,98), <code>sonuç olarak</code> (z=+2,62) ve <code>kritik bir</code> (z=+2,62).
+  Kör setteki 34 insan metninden yalnızca biri yanlış alarm üretti (<code>oa_04</code>, 2020 tarihli
+  akademik özet; içindeki <i>"sadece niceliğin değil, aynı zamanda"</i> ifadesi <code>P0</code>
+  aldı). Log-odds incelemesi (Kobak vd., 2025) <i>derinlemesine</i> sözcüğünün üç ayrı 2015–2021
+  özetinde geçtiğini gösterdi; bu da onu <code>P0</code>'dan <code>P2</code>'ye indirme kararını
+  doğruladı. Model metinlerinde öne çıkan aşırı frekanslı ikililer ise <i>aynı zamanda</i>
+  (<i>z</i> = +3,61), <i>bununla birlikte</i> (<i>z</i> = +2,98), <i>sonuç olarak</i>
+  (<i>z</i> = +2,62) ve <i>kritik bir</i> (<i>z</i> = +2,62) oldu.
+</p>
+<p>
+  Duyarlılığın 0,375'te kalması şaşırtıcı değil. Kaçan 15 örneğin tamamı 25–42 sözcüklük kısa ve
+  klişesiz paragraflardı. Düşük yanlış alarm önceliğiyle çalışan bir kural tarayıcısı, nötr üsluplu
+  kısa bir AI paragrafını yakalayamaz. Aynı sebeple puanın sıfıra inmesi de yeniden yazımın iyi
+  olduğunu kanıtlamaz. <code>evals/lamp_tr_degerlendir.py</code> (Chakrabarty vd., 2025) otomatik
+  farkı raporlar; ancak son yargı için dört örnek çiftinde insan değerlendirme alanları bilerek
+  boş bırakılmıştır (Tablo 4).
 </p>
 
-<!-- SAYFA 4: API HIZLI KARTI, LAMP-TR VE KAYNAKÇA -->
-<div class="page-break"></div>
+<table class="booktabs">
+  <caption>Tablo 4. LAMP-TR önce/sonra otomatik ölçüm özeti (etiketsiz insan puanı bekleniyor).</caption>
+  <thead>
+    <tr>
+      <th>Kimlik</th>
+      <th>Bağlam</th>
+      <th class="ctr">Önce &rarr; Sonra</th>
+      <th class="num">&Delta; Puan</th>
+      <th class="ctr">MATTR-50</th>
+      <th class="ctr">Korunum</th>
+      <th class="ctr">İnsan</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>lamp_01</code></td><td><code>blog</code></td><td class="ctr">100 &rarr; 0</td><td class="num">&minus;100</td><td class="ctr">0,940 &rarr; 1,000</td><td class="ctr"><code>GECTI</code></td><td class="ctr">bekliyor</td></tr>
+    <tr><td><code>lamp_02</code></td><td><code>teknik</code></td><td class="ctr">36 &rarr; 0</td><td class="num">&minus;36</td><td class="ctr">1,000 &rarr; 1,000</td><td class="ctr"><code>GECTI</code></td><td class="ctr">bekliyor</td></tr>
+    <tr><td><code>lamp_03</code></td><td><code>kurumsal</code></td><td class="ctr">40 &rarr; 0</td><td class="num">&minus;40</td><td class="ctr">0,971 &rarr; 1,000</td><td class="ctr"><code>GECTI</code></td><td class="ctr">bekliyor</td></tr>
+    <tr><td><code>lamp_04</code></td><td><code>sosyal-medya</code></td><td class="ctr">42 &rarr; 0</td><td class="num">&minus;42</td><td class="ctr">0,970 &rarr; 1,000</td><td class="ctr"><code>GECTI</code></td><td class="ctr">bekliyor</td></tr>
+  </tbody>
+</table>
 
-<h2>7. Python API ve CLI Hızlı Kartı</h2>
-<p>Ayrıntılı dönüş şemaları, özel protokoller ve hata türleri için <code>docs/API-REFERANSI.md</code> dosyasına bakınız.</p>
+<h2 style="break-before: page;"><span class="sec-no">6</span>Kısa kullanım ve API özeti</h2>
+<p>
+  Çekirdek <code>pip install -e .</code> ile kurulur; isteğe bağlı olarak
+  <code>.[morph]</code> (Zeyrek) ve <code>.[nli]</code> (<code>transformers</code>,
+  <code>torch</code>) ekstraları eklenebilir. Tüm dönüş şemaları, protokol tanımları ve çıkış
+  kodları <code>docs/API-REFERANSI.md</code> dosyasındadır.
+</p>
 
-<pre>from tr_unslop import analiz_et, korunum_dogrula, stilometri_tara
+<pre>from tr_unslop import analiz_et, korunum_dogrula
 
-# 1. Tam analiz (kalıp + yapı/TDK + ritim + stilometri)
-rapor = analiz_et("Günümüzün hızla değişen dünyasında kritik bir rol oynuyor.", baglam="blog")
+rapor = analiz_et("Bu araç önemli bir dönüm noktası olabilir.", baglam="blog")
 print(rapor["slop_puani"], rapor["derece"], rapor["metrikler"]["mattr_50"])
 
-# 2. Olgusal korunum kontrolü (+ isteğe bağlı biçimbilim ve NLI)
 kor = korunum_dogrula(
-    orijinal="Parolayı değiştirme. Yanıt süresi 14 dakika.",
-    duzenlenmis="Parolayı değiştir. Yanıt süresi 14 saat.",
-    bicimbilim=False,   # True -> ZeyrekCozumleyici ([morph])
-    nli=False,          # True -> SummaC-ZS mDeBERTa ([nli])
+    "Parolayı değiştirme. Yanıt süresi 14 dakika.",
+    "Parolayı değiştir. Yanıt süresi 14 saat.",
+    bicimbilim=False,   # True -&gt; ZeyrekCozumleyici
+    nli=False,          # True -&gt; SummaC-ZS mDeBERTa
 )
 print(kor["durum"], kor["uyarilar"])</pre>
 
-<table>
-  <thead>
-    <tr>
-      <th style="width:43%">CLI Komutu</th>
-      <th style="width:57%">Amaç</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr><td><code>tr-unslop --dosya girdi.txt --baglam blog</code></td><td>Tek dosyayı bağlama göre Markdown raporla analiz eder</td></tr>
-    <tr><td><code>tr-unslop --dosya a.txt --format json</code></td><td>Otomasyon ve CI için yapısal JSON çıktısı üretir</td></tr>
-    <tr><td><code>tr-unslop --kati yazi1.md yazi2.md</code></td><td>Çoklu dosya / <code>pre-commit</code> kapısı (hata varsa çıkış kodu <code>1</code>)</td></tr>
-    <tr><td><code>tr-unslop --dosya yeni.txt --karsilastir eski.txt --kati</code></td><td>Slop eşiği ve Tier-0 korunum kontrolünü birlikte koşar</td></tr>
-    <tr><td><code>... --bicimbilim --nli --nli-model &lt;ad&gt;</code></td><td>İsteğe bağlı Zeyrek biçimbilim ve SummaC-ZS NLI katmanlarını açar</td></tr>
-  </tbody>
-</table>
+<p class="noindent">
+  Komut satırında tek dosya (<code>tr-unslop --dosya metin.md --baglam blog</code>), JSON çıktı
+  (<code>--format json</code>), çoklu dosya CI/<code>pre-commit</code> kapısı
+  (<code>tr-unslop --kati a.md b.md</code>) ve korunum karşılaştırması
+  (<code>--karsilastir eski.txt --kati</code>) desteklenir. Paket <code>.pre-commit-hooks.yaml</code>
+  ve Trusted Publishing iş akışıyla birlikte gelir; <code>tests/</code> altında 34 birim testi
+  koşar.
+</p>
 
-<h3>LAMP-TR Önce/Sonra Değerlendirme Özeti (Chakrabarty vd., CHI 2025)</h3>
-<table>
-  <thead>
-    <tr>
-      <th>ID</th>
-      <th>Bağlam</th>
-      <th class="center">Önce → Sonra</th>
-      <th class="center">Δ Puan</th>
-      <th class="center">MATTR-50</th>
-      <th class="center">Korunum</th>
-      <th class="center">İnsan Kör Puanı</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr><td><code>lamp_01</code></td><td><code>blog</code></td><td class="center">100 → 0</td><td class="center">−100</td><td class="center">0,940 → 1,000</td><td class="center"><span class="badge ok">GECTI</span></td><td class="center">bekliyor</td></tr>
-    <tr><td><code>lamp_02</code></td><td><code>teknik</code></td><td class="center">36 → 0</td><td class="center">−36</td><td class="center">1,000 → 1,000</td><td class="center"><span class="badge ok">GECTI</span></td><td class="center">bekliyor</td></tr>
-    <tr><td><code>lamp_03</code></td><td><code>kurumsal</code></td><td class="center">40 → 0</td><td class="center">−40</td><td class="center">0,971 → 1,000</td><td class="center"><span class="badge ok">GECTI</span></td><td class="center">bekliyor</td></tr>
-    <tr><td><code>lamp_04</code></td><td><code>sosyal-medya</code></td><td class="center">42 → 0</td><td class="center">−42</td><td class="center">0,970 → 1,000</td><td class="center"><span class="badge ok">GECTI</span></td><td class="center">bekliyor</td></tr>
-  </tbody>
-</table>
-
-<h2>8. Seçilmiş Bilimsel Kaynakça</h2>
-<ol class="ref-list">
-  <li>Kobak, D., González-Márquez, R., Horvát, E.-Á., &amp; Lause, J. (2025). <i>Delving into LLM-assisted writing in biomedical publications through excess vocabulary.</i> Science Advances, 11(27). DOI: 10.1126/sciadv.adt3813 · arXiv:2406.07016.</li>
-  <li>Liang, W., Yuksekgonul, M., Mao, Y., Wu, E., &amp; Zou, J. (2023). <i>GPT detectors are biased against non-native English writers.</i> Patterns. arXiv:2304.02819.</li>
-  <li>Liang, W. vd. (2024). <i>Mapping the Increasing Use of LLMs in Scientific Papers.</i> arXiv:2404.01268.</li>
-  <li>Chakrabarty, T., Laban, P., Agarwal, D., Muresan, S., &amp; Wu, C.-S. (2024). <i>Art or Artifice? Large Language Models and the False Promise of Creativity.</i> CHI 2024. arXiv:2309.14556.</li>
-  <li>Chakrabarty, T. vd. (2025). <i>Can AI writing be salvaged? Mitigating Idiosyncrasies and Improving Human-AI Alignment in the Writing Process through Edits.</i> CHI 2025. arXiv:2409.14509.</li>
-  <li>Sourati, Z., Ziabari, A. S., &amp; Dehghani, M. (2025). <i>The Homogenizing Effect of Large Language Models on Human Expression and Thought.</i> arXiv:2508.01491.</li>
-  <li>Mitchell, E., Lee, Y., Khazatsky, A., Manning, C. D., &amp; Finn, C. (2023). <i>DetectGPT: Zero-Shot Machine-Generated Text Detection using Probability Curvature.</i> arXiv:2301.11305.</li>
-  <li>Bao, G., Zhao, Y., Teng, Z., Yang, L., &amp; Zhang, Y. (2024). <i>Fast-DetectGPT: Efficient Zero-Shot Detection of Machine-Generated Text via Conditional Probability Curvature.</i> arXiv:2310.05130.</li>
-  <li>Hans, A. vd. (2024). <i>Spotting LLMs With Binoculars: Zero-Shot Detection of Machine-Generated Text.</i> arXiv:2401.12070.</li>
-  <li>Macko, D. vd. (2023). <i>MULTITuDE: Large-Scale Multilingual Machine-Generated Text Detection Benchmark.</i> arXiv:2310.13606.</li>
-  <li>Wang, Y. vd. (2024). <i>M4GT-Bench: Evaluation Benchmark for Black-Box Machine-Generated Text Detection.</i> arXiv:2402.11175.</li>
-  <li>Ozdemir, O. (2026). <i>From Perceptions To Evidence: Detecting AI-Generated Content In Turkish News Media With A Fine-Tuned Bert Classifier.</i> arXiv:2602.13504.</li>
-  <li>Min, S., Krishna, K., Lyu, X., Lewis, M., Yih, W., Koh, P. W., Iyyer, M., Zettlemoyer, L., &amp; Hajishirzi, H. (2023). <i>FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation.</i> EMNLP 2023. arXiv:2305.14251.</li>
-  <li>Zha, Y., Yang, Y., Li, R., &amp; Hu, Z. (2023). <i>AlignScore: Evaluating Factual Consistency with a Unified Alignment Function.</i> ACL 2023. arXiv:2305.16739.</li>
-  <li>Laban, P., Schnabel, T., Bennett, P. N., &amp; Hearst, M. A. (2022). <i>SummaC: Re-Visiting NLI-based Models for Inconsistency Detection in Summarization.</i> TACL. arXiv:2111.09525.</li>
-  <li>Çöltekin, Ç. (2010). <i>A Freely Available Morphological Analyzer for Turkish (TRmorph).</i> LREC 2010.</li>
-  <li>Türk, U. vd. (2022). <i>Resources for Turkish Dependency Parsing: Introducing the BOUN Treebank and the BoAT Annotation Tool.</i> Language Resources and Evaluation, 56(1), 259–307.</li>
+<h2><span class="sec-no">7</span>Kaynakça</h2>
+<ol class="refs">
+  <li>Bao, G., Zhao, Y., Teng, Z., Yang, L. ve Zhang, Y. (2024). Fast-DetectGPT: Efficient Zero-Shot Detection of Machine-Generated Text via Conditional Probability Curvature. arXiv:2310.05130.</li>
+  <li>Chakrabarty, T., Laban, P., Agarwal, D., Muresan, S. ve Wu, C.-S. (2024). Art or Artifice? Large Language Models and the False Promise of Creativity. CHI 2024. arXiv:2309.14556.</li>
+  <li>Chakrabarty, T. vd. (2025). Can AI writing be salvaged? Mitigating Idiosyncrasies and Improving Human-AI Alignment in the Writing Process through Edits. CHI 2025. arXiv:2409.14509.</li>
+  <li>Çöltekin, Ç. (2010). A Freely Available Morphological Analyzer for Turkish (TRmorph). LREC 2010.</li>
+  <li>Hans, A. vd. (2024). Spotting LLMs With Binoculars: Zero-Shot Detection of Machine-Generated Text. arXiv:2401.12070.</li>
+  <li>Kobak, D., González-Márquez, R., Horvát, E.-Á. ve Lause, J. (2025). Delving into LLM-assisted writing in biomedical publications through excess vocabulary. <i>Science Advances</i>, 11(27). doi:10.1126/sciadv.adt3813.</li>
+  <li>Laban, P., Schnabel, T., Bennett, P. N. ve Hearst, M. A. (2022). SummaC: Re-Visiting NLI-based Models for Inconsistency Detection in Summarization. <i>TACL</i>. arXiv:2111.09525.</li>
+  <li>Liang, W., Yuksekgonul, M., Mao, Y., Wu, E. ve Zou, J. (2023). GPT detectors are biased against non-native English writers. <i>Patterns</i>. arXiv:2304.02819.</li>
+  <li>Liang, W. vd. (2024). Mapping the Increasing Use of LLMs in Scientific Papers. arXiv:2404.01268.</li>
+  <li>Macko, D. vd. (2023). MULTITuDE: Large-Scale Multilingual Machine-Generated Text Detection Benchmark. arXiv:2310.13606.</li>
+  <li>Min, S. vd. (2023). FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation. EMNLP 2023. arXiv:2305.14251.</li>
+  <li>Mitchell, E., Lee, Y., Khazatsky, A., Manning, C. D. ve Finn, C. (2023). DetectGPT: Zero-Shot Machine-Generated Text Detection using Probability Curvature. arXiv:2301.11305.</li>
+  <li>Ozdemir, O. (2026). From Perceptions To Evidence: Detecting AI-Generated Content In Turkish News Media With A Fine-Tuned Bert Classifier. arXiv:2602.13504.</li>
+  <li>Sourati, Z., Ziabari, A. S. ve Dehghani, M. (2025). The Homogenizing Effect of Large Language Models on Human Expression and Thought. arXiv:2508.01491.</li>
+  <li>Türk, U. vd. (2022). Resources for Turkish Dependency Parsing: Introducing the BOUN Treebank and the BoAT Annotation Tool. <i>Language Resources and Evaluation</i>, 56(1), 259–307.</li>
+  <li>Wang, Y. vd. (2024). M4GT-Bench: Evaluation Benchmark for Black-Box Machine-Generated Text Detection. arXiv:2402.11175.</li>
+  <li>Zha, Y., Yang, Y., Li, R. ve Hu, Z. (2023). AlignScore: Evaluating Factual Consistency with a Unified Alignment Function. ACL 2023. arXiv:2305.16739.</li>
 </ol>
 
-<div class="callout" style="margin-top:12px;">
-  <b>Atıf ve Yeniden Üretim:</b> BibTeX kayıtları <code>docs/referanslar.bib</code> ve yazılım atıf bilgisi
-  <code>CITATION.cff</code> dosyasında yer alır. Bu PDF <code>python docs/teknik_rapor_uret.py</code> komutuyla
-  sıfır harici Python bağımlılığı kullanılarak yeniden üretilebilir.
+<div class="foot-line">
+  BibTeX kayıtları <code>docs/referanslar.bib</code> ve yazılım atıf bilgisi <code>CITATION.cff</code>
+  dosyasındadır. Bu PDF <code>python docs/teknik_rapor_uret.py</code> ile yeniden üretilir.
 </div>
 
 </body>

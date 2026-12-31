@@ -6,7 +6,7 @@ Blog, sosyal medya, teknik doküman, kurumsal yazı, akademik metin ve edebî an
 
 ## Dokümantasyon ve Kaynaklar
 
-- **PDF Teknik Rapor (A4):** [docs/tr-unslop-teknik-rapor.pdf](docs/tr-unslop-teknik-rapor.pdf) (mimari SVG diyagramı, puanlama formülleri, ampirik sonuçlar ve kaynakça)
+- **PDF Teknik Not (A4):** [docs/tr-unslop-teknik-rapor.pdf](docs/tr-unslop-teknik-rapor.pdf) (4 sayfa, monokrom LaTeX/`booktabs` düzeni, mimari diyagramı, kör ölçüm sonuçları ve kaynakça)
 - **GitHub Docs Merkezi:** [docs/README.md](docs/README.md)
 - **Nasıl Çalışır?:** [docs/NASIL-CALISIR.md](docs/NASIL-CALISIR.md)
 - **Python API ve CLI Referansı:** [docs/API-REFERANSI.md](docs/API-REFERANSI.md)
