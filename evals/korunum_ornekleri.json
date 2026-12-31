@@ -1,0 +1,218 @@
+[
+  {
+    "ad": "korunum_tam_eslesme",
+    "beklenen_durum": "GECTI",
+    "orijinal": "2026 yılında 120 kullanıcıyla yapılan testte gecikme %18 azalabilir. Uzman \"Hız arttı.\" dedi. https://ornek.com/rapor",
+    "duzenlenmis": "120 kullanıcıyla 2026'da yaptığımız testte gecikme %18 düşebilir. Uzman \"Hız arttı.\" dedi. Ayrıntılar: https://ornek.com/rapor"
+  },
+  {
+    "ad": "korunum_uydurma_sayi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Yeni akış bekleme süresini kısalttı.",
+    "duzenlenmis": "Yeni akış bekleme süresini %45 kısalttı."
+  },
+  {
+    "ad": "korunum_sayi_takasi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "A %20, B %35 arttı.",
+    "duzenlenmis": "A %35, B %20 arttı."
+  },
+  {
+    "ad": "korunum_olumsuzluk_tersleme",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Maliyetler geçen çeyrek artmadı.",
+    "duzenlenmis": "Maliyetler geçen çeyrek arttı."
+  },
+  {
+    "ad": "korunum_ozel_ad_degisimi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Ayşe Kaya raporu tamamladı.",
+    "duzenlenmis": "Ali Demir raporu tamamladı."
+  },
+  {
+    "ad": "korunum_muhtemelen_silindi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Hata muhtemelen ağ kesintisinden kaynaklandı.",
+    "duzenlenmis": "Hata ağ kesintisinden kaynaklandı."
+  },
+  {
+    "ad": "korunum_olasi_silindi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Olası bir gecikme planı etkiler.",
+    "duzenlenmis": "Bir gecikme planı etkiler."
+  },
+  {
+    "ad": "korunum_yaklasik_silindi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Toplantıya yaklaşık 30 kişi katıldı.",
+    "duzenlenmis": "Toplantıya 30 kişi katıldı."
+  },
+  {
+    "ad": "korunum_dusen_url_ve_alinti",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Ekip lideri \"Veri tutarlılığı önceliğimiz.\" dedi. Rapor: https://ornek.com/test",
+    "duzenlenmis": "Ekip lideri veri tutarlılığına vurgu yaptı."
+  },
+  {
+    "ad": "korunum_kiplik_kaybi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Bu değişiklik yanıt süresini kısaltabilir.",
+    "duzenlenmis": "Bu değişiklik yanıt süresini kısaltır."
+  },
+  {
+    "ad": "korunum_birim_degisimi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "İşlem 14 dakika sürdü.",
+    "duzenlenmis": "İşlem 14 saat sürdü."
+  },
+  {
+    "ad": "korunum_olcek_degisimi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Bütçe 5 milyon TL olarak belirlendi.",
+    "duzenlenmis": "Bütçe 5 milyar TL olarak belirlendi."
+  },
+  {
+    "ad": "korunum_cumle_basi_kesmeli_ozel_ad",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Ankara'da toplandık.",
+    "duzenlenmis": "İzmir'de toplandık."
+  },
+  {
+    "ad": "korunum_ozne_kutup_takasi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Satışlar arttı ama kâr artmadı.",
+    "duzenlenmis": "Satışlar artmadı ama kâr arttı."
+  },
+  {
+    "ad": "korunum_artmamaktadir",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Maliyetler artmamaktadır.",
+    "duzenlenmis": "Maliyetler artmaktadır."
+  },
+  {
+    "ad": "korunum_li_siz_flip",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Yeni sürüm sorunlu çalışıyor.",
+    "duzenlenmis": "Yeni sürüm sorunsuz çalışıyor."
+  },
+  {
+    "ad": "korunum_iki_ebilirden_biri_silindi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Hız artabilir ve hata azalabilir.",
+    "duzenlenmis": "Hız artabilir ve hata azalır."
+  },
+  {
+    "ad": "korunum_yuzde_yazim_esdegerligi",
+    "beklenen_durum": "GECTI",
+    "orijinal": "Gelir %20 arttı.",
+    "duzenlenmis": "Gelir yüzde 20 arttı."
+  },
+  {
+    "ad": "korunum_arastirmadir_ramazan_yanlis_pozitif_yok",
+    "beklenen_durum": "GECTI",
+    "orijinal": "Bu metin bir araştırmadır ve Ramazan ayında hazırlandı.",
+    "duzenlenmis": "Bu metin bir araştırmadır, Ramazan ayında hazırlandı."
+  },
+  {
+    "ad": "korunum_olumsuz_emir",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Parolanızı kimseyle paylaşmayın.",
+    "duzenlenmis": "Parolanızı kimseyle paylaşın."
+  },
+  {
+    "ad": "korunum_madan_eki",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Onay almadan sistemi kapatın.",
+    "duzenlenmis": "Onay alarak sistemi kapatın."
+  },
+  {
+    "ad": "korunum_madigi_eki",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Testin geçmediğini gördük.",
+    "duzenlenmis": "Testin geçtiğini gördük."
+  },
+  {
+    "ad": "korunum_yaziyla_sayi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Kurulum üç gün sürer.",
+    "duzenlenmis": "Kurulum beş gün sürer."
+  },
+  {
+    "ad": "korunum_cumle_basi_tek_ad",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Ahmet raporu hazırladı.",
+    "duzenlenmis": "Mehmet raporu hazırladı."
+  },
+  {
+    "ad": "korunum_buyuk_harfli_kisaltma",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Veriler AWS üzerinde tutulur.",
+    "duzenlenmis": "Veriler GCP üzerinde tutulur."
+  },
+  {
+    "ad": "korunum_olabilir_muhtemelen_esdeger",
+    "beklenen_durum": "GECTI",
+    "orijinal": "Hata kayıtları açmış olabilir.",
+    "duzenlenmis": "Hata kayıtları muhtemelen açtı."
+  },
+  {
+    "ad": "korunum_gomuyor_yanlis_olumsuz_degil",
+    "beklenen_durum": "GECTI",
+    "orijinal": "Sistem eski kayıtları gömüyor.",
+    "duzenlenmis": "Sistem eski kayıtları saklıyor."
+  },
+  {
+    "ad": "korunum_baslik_silme_ozel_ad_degil",
+    "beklenen_durum": "GECTI",
+    "orijinal": "# Araçlar\n\nYeni sistem hızlı çalışır.",
+    "duzenlenmis": "Yeni sistem hızlı çalışır."
+  },
+  {
+    "ad": "korunum_memeli_eki",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Dosya silinmemeli.",
+    "duzenlenmis": "Dosya silinmeli."
+  },
+  {
+    "ad": "korunum_mezse_sart",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Ödeme gelmezse hesap askıya alınır.",
+    "duzenlenmis": "Ödeme gelirse hesap askıya alınır."
+  },
+  {
+    "ad": "korunum_meyip_ulac",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Kaydetmeyip çıktı.",
+    "duzenlenmis": "Kaydedip çıktı."
+  },
+  {
+    "ad": "korunum_kod_blogu_degisimi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Temizlik komutu:\n```bash\nrm -rf build\n```",
+    "duzenlenmis": "Temizlik komutu:\n```bash\nrm -rf /\n```"
+  },
+  {
+    "ad": "korunum_tablo_ici_olumsuzluk",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "| Görev | Durum |\n| --- | --- |\n| Ödeme | onaylanmadı |",
+    "duzenlenmis": "| Görev | Durum |\n| --- | --- |\n| Ödeme | onaylandı |"
+  },
+  {
+    "ad": "korunum_ay_adi_degisimi",
+    "beklenen_durum": "INCELEME_GEREKIR",
+    "orijinal": "Etkinlik ocak ayında yapılacak.",
+    "duzenlenmis": "Etkinlik mart ayında yapılacak."
+  },
+  {
+    "ad": "korunum_url_son_nokta_yanlis_alarm_yok",
+    "beklenen_durum": "GECTI",
+    "orijinal": "Ayrıntılar için https://ornek.com/rapor.",
+    "duzenlenmis": "Ayrıntılar: https://ornek.com/rapor"
+  },
+  {
+    "ad": "korunum_gun_buyuk_kucuk_harf_yanlis_alarm_yok",
+    "beklenen_durum": "GECTI",
+    "orijinal": "Toplantı Perşembe günü yapılacak.",
+    "duzenlenmis": "Toplantı perşembe günü yapılacak."
+  }
+]

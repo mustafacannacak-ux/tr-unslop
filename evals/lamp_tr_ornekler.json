@@ -1,0 +1,54 @@
+[
+  {
+    "id": "lamp_01",
+    "baglam": "blog",
+    "once": "Günümüzün hızla değişen dünyasında üretken yapay zekâ, içerik üretiminde kritik bir rol oynamaktadır!\n\nBu araçlar sadece hız sağlamakla kalmıyor, aynı zamanda yaratıcılık konusunda da geniş bir yelpaze sunarak âdeta bir dönüm noktası oluşturuyor. Öte yandan, bu bağlamda derinlemesine düşünüldüğünde kalitenin korunması büyük önem taşımaktadır — unutmamak gerekir ki herşey doğru kullanımla başlar, ve sonuç olarak fark yaratan içerikler ortaya çıkar.",
+    "sonra": "Üretken yapay zekâ içerik üretimini hızlandırıyor ve yaratıcılık tarafında farklı seçenekler sunuyor.\n\nYine de kaliteyi korumak önemli. Doğru kullanıldığında iyi içerikler üretmeye yardımcı olur.",
+    "insan_degerlendirme": {
+      "akicilik": null,
+      "dogallik": null,
+      "anlam_sadakati": null,
+      "ton_uyumu": null,
+      "not": "Kör insan değerlendirmesi için boş bırakıldı (1-5 arası puanlayın)."
+    }
+  },
+  {
+    "id": "lamp_02",
+    "baglam": "teknik",
+    "once": "Bu mimari karar, dağıtık sistemimizin ölçeklenebilirliği açısından büyük önem taşımaktadır. Söz konusu önbellek katmanı sadece gecikmeyi azaltmakla kalmıyor, aynı zamanda veritabanı üzerindeki yükü de önemli ölçüde hafifletiyor. Unutmamak gerekir ki Redis kümesi 14 milisaniye ortalama yanıt süresiyle çalışmaktadır.",
+    "sonra": "Bu mimari karar dağıtık sistemin ölçeklenmesini kolaylaştırır. Önbellek katmanı gecikmeyi düşürür ve veritabanı yükünü azaltır. Redis kümesinin ortalama yanıt süresi 14 milisaniye.",
+    "insan_degerlendirme": {
+      "akicilik": null,
+      "dogallik": null,
+      "anlam_sadakati": null,
+      "ton_uyumu": null,
+      "not": "Kör insan değerlendirmesi için boş bırakıldı (1-5 arası puanlayın)."
+    }
+  },
+  {
+    "id": "lamp_03",
+    "baglam": "kurumsal",
+    "once": "Dijital dönüşüm yolculuğumuzda müşteri deneyimini iyileştirmek kritik bir rol oynamaktadır. Bu bağlamda yeni destek hattımız sadece yanıt süresini kısaltmakla kalmayıp, aynı zamanda ilk temasta çözüm oranını %68 seviyesine çıkarmıştır. Sonuç olarak sürdürülebilir bir büyüme hedefliyoruz.",
+    "sonra": "Müşteri deneyimini iyileştirmek önceliklerimiz arasında. Yeni destek hattıyla yanıt süresi kısaldı; ilk temasta çözüm oranı %68'e çıktı. Hedefimiz bu ivmeyi kalıcı büyümeye çevirmek.",
+    "insan_degerlendirme": {
+      "akicilik": null,
+      "dogallik": null,
+      "anlam_sadakati": null,
+      "ton_uyumu": null,
+      "not": "Kör insan değerlendirmesi için boş bırakıldı (1-5 arası puanlayın)."
+    }
+  },
+  {
+    "id": "lamp_04",
+    "baglam": "sosyal-medya",
+    "once": "🚀 Büyük heyecanla paylaşıyoruz! Günümüzün hızla değişen dünyasında açık kaynak topluluğuna ışık tutan yeni aracımız burada. Bu araç sadece hata yakalamakla kalmıyor, aynı zamanda metinlere değer katıyor. Siz bu konuda ne düşünüyorsunuz? Yorumlarda buluşalım!",
+    "sonra": "Açık kaynak yeni aracımız yayında. Türkçe metinlerdeki yapay kalıpları ve yazım hatalarını yakalayıp sadeleştirme önerileri sunuyor. Deneyip gördüğünüz eksikleri yazabilirsiniz.",
+    "insan_degerlendirme": {
+      "akicilik": null,
+      "dogallik": null,
+      "anlam_sadakati": null,
+      "ton_uyumu": null,
+      "not": "Kör insan değerlendirmesi için boş bırakıldı (1-5 arası puanlayın)."
+    }
+  }
+]

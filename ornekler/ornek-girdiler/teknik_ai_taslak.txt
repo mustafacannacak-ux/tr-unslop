@@ -1,0 +1,11 @@
+Bu dokümanda önbellekleme mimarisi kapsamlı bir şekilde ele alınmaktadır.
+
+Veritabanı yükünün azaltılması için uç noktadan gelen isteklerin kusursuz bir şekilde yönlendirilmesinin sağlanması gerekmektedir. Bu çalışma ekibimiz tarafından gerçekleştirilmiştir ve gecikme süresini %38 oranında düşürebilir.
+
+- **Hız:** Yanıt süreleri düşmektedir.
+- **Güvenilirlik:** Hata oranları azalmaktadır.
+- **Ölçeklenebilirlik:** Trafik artışına uyum sağlamaktadır.
+
+```python
+cache.set("kullanici:42", veri, ttl=300)
+```
