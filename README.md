@@ -66,7 +66,7 @@ Belirtmezseniz `genel` kullanılır.
 
 ## Ne yapmaz?
 
-- **Yapay zekâ dedektörü değildir.** Metni kimin yazdığını söylemez, yalnızca kalıpları gösterir. Birini suçlamak veya not vermek için kullanmayın.
+- **Yapay zekâ dedektörü değildir.** Yazarı tahmin etmez, yapay duran kalıpları gösterir. Birini suçlamak veya not vermek için kullanmayın.
 - **Kısa ve sade yapay zekâ metinlerini kaçırır.** Klişe yoksa bulacak bir şey de yoktur.
 - **Anlamın korunduğunu garanti etmez.** Kontrol sayı, isim ve olumsuzluk gibi somut değişiklikleri yakalar. Son okumayı siz yapın.
 
@@ -90,7 +90,14 @@ Araç, insan metnine haksız uyarı vermemeyi öncelik alır. Kalıplardan biri 
 
 Yapay zekâ metinlerinde sık gördüğünüz bir kalıp mı var? [Yeni kalıp önerin](https://github.com/mustafacannacak-ux/tr-unslop/issues/new?template=yeni-ai-kalibi.yml).
 
-Şu iki açık kaynak projeden ilham aldık: [theclaymethod/unslop](https://github.com/theclaymethod/unslop) ve [yucezerey/turkish-anti-ai-skill](https://github.com/yucezerey/turkish-anti-ai-skill).
+## Teşekkür
+
+Bu proje iki açık kaynak çalışmanın üzerine kuruldu:
+
+- [yucezerey/turkish-anti-ai-skill](https://github.com/yucezerey/turkish-anti-ai-skill) (Yüce Zerey, MIT): Türkçe cümle yapısı ve TDK yazım kuralları, yazı türüne göre ayar yaklaşımı ve bazı tarama kuralları bu projeden uyarlandı.
+- [theclaymethod/unslop](https://github.com/theclaymethod/unslop) (MIT): tarayıcı ile yeniden yazımı ayırma, alıntılara dokunmama ve anlam koruma denetimi fikirleri bu projeden geldi.
+
+Lisans bildirimleri [THIRD_PARTY_NOTICES.md](https://github.com/mustafacannacak-ux/tr-unslop/blob/main/THIRD_PARTY_NOTICES.md) dosyasında.
 
 ## Lisans
 

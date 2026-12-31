@@ -40,6 +40,9 @@ Changelog = "https://github.com/mustafacannacak-ux/tr-unslop/blob/main/CHANGELOG
 [project.scripts]
 tr-unslop = "tr_unslop.cli:main"
 
+[tool.setuptools]
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+
 [tool.setuptools.packages.find]
 include = ["tr_unslop*"]
 

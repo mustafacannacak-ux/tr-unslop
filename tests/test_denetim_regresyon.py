@@ -128,7 +128,7 @@ P0_VAKALARI = [
     ("Bu çalışma konuya ışık tutmaktadır.", True),
     ("Bu rapor sürece ışık tutmayı amaçlıyor.", True),
     ("Fenerle ışık tuttu ve yolu buldu.", False),
-    ("Hız kazandırmakla kalmaz, aynı zamanda maliyeti düşürür.", True),
+    ("Süreyi kısaltmakla kalmaz, aynı zamanda hataları azaltır.", True),
 ]
 
 

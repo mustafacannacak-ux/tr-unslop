@@ -69,6 +69,10 @@ TDK_YAZIM_HATALARI: list[tuple[str, str, str, str]] = [
 ]
 
 
+# Çevresine virgül gelmeyen bağlaçlar (TDK)
+_VE_GRUBU = r"\b(?:" + "|".join(("ve", "veya", "yahut")) + r")\b"
+
+
 def _uclu_liste_say(metin: str) -> int:
     virgullu = re.findall(
         rf"\b[{TR_KUCUK_HARF}]{{4,}},\s+[{TR_KUCUK_HARF}]{{4,}}\s+ve\s+[{TR_KUCUK_HARF}]{{4,}}\b",
@@ -301,7 +305,7 @@ def yapi_tara(metin: str, baglam: str = "genel") -> list[dict[str, object]]:
                 "uclu_liste_otomatizmi",
                 f"{uclu_sayisi} üçlü grup",
                 f"Tekrarlanan üçlü liste kalıbı ({uclu_sayisi} kez).",
-                "Her fikri üçe tamamlama; gerçekte kaç öge varsa o kadarını yaz.",
+                "Üçüncü ögeyi yalnızca söyleyecek yeni bir şey varsa ekle.",
                 tekrar=1,
             )
         )
@@ -378,7 +382,7 @@ def yapi_tara(metin: str, baglam: str = "genel") -> list[dict[str, object]]:
 
     # 9. [TDK] 've / veya / yahut' öncesi veya sonrası virgül
     virgul_ve_esl = list(
-        re.finditer(r",\s*(?:ve|veya|yahut)\b|\b(?:ve|veya|yahut)\s*,", alintisiz, flags=re.IGNORECASE)
+        re.finditer(rf",\s*{_VE_GRUBU}|{_VE_GRUBU}\s*,", alintisiz, flags=re.IGNORECASE)
     )
     if virgul_ve_esl:
         bulgular.append(

@@ -4,12 +4,12 @@ Bu belge `tr-unslop`'un neden ve nasıl tasarlandığını açıklar.
 
 ## Kimlik
 
-`tr-unslop`, Türkçe metinlerdeki yapay zekâ izlerini, çeviri kokusunu ve TDK hatalarını tespit edip onaran açık kaynak bir **Agent Skill + sıfır bağımlılıklı Python tarayıcı** paketidir. Sunucu, veritabanı veya harici API gerektirmez; herhangi bir ajanın ya da geliştiricinin terminalinde doğrudan çalışır.
+`tr-unslop`, Türkçe yazıda yapay duran kalıpları, çeviri kokusunu ve TDK hatalarını bulan, düzeltmeyi yapan ajanı da denetleyen açık kaynak bir **Agent Skill + sıfır bağımlılıklı Python tarayıcı** paketidir. Sunucu, veritabanı veya harici API gerektirmez; herhangi bir ajanın ya da geliştiricinin terminalinde doğrudan çalışır.
 
 ## İki Kanatlı Denge (%70 Temizlik / %30 Yeniden Kurulum)
 
 - **Sol kanat (deterministik temizlik):** `tr_unslop/` altındaki Python tarayıcıları ucuz, hızlı, tekrarlanabilir ve CI dostudur. Kalıp, yapı/TDK, ritim ve deterministik korunum kontrollerini nesnel kurallarla ölçer.
-- **Sağ kanat (editoryal yeniden kurulum):** Dil modeli, `presets/` ve `references/` rehberlerini okuyarak Türkçenin sola dallanma, ulaç ve vurgu yuvası gibi deterministik kurallarla tek başına çözülemeyen katmanlarını onarır.
+- **Sağ kanat (editoryal yeniden kurulum):** Dil modeli, `presets/` ve `references/` rehberlerini okuyarak cümle kuruluşu, eylemlerin bağlanması ve vurgu gibi deterministik kurallarla tek başına çözülemeyen katmanlarını onarır.
 - Sağ kanat her zaman sol kanadın denetimi altındadır: yeniden yazım sonucunda yeni bir AI-slop kalıbı girmesi veya olgu kaybı oluşması başarısızlık sayılır.
 
 ## Anayasal Değerlendirme (Eval) İlkesi

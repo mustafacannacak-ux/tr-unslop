@@ -13,7 +13,7 @@
 - **Yalnızca doğrulanmış kusurlara dokun.** `temizle` modunda kusursuz cümleleri **harfiyen (bayt-bayt)** olduğu gibi bırak.
 - Bulgu yoksa metni değiştirmeden aynen döndür.
 - **Sayı, tarih, özel ad, URL, kod bloğu, doğrudan alıntı, kaynak/atıf, olumsuzluk kutbu ve kiplik (`-ebilir`, `muhtemelen`, `olası`, `yaklaşık`, `görünüyor`)** kesinlikle korunur.
-- Klişeyi silince yerine somut veri gerekiyorsa ve kaynakta yoksa veri uydurma; ya yalın söyle ya da `[SOMUT VERİ: ...]` yer tutucusu bırak.
+- Kaynakta olmayan veriyi ekleme. Eksik bilgi okur için önemliyse `[SOMUT VERİ: ...]` yaz, değilse cümleyi yalın bırak.
 - İkame kelime tiki geliştirme: *"kritik bir rol oynuyor"* silinirken yerine otomatik olarak *"hayati önem taşıyor"* yazma; çoğu zaman doğrudan fiil en temiz çözümdür.
 
 ## 3. Zorunlu Doğrulama (Tier-0)

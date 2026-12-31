@@ -10,7 +10,7 @@ metadata:
 
 # tr-unslop
 
-Türkçe metinlerdeki yapay zekâ izlerini, çeviri kokusunu, stilometrik tekdüzeleşmeyi ve TDK hatalarını **bağlama (register) duyarlı** olarak temizleyen, **deterministik Python tarayıcıları + editoryal yeniden kurulum** mimarili açık kaynak Agent Skill.
+Türkçe yazıda yapay duran kalıpları, çeviri kokusunu, stilometrik tekdüzeleşmeyi ve TDK hatalarını **bağlama (register) duyarlı** olarak temizleyen, **deterministik Python tarayıcıları + editoryal yeniden kurulum** mimarili açık kaynak Agent Skill.
 
 İşleme başlamadan önce ilgili komutu (`references/komutlar/`) ve bağlam profilini (`presets/`) aç. Tüm düzenleme ve onarımlarda [çekirdek sözleşme](references/cekirdek-sozlesme.md) geçerlidir.
 
@@ -38,7 +38,7 @@ Her Türkçe metin aynı üslupla yazılmaz. Önce uygun profili seç:
 ## Referans Haritası
 
 - Sözlük (Katman 1–3 AI-Türkçesi ve çeviri kalıpları): [references/ai-turkcesi-sozlugu.md](references/ai-turkcesi-sozlugu.md)
-- Sözdizimi, ulaç sistemi, `-mAktAdIr` ve TDK kuralları: [references/sentaks-ve-tdk.md](references/sentaks-ve-tdk.md)
+- Cümle yapısı, `-mAktAdIr` ve TDK yazım kuralları: [references/sentaks-ve-tdk.md](references/sentaks-ve-tdk.md)
 - Korunum kontrolü, NLI ve FActScore atomik iddia protokolü: [references/olgusal-sadakat.md](references/olgusal-sadakat.md)
 - 40 puanlık Türkçe değerlendirme rubriği ve LAMP-TR: [references/rubrik.md](references/rubrik.md)
 - Öncesi/sonrası örnek çiftleri: [ornekler/once-sonra-ornekler.md](ornekler/once-sonra-ornekler.md)

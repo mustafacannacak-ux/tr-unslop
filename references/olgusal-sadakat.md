@@ -49,6 +49,9 @@ Min vd. (EMNLP 2023, *FActScore*) yaklaşımından esinlenerek her yeniden yazı
 
 ## Eksik Bilgi Protokolü
 
-Bir AI klişesini sildiğinde yerine somut bilgi gerekiyorsa ve bu bilgi kaynakta yoksa:
-- Bilgiyi **asla uydurma**.
-- Ya klişeyi kaldırıp kaynakta olan kadarını sade biçimde yaz ya da köşeli yer tutucu bırak: `[SOMUT VERİ: kaç kullanıcı / hangi ölçüt?]`.
+Klişe çoğu zaman eksik bir bilgiyi örter. Klişe kalkınca boşluk görünür hâle gelirse iki yol vardır:
+
+- **Cümle bilgisiz de ayakta duruyorsa** kaynağın söylediği kadarını yaz ve geç.
+- **Okur o bilgiyi arayacaksa** yazara soru olarak bırak: `[SOMUT VERİ: kaç kullanıcı / hangi ölçüt?]`.
+
+Boşluğu tahminle doldurmak üçüncü bir yol değildir.

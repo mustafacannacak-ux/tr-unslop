@@ -1,5 +1,10 @@
 # Değişiklik Günlüğü (CHANGELOG)
 
+## [Yayımlanmamış]
+
+- `yucezerey/turkish-anti-ai-skill` projesinden uyarlanan kurallar açıkça belirtildi, lisans bildirimi `THIRD_PARTY_NOTICES.md` dosyasına eklendi.
+- Bu projenin anlatımına çok yakın kalan kural ve örnekler yeniden yazıldı.
+
 ## [0.6.0] - 2026-12-31
 
 İlk herkese açık sürüm.
