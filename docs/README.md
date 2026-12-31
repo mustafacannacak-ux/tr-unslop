@@ -9,6 +9,7 @@
 | **[tr-unslop-teknik-rapor.pdf](tr-unslop-teknik-rapor.pdf)** | 4 sayfalık monokrom A4 teknik not (LaTeX/booktabs düzeni, ince çizgili SVG diyagramı, denklemler, kör ölçüm ve kaynakça) |
 | **[NASIL-CALISIR.md](NASIL-CALISIR.md)** | İki katmanlı hibrit mimari, ortak metin görünümü, 4 tarayıcı motoru, puanlama matematiği ve katmanlı korunum |
 | **[API-REFERANSI.md](API-REFERANSI.md)** | Üst/alt düzey Python API imzaları, dönüş şemaları, CLI bayrakları, çıkış kodları ve özel eklenti protokolleri |
+| **[GELISTIRME.md](GELISTIRME.md)** | Klasör yapısı, testler, ölçüm setleri, PyPI yayını ve Google ADK kullanımı |
 | **[REFERANSLAR.md](REFERANSLAR.md)** | Akademik makaleler, Türkçe NLP kaynakları, açık derlemler ve `tr-unslop` modül eşleşmeleri |
 | **[referanslar.bib](referanslar.bib)** | BibTeX biçiminde doğrulanmış kaynakça kayıtları (`../CITATION.cff` ile birlikte) |
 | **[URUN-ILKELERI.md](URUN-ILKELERI.md)** | Yanlış pozitif adaleti, bağlam duyarlılığı ve sıfır bağımlılık ilkeleri |

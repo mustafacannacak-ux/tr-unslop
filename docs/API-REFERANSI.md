@@ -238,7 +238,7 @@ tr-unslop --dosya cikti.txt --karsilastir girdi.txt --bicimbilim --nli --kati
   ```yaml
   repos:
     - repo: https://github.com/mustafacannacak-ux/tr-unslop
-      rev: v0.6.0
+      rev: v0.6.0  # etiket henüz yayımlanmadıysa bir commit kimliği yazın
       hooks:
         - id: tr-unslop
   ```

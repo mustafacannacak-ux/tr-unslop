@@ -2,6 +2,9 @@
 
 ## [Yayımlanmamış]
 
+### Değişenler
+- **README:** ilk kez gelen okur için sadeleştirildi; klasör yapısı, testler ve yayın adımları `docs/GELISTIRME.md` sayfasına taşındı.
+
 ### Düzeltilenler
 - **Olumsuzluk korunumu:** `-mAmAk`, `-mAmAsI`, `-mAyIz`, `-mAm`, `-mAyAlIm`, `-mAyAbilir`, `-mAksIzIn`, `-mAdIysA`, `-mIyorsA`, `değilse`, `ne … ne` ve cümle başındaki olumsuz fiiller artık yakalanır; `firmadan`, `kademeden`, `namaz` olumsuz sayılmaz.
 - **Sayı, kod, tarih ve alıntı korunumu:** ekli ay/gün adları (`ocakta` → `martta`), üs (`10²` ↔ `102`), eksi işareti, normalize edilmeden karşılaştırılan kod, tablo hücresindeki özel adlar ve kaynakta olmayan yeni alıntılar (`eklenen_alintilar`) denetlenir. Düz ve kıvrık tırnak eşdeğerdir.
