@@ -360,7 +360,7 @@ HTML_SABLON = """<!DOCTYPE html>
   <tbody>
     <tr>
       <td><code>phrase_scan.py</code></td>
-      <td>38 kalıp (<code>kaliplar.json</code>), çekim varyantları ve yumuşak sözcük birikmesi (<code>kalip_kumelenmesi</code>)</td>
+      <td>42 kalıp (<code>kaliplar.json</code>), çekim varyantları ve yumuşak sözcük birikmesi (<code>kalip_kumelenmesi</code>)</td>
       <td><code>P0</code>, <code>P1</code>, <code>P2</code>, <code>BILGI</code></td>
     </tr>
     <tr>
@@ -577,7 +577,7 @@ print(kor["durum"], kor["uyarilar"])</pre>
   (<code>--format json</code>), çoklu dosya CI/<code>pre-commit</code> kapısı
   (<code>tr-unslop --kati a.md b.md</code>) ve korunum karşılaştırması
   (<code>--karsilastir eski.txt --kati</code>) desteklenir. Paket <code>.pre-commit-hooks.yaml</code>
-  ve Trusted Publishing iş akışıyla birlikte gelir; <code>tests/</code> altında 47 birim testi
+  ve Trusted Publishing iş akışıyla birlikte gelir; <code>tests/</code> altında 48 birim testi
   koşar.
 </p>
 

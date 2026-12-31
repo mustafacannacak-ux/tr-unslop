@@ -12,7 +12,7 @@ Claude'a şunlardan birini söyleyin:
 
 ## İçindekiler
 
-- 38 kalıplık sözlük
+- 42 kalıplık sözlük
 - Cümle yapısı ve TDK yazım kuralları
 - Altı yazı türü için ayarlar: blog, sosyal medya, teknik, kurumsal, akademik, edebî
 

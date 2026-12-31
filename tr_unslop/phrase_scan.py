@@ -48,7 +48,7 @@ _TEKNIK_DONUSTURUCU_ONEK_RE = re.compile(
 )
 
 _SOYUT_DONUSTURUCU_SONEK_RE = re.compile(
-    r"^\s+(?:etki|etkisi|güç|gücü|rol|rolü|potansiyel|deneyim|vizyon|yaklaşım|liderlik)\b",
+    r"^\s+(?:bir\s+)?(?:etki|etkisi|güç|gücü|rol|rolü|potansiyel|deneyim|vizyon|yaklaşım|liderlik)\b",
     re.IGNORECASE,
 )
 
@@ -61,6 +61,13 @@ def kaliplari_yukle() -> list[dict[str, Any]]:
 KALIPLAR: list[dict[str, Any]] = kaliplari_yukle()
 
 
+# Yapay zekâdaki "Transformer" karşılığı: "dönüştürücü tabanlı dil modeli"
+_TRANSFORMER_SONEK_RE = re.compile(r"^\s+(?:tabanlı|mimari|katman|ağlar|kodlayıcı|blok)", re.IGNORECASE)
+_TRANSFORMER_KONU_RE = re.compile(
+    r"\btransformer|dikkat\s+mekanizma|\bdil\s+model|derin\s+öğrenme|sinir\s+ağ", re.IGNORECASE
+)
+
+
 def _eslesme_gecerli_mi(kural_id: str, taranacak: str, m: re.Match[str], baglam: str) -> tuple[bool, str | None]:
     if kural_id == "tr_donusturucu":
         bas = max(0, m.start() - 32)
@@ -68,8 +75,11 @@ def _eslesme_gecerli_mi(kural_id: str, taranacak: str, m: re.Match[str], baglam:
         if _TEKNIK_DONUSTURUCU_ONEK_RE.search(onceki):
             return False, None
         sonraki = taranacak[m.end() : m.end() + 24]
+        soyut = _SOYUT_DONUSTURUCU_SONEK_RE.search(sonraki)
+        if not soyut and (_TRANSFORMER_SONEK_RE.search(sonraki) or _TRANSFORMER_KONU_RE.search(taranacak)):
+            return False, None
         if baglam == "teknik":
-            if _SOYUT_DONUSTURUCU_SONEK_RE.search(sonraki):
+            if soyut:
                 return True, "P1"
             return True, "BILGI"
     return True, None

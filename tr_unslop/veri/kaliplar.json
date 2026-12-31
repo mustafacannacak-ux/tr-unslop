@@ -416,5 +416,49 @@
     "aciklama": "Yapay öbek: 'katkı sunmak' (TDK yerleşik deyimi: 'katkıda bulunmak').",
     "oneri": "'Katkıda bulunmak' veya doğrudan eylem fiili kullan.",
     "ornek_kalip": "katkı sunmak / sunacağız"
+  },
+  {
+    "kural_kimligi": "tr_bastan_uca",
+    "katman": 3,
+    "ciddiyet": "P2",
+    "akademik_ciddiyet": "P2",
+    "edebi_ciddiyet": "P2",
+    "desen": "\\bbaştan\\s+uca\\s+(?:optimize|dönüştür|yeniden\\s+tanımla|dijitalleş|entegre|çözüm)[a-zçğıöşüâîû]*",
+    "aciklama": "İngilizce 'end-to-end' kalıbının pazarlama kullanımı.",
+    "oneri": "Hangi adımların değiştiğini yaz.",
+    "ornek_kalip": "baştan uca optimize ederek"
+  },
+  {
+    "kural_kimligi": "tr_bu_yolculukta",
+    "katman": 3,
+    "ciddiyet": "P2",
+    "akademik_ciddiyet": "P2",
+    "edebi_ciddiyet": "BILGI",
+    "desen": "\\bbu\\s+yolculukta\\s+(?:bize|bizimle|yanımızda|bizi)\\b",
+    "aciklama": "Kurumsal 'journey' klişesi.",
+    "oneri": "Gerçekte ne yapıldığını söyle: 'bu projede', 'beş yıldır'.",
+    "ornek_kalip": "bu yolculukta bize güvenen"
+  },
+  {
+    "kural_kimligi": "tr_vazgecilmez_parca",
+    "katman": 3,
+    "ciddiyet": "P2",
+    "akademik_ciddiyet": "P2",
+    "edebi_ciddiyet": "BILGI",
+    "desen": "\\bvazgeçilmez\\s+(?:bir\\s+)?(?:parça|unsur|öge|araç|araca|aracı|çözüm|ortağ)[a-zçğıöşüâîû]*",
+    "aciklama": "İngilizce 'an indispensable part of' kalıbı.",
+    "oneri": "Olmayınca neyin aksadığını yaz.",
+    "ornek_kalip": "vazgeçilmez bir parçası"
+  },
+  {
+    "kural_kimligi": "tr_yeni_ufuklar",
+    "katman": 3,
+    "ciddiyet": "P2",
+    "akademik_ciddiyet": "P2",
+    "edebi_ciddiyet": "BILGI",
+    "desen": "\\byeni\\s+ufuklar[aı]?\\s+(?:aç|yelken)[a-zçğıöşüâîû]*",
+    "aciklama": "İngilizce 'opens new horizons' klişesi.",
+    "oneri": "Neyin mümkün olduğunu doğrudan söyle.",
+    "ornek_kalip": "yeni ufuklar açtı"
   }
 ]

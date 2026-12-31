@@ -11,7 +11,7 @@ Bu rehber `tr-unslop` (`v0.6.1`) paketinin metni hangi katmanlardan geçirdiğin
 ```mermaid
 flowchart TD
     A["Türkçe Taslak Metin"] --> B["Ortak Metin Görünümü (_prose.py)<br/>NFKC · ofset-korumalı maskeleme · dengeli tırnak"]
-    B --> C1["phrase_scan.py<br/>38 JSON kural · çekim · kümeleme"]
+    B --> C1["phrase_scan.py<br/>42 JSON kural · çekim · kümeleme"]
     B --> C2["structure_scan.py<br/>-mAktAdIr · sentaks · TDK"]
     B --> C3["rhythm_scan.py<br/>Burstiness CoV · TTR · -mIş"]
     B --> C4["stylometry_scan.py<br/>MATTR-50 · bağlaç · açılış · entropi"]
@@ -38,7 +38,7 @@ Tüm tarayıcılar aynı `MetinGorunumu` katmanlarını paylaşır:
 
 | Modül | Odak | Başlıca Bulgular / Metrikler | Bağlam (Register) Davranışı |
 | :--- | :--- | :--- | :--- |
-| `phrase_scan.py` | AI-Türkçesi sözlüğü & çekimler | Tek kaynak `veri/kaliplar.json` (38 kural); ünlü daralması (`oynuyor`, `zorluyoruz`), ünsüz yumuşaması (`tutacağını`), çoğul/eş fiil biçimleri; `kalip_kumelenmesi` (`P1`) | `DC-DC dönüştürücü` gibi teknik terimler muaf; `âdeta` edebîde `BILGI`, diğerlerinde `P2`; `bu bağlamda` / `söz konusu` akademikte `BILGI` |
+| `phrase_scan.py` | AI-Türkçesi sözlüğü & çekimler | Tek kaynak `veri/kaliplar.json` (42 kural); ünlü daralması (`oynuyor`, `zorluyoruz`), ünsüz yumuşaması (`tutacağını`), çoğul/eş fiil biçimleri; `kalip_kumelenmesi` (`P1`) | `DC-DC dönüştürücü` gibi teknik terimler muaf; `âdeta` edebîde `BILGI`, diğerlerinde `P2`; `bu bağlamda` / `söz konusu` akademikte `BILGI` |
 | `structure_scan.py` | Sentaks & TDK | `-mAktAdIr`, ardışık 3+ `-mAktAdIr`, retorik negatif paralellik (`sadece X değil`, `X'le kalmıyor`), cümle içi em-dash (`—`), `, ve`, `herşey`, `yada`, `herhangibir` | `-mAktAdIr` akademikte olağan (`BILGI`); yalnızca 3+ ardışık kullanımda `P2`. Boş satır sonrası konuşma çizgisi muaf |
 | `rhythm_scan.py` | Ritim (Burstiness) | `burstiness_cov` (`>= 4` cümlede `CoV < 0.35`), `sozcuk_cesitliligi_ttr`, `kanitsallik_mis_sayisi` | Akademikte düşük `CoV` `BILGI`; diğer bağlamlarda `P2` |
 | `stylometry_scan.py` | Hafif Türkçe stilometri | `mattr_50`, `baglac_yogunlugu_100`, `cumle_basi_cesitliligi`, `paragraf_uzunluk_cov`, `ek_cesitliligi_entropi` | **Asla `P0` üretmez.** `ek_cesitliligi_entropi` yalnızca telemetridir. Uzun metinlerde (`>= 120` sözcük) muhafazakâr `P2`/`BILGI` eşikleri uygular |

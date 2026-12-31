@@ -28,6 +28,7 @@ if __package__:
         MetinGorunumu,
         satir_paragraflari,
         sozcukler,
+        tr_kucuk,
         utf8_konsol_ayarla,
     )
 else:
@@ -46,6 +47,7 @@ else:
         MetinGorunumu,
         satir_paragraflari,
         sozcukler,
+        tr_kucuk,
         utf8_konsol_ayarla,
     )
 
@@ -57,18 +59,39 @@ KALIN_MADDE_RE = re.compile(
 )
 
 TDK_YAZIM_HATALARI: list[tuple[str, str, str, str]] = [
-    ("tdk_hersey", r"\bherşey\w*\b", "[TDK] 'her şey' ayrı yazılır.", "'her şey' olarak düzelt."),
-    ("tdk_birsey", r"\bbirşey\w*\b", "[TDK] 'bir şey' ayrı yazılır.", "'bir şey' olarak düzelt."),
-    ("tdk_bircok", r"\bbir\s+çok\b", "[TDK] 'birçok' bitişik yazılır.", "'birçok' olarak düzelt."),
-    ("tdk_birkac", r"\bbir\s+kaç\b", "[TDK] 'birkaç' bitişik yazılır.", "'birkaç' olarak düzelt."),
-    ("tdk_hicbir", r"\bhiç\s+bir\b", "[TDK] 'hiçbir' bitişik yazılır.", "'hiçbir' olarak düzelt."),
+    ("tdk_hersey", r"\bher[şs]ey(?!['’])\w*\b", "[TDK] 'her şey' ayrı yazılır.", "'her şey' olarak düzelt."),
+    ("tdk_birsey", r"\bbir[şs]ey\w*\b", "[TDK] 'bir şey' ayrı yazılır.", "'bir şey' olarak düzelt."),
+    ("tdk_bircok", r"\bbir\s+[çc]ok\b", "[TDK] 'birçok' bitişik yazılır.", "'birçok' olarak düzelt."),
+    ("tdk_birkac", r"\bbir\s+ka[çc]\b", "[TDK] 'birkaç' bitişik yazılır.", "'birkaç' olarak düzelt."),
+    ("tdk_hicbir", r"\bhi[çc]\s+bir\b", "[TDK] 'hiçbir' bitişik yazılır.", "'hiçbir' olarak düzelt."),
     ("tdk_yanisira", r"\byanısıra\b", "[TDK] 'yanı sıra' ayrı yazılır.", "'yanı sıra' olarak düzelt."),
     ("tdk_artarda", r"\bartarda\b", "[TDK] 'art arda' ayrı yazılır.", "'art arda' olarak düzelt."),
-    ("tdk_pekcok", r"\bpekçok\b", "[TDK] 'pek çok' ayrı yazılır.", "'pek çok' olarak düzelt."),
-    ("tdk_suan", r"\bşuan\b", "[TDK] 'şu an' ayrı yazılır.", "'şu an' olarak düzelt."),
+    ("tdk_pekcok", r"\bpek[çc]ok\b", "[TDK] 'pek çok' ayrı yazılır.", "'pek çok' olarak düzelt."),
+    ("tdk_suan", r"\b[şs]uan\b", "[TDK] 'şu an' ayrı yazılır.", "'şu an' olarak düzelt."),
     ("tdk_yada", r"\byada\b", "[TDK] 'ya da' ayrı yazılır.", "'ya da' olarak düzelt."),
     ("tdk_herhangibir", r"\bherhangibir\b", "[TDK] 'herhangi bir' ayrı yazılır.", "'herhangi bir' olarak düzelt."),
 ]
+
+
+# Resmî edilgen yüklem: "planlanmıştır", "sağlanacaktır", "paylaşılmaktadır"
+_EDILGEN_YUKLEM_RE = re.compile(
+    rf"\b([{TR_KUCUK_HARF}]*(?:[ıiuü][ln]|[ae]n))"
+    r"(?:m[ıiuü]ş|[ae]c[ae]k|m[ae]kt[ae]|m[ae]l[ıi])[dt][ıiuü]r[.!?]?$",
+    re.IGNORECASE,
+)
+_EDILGEN_OLMAYAN_KOKLER = {
+    "bul", "kullan", "kazan", "inan", "uzan", "davran", "dayan", "öğren", "düşün", "edin",
+    "katıl", "ayrıl", "yaşan", "güven", "beğen", "tüken", "bulun", "görün", "utan", "kıvan",
+}
+
+
+def _en_uzun_edilgen_dizi(metin: str) -> int:
+    en_uzun = dizi = 0
+    for cumle in cumleler(metin):
+        m = _EDILGEN_YUKLEM_RE.search(cumle)
+        dizi = dizi + 1 if m and tr_kucuk(m.group(1)) not in _EDILGEN_OLMAYAN_KOKLER else 0
+        en_uzun = max(en_uzun, dizi)
+    return en_uzun
 
 
 # Çevresine virgül gelmeyen bağlaçlar (TDK)
@@ -175,6 +198,38 @@ def yapi_tara(metin: str, baglam: str = "genel") -> list[dict[str, object]]:
                 konumlar=_konum_listesi(gorunum, iki_cumle_eslesmeler),
             )
         )
+
+    aksine_eslesmeler = list(
+        re.finditer(r"\bdeğil(?:dir)?\s*[;,.]\s*aksine\b", alintisiz, flags=re.IGNORECASE)
+    )
+    if aksine_eslesmeler:
+        bulgular.append(
+            bulgu(
+                "P2",
+                "retorik",
+                "negatif_paralellik_aksine",
+                aksine_eslesmeler[0].group(0),
+                "'X değil; aksine Y' karşıtlığı. Tek başına doğal olabilir, tekrarlanınca kalıplaşır.",
+                "Okur X'i zaten düşünmüyorsa doğrudan Y'yi söyle.",
+                tekrar=len(aksine_eslesmeler),
+                konumlar=_konum_listesi(gorunum, aksine_eslesmeler),
+            )
+        )
+
+    # Edilgen yığılma: akademik, teknik ve ansiklopedik metinde olağan olduğundan aranmaz
+    if secili_baglam in {"kurumsal", "blog", "sosyal-medya"}:
+        edilgen_dizi = _en_uzun_edilgen_dizi(alintisiz)
+        if edilgen_dizi >= 3:
+            bulgular.append(
+                bulgu(
+                    "P2",
+                    "sentaks",
+                    "edilgen_yigilma",
+                    f"{edilgen_dizi} ardışık cümle",
+                    f"Art arda {edilgen_dizi} cümle resmî edilgen yüklemle bitiyor; işi kimin yaptığı görünmüyor.",
+                    "Yapan belliyse özne ol: 'Ekipleri belirledik', 'Sonuçları ay sonunda paylaşacağız'.",
+                )
+            )
 
     # 2. -mAktAdIr yoğunluğu (bağlama duyarlı)
     maktadir_eslesmeler = MAKTADIR_RE.findall(alintisiz)

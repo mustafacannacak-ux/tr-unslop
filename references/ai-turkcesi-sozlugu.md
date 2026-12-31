@@ -55,3 +55,7 @@
 | `tr_cok_yonlu` | `P2` | `BILGI` | `çok yönlü yaklaşım / dinamik süreç` | Kullanılan gerçek yöntem veya adımları yaz. |
 | `tr_son_derece_kritik` | `P2` | `P2` | `son derece kritik / oldukça önemlidir` | Önem derecesini sıfatla değil sonuçla göster. |
 | `tr_katki_sunmak` | `P2` | `P2` | `katkı sunmak / sunacağız` | 'Katkıda bulunmak' veya doğrudan eylem fiili kullan. |
+| `tr_bastan_uca` | `P2` | `P2` | `baştan uca optimize ederek` | Hangi adımların değiştiğini yaz. |
+| `tr_bu_yolculukta` | `P2` | `P2` | `bu yolculukta bize güvenen` | Gerçekte ne yapıldığını söyle: 'bu projede', 'beş yıldır'. |
+| `tr_vazgecilmez_parca` | `P2` | `P2` | `vazgeçilmez bir parçası` | Olmayınca neyin aksadığını yaz. |
+| `tr_yeni_ufuklar` | `P2` | `P2` | `yeni ufuklar açtı` | Neyin mümkün olduğunu doğrudan söyle. |

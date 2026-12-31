@@ -263,6 +263,35 @@ class DenetimRegresyon(unittest.TestCase):
                     self.assertEqual(cikis.exception.code, 2)
                     self.assertIn(beklenen, hata.getvalue())
 
+    def test_dis_inceleme_bulgulari(self) -> None:
+        edilgen = "Çalışmalar planlanmıştır. Ekipler belirlenmiştir. Kaynaklar sağlanacaktır."
+        for baglam, metin, kural, beklenen in (
+            ("blog", "Süreci baştan uca optimize ederek hızlandık.", "tr_bastan_uca", True),
+            ("blog", "Kitabı baştan uca okudum.", "tr_bastan_uca", False),
+            ("kurumsal", "Bu yolculukta bize güvenen herkese teşekkürler.", "tr_bu_yolculukta", True),
+            ("blog", "Bu yolculukta iki kez mola verdik.", "tr_bu_yolculukta", False),
+            ("blog", "Telefon hayatın vazgeçilmez bir parçası oldu.", "tr_vazgecilmez_parca", True),
+            ("blog", "Bu hak vazgeçilmezdir.", "tr_vazgecilmez_parca", False),
+            ("blog", "Bu gelişme yeni ufuklar açtı.", "tr_yeni_ufuklar", True),
+            ("blog", "Bu bir maliyet değildir; aksine bir yatırımdır.", "negatif_paralellik_aksine", True),
+            ("blog", "Aksine, hava çok güzeldi.", "negatif_paralellik_aksine", False),
+            ("akademik", "Dönüştürücü tabanlı dil modeli kullanıldı.", "tr_donusturucu", False),
+            ("akademik", "Dönüştürücü mimarisi incelendi.", "tr_donusturucu", False),
+            ("blog", "Dil modeli dönüştürücü bir etki yarattı.", "tr_donusturucu", True),
+            ("blog", "Bu dönüştürücü deneyim herkesi etkiledi.", "tr_donusturucu", True),
+            ("blog", "Hersey yolunda.", "tdk_hersey", True),
+            ("blog", "Hersey'in romanını okudum.", "tdk_hersey", False),
+            ("blog", "Suan calisiyor.", "tdk_suan", True),
+            ("blog", "Pekcok kisi geldi.", "tdk_pekcok", True),
+            ("blog", "Bircok kisi geldi.", "tdk_bircok", False),
+            ("kurumsal", edilgen, "edilgen_yigilma", True),
+            ("akademik", edilgen, "edilgen_yigilma", False),
+            ("kurumsal", "Ali ödülü kazanmıştır. Ayşe evi bulmuştur. Can aracı kullanmıştır.", "edilgen_yigilma", False),
+        ):
+            with self.subTest(metin, kural=kural):
+                kimlikler = {b["kural_kimligi"] for b in analiz_et(metin, baglam)["bulgular"]}
+                self.assertEqual(kural in kimlikler, beklenen, kimlikler)
+
     def test_surum_her_yerde_ayni(self) -> None:
         kok = pathlib.Path(__file__).resolve().parent.parent
         surum = tr_unslop.__version__
