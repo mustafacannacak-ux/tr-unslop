@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import importlib.util
 import io
 import json
 import pathlib
@@ -273,6 +274,25 @@ class DenetimRegresyon(unittest.TestCase):
             ("CITATION.cff", f'version: "{surum}"'),
         ):
             self.assertIn(satir, (kok / dosya).read_text(encoding="utf-8"), dosya)
+
+    def test_dizin_paketi_guncel_ve_kodsuz(self) -> None:
+        kok = pathlib.Path(__file__).resolve().parent.parent
+        tanim = importlib.util.spec_from_file_location("dizin", kok / "docs" / "dizin_paketi_uret.py")
+        assert tanim is not None and tanim.loader is not None
+        modul = importlib.util.module_from_spec(tanim)
+        tanim.loader.exec_module(modul)
+        beklenen = modul.paket()
+        klasor = kok / "claude-dizini"
+        mevcut = {p.relative_to(klasor).as_posix() for p in klasor.rglob("*") if p.is_file()}
+        self.assertEqual(mevcut, set(beklenen), "python docs/dizin_paketi_uret.py çalıştırın")
+        for yol, icerik in beklenen.items():
+            with self.subTest(yol):
+                if isinstance(icerik, bytes):
+                    self.assertEqual((klasor / yol).read_bytes(), icerik)
+                    continue
+                self.assertEqual((klasor / yol).read_text(encoding="utf-8"), icerik)
+                self.assertTrue(yol == "LICENSE" or yol.endswith((".md", ".json")))
+                self.assertNotRegex(icerik, r"(?i)python |pip install|\.py\b|```(?:bash|sh)|^#!|\$[A-Z]")
 
     def test_cli_eksik_paket_ve_bom(self) -> None:
         hata, cikti = io.StringIO(), io.StringIO()

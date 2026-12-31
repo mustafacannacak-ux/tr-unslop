@@ -1,0 +1,21 @@
+{
+  "name": "tr-unslop",
+  "displayName": "tr-unslop",
+  "version": "0.6.1",
+  "description": "Türkçe metinde yapay duran kalıpları, çeviri kokan cümleleri ve TDK yazım hatalarını bulup düzelten yönergeler. Kod çalıştırmaz.",
+  "author": {
+    "name": "Mustafa Can Nacak",
+    "url": "https://github.com/mustafacannacak-ux"
+  },
+  "homepage": "https://github.com/mustafacannacak-ux/tr-unslop",
+  "repository": "https://github.com/mustafacannacak-ux/tr-unslop",
+  "license": "MIT",
+  "keywords": [
+    "turkish",
+    "writing",
+    "ai-slop",
+    "tdk",
+    "linter",
+    "agent-skill"
+  ]
+}

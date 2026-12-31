@@ -1,5 +1,9 @@
 # Değişiklik Günlüğü (CHANGELOG)
 
+## [Yayımlanmamış]
+
+- Anthropic eklenti dizini için kod içermeyen `claude-dizini/` paketi eklendi.
+
 ## [0.6.1] - 2026-12-31
 
 - Dosya bulunamadığında, klasör verildiğinde, dosya UTF-8 olmadığında veya isteğe bağlı paket eksik olduğunda hata dökümü yerine kısa bir mesaj gösterilir; çıkış kodu `2` olur.

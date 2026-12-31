@@ -8,6 +8,7 @@
 tr-unslop/
 ├── SKILL.md                          # Agent Skill giriş noktası (v0.6.1)
 ├── .claude-plugin/                   # Claude Code eklenti ve marketplace tanımı
+├── claude-dizini/                    # Anthropic dizinine giden kodsuz paket (üretilir)
 ├── .pre-commit-hooks.yaml            # Hazır pre-commit hook tanımı
 ├── CHANGELOG.md                      # Sürüm geçmişi
 ├── tr_unslop/                        # Sıfır bağımlılıklı Python paketi ve CLI
@@ -66,6 +67,14 @@ Derlemi yeniden üretmek veya harici çoklu-LLM JSONL çıktılarını eklemek i
 ## PyPI Yayını (Trusted Publishing / OIDC)
 
 `.github/workflows/publish.yml` dosyası `v*` etiketlerinde (`git tag v0.6.1 && git push origin v0.6.1`) `python -m build`, `twine check dist/*` ve `pypa/gh-action-pypi-publish@release/v1` adımlarını otomatik çalıştırır.
+
+## Anthropic Eklenti Dizini
+
+Dizin, doğrulanmamış kuruluşlardan betik kabul etmediği için oraya `claude-dizini/` klasörü gönderilir. Kural dosyaları değişince klasörü yeniden üretin:
+
+```bash
+python docs/dizin_paketi_uret.py
+```
 
 ## Google ADK ile Kullanım
 
